@@ -106,6 +106,43 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+# The suite never reads the developer's own .env.
+#
+# server/llm.py snapshots the repository's .env at import (`_FILE =
+# dotenv_values()`, and .env deliberately wins over the ambient environment),
+# and server/app.py calls load_dotenv(). CI has no .env, so CI tested the code's
+# defaults while a laptop tested whatever that laptop's .env said. A .env that
+# mirrors prod (DIRECTOR_ROUTE=0, among others) turned 48 tests red locally on
+# 2026-11-21 with CI green on the same commit — false failures that can hide a
+# real one. Tests that need a setting set it themselves (monkeypatch.setenv, or
+# monkeypatch.setattr(llm, "_FILE", {...})).
+#
+# Done here, at conftest import, because llm._FILE is read once when server.llm
+# is first imported, which is before any fixture runs.
+#
+# PYTHON_DOTENV_DISABLED turns load_dotenv() into a no-op, here and in any
+# subprocess a test starts. python-dotenv's dotenv_values() ignores that flag, so
+# it is wrapped too: an implicit search (no path, no stream) or an explicit read
+# of this repository's .env returns nothing. Reads of any other file — a test's
+# own tmp_path .env — behave normally.
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
+
+import dotenv as _dotenv  # noqa: E402
+
+_REAL_DOTENV_VALUES = _dotenv.dotenv_values
+_REPO_DOTENV = (REPO_ROOT / ".env").resolve()
+
+
+def _dotenv_values_without_repo_env(dotenv_path=None, stream=None, *args, **kwargs):
+    if stream is None and (
+        dotenv_path is None or Path(dotenv_path).resolve() == _REPO_DOTENV
+    ):
+        return {}
+    return _REAL_DOTENV_VALUES(dotenv_path, stream, *args, **kwargs)
+
+
+_dotenv.dotenv_values = _dotenv_values_without_repo_env
+
 #: Environment spellings already in use across the suite, in precedence order.
 WAVE_ENV_VARS = ("RF_FIXTURE_DIR", "RF_FIXTURE", "DATA_DIR")
 
