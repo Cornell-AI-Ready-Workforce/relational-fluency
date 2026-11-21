@@ -975,6 +975,10 @@ def test_the_remaining_unpinned_text_io_is_a_named_list_that_only_shrinks():
         parts = set(path.parts)
         if parts & {".venv", "venv", "__pycache__", "node_modules", ".git"}:
             continue
+        # Any other virtualenv spelling (.venv312, .venv-3.13, …): its
+        # site-packages is third-party code, not this repository's.
+        if any(part.startswith(".venv") for part in path.relative_to(REPO_ROOT).parts):
+            continue
         if path.name == "01_descriptive_stats_and_topics.py":
             continue  # asserted clean above
         found.update(_unpinned_text_io(path))
