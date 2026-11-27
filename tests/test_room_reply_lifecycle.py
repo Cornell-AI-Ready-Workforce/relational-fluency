@@ -613,6 +613,7 @@ def test_the_pacing_knobs_are_on_the_record():
         "room_split_turn_s": 1.5,
         "followup_gap_s": 1.0,
         "room_resume_hold_s": 8.0,
+        "room_resume_speaking_max_s": 60.0,
         "room_beat_filler_defer": 3,
         "room_keep_addressee": 1,
         "room_play_clock": "per_turn",

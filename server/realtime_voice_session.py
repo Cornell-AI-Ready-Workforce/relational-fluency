@@ -10891,15 +10891,29 @@ class RealtimeVoiceSessionRunner:
         being heard again). The grant site's merge_accepted then folds the
         second half into this turn, and one character answers all of it; the
         queued turn finds itself consumed and returns. When he has stopped,
-        nothing is waited for. Bounded by ROOM_RESUME_HOLD_S; the event says
-        how long, why, and whether the turn grew."""
+        nothing is waited for. The event says how long, why, and whether the
+        turn grew.
+
+        Two bounds (#322). Snehasish, S3A 2026-11-24: the participant spoke in
+        long turns (8 of 14 over 8 s, the longest 29 s), and both holds of that
+        session ran out at 8 s while they were mid-sentence; the character was
+        granted and spoke over them, and the rest of the sentence then drew a
+        second reply. So ROOM_RESUME_HOLD_S no longer runs while their voice
+        is heard: it bounds the wait for what is owed AFTER they were last
+        heard speaking (a turn closing, a transcript, a speech check). Their
+        voice itself is bounded only by ROOM_RESUME_SPEAKING_MAX_S from the
+        start of the hold, which is there for a microphone that never goes
+        quiet, not for a long speaker."""
         hold = _realtime.room_resume_hold_s()
         if hold <= 0:
             return
+        ceiling = max(hold, _realtime.room_resume_speaking_max_s())
         start = time.time()
+        bound_from = start
         quiet_since = None
         first_why = None
         capped = False
+        capped_by = None
         while not self._closed and self.room is room:
             now = time.time()
             why = RealtimeVoiceSessionRunner._resume_pending(
@@ -10913,8 +10927,13 @@ class RealtimeVoiceSessionRunner:
                 quiet_since = now
             elif now - quiet_since >= RealtimeVoiceSessionRunner.RESUME_QUIET_S:
                 break
-            if now - start >= hold:
-                capped = True
+            if why == "participant_speaking":
+                bound_from = now
+            if now - start >= ceiling:
+                capped, capped_by = True, "speaking_max"
+                break
+            if now - bound_from >= hold:
+                capped, capped_by = True, "hold"
                 break
             await asyncio.sleep(0.05)
         commits_before = len(text_turn.commits)
@@ -10925,7 +10944,7 @@ class RealtimeVoiceSessionRunner:
         self.session.store.event(
             "participant_resume_held", reason=first_why,
             waited_s=round(time.time() - start, 3), capped=capped,
-            merged=grew, commits=len(text_turn.commits),
+            capped_by=capped_by, merged=grew, commits=len(text_turn.commits),
             commits_before=commits_before, segment=self.segment,
             interaction=self._interaction_id())
 
