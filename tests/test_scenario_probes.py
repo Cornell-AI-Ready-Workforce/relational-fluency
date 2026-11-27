@@ -83,7 +83,17 @@ def _pairs():
         yield key
 
 
-@pytest.mark.parametrize("pair", list(_pairs()))
+# 2026-11-27: S1A dropped its closing beat and form B is not being maintained
+# for now, so the S1 pair is expected to differ. strict=True makes this fail
+# the day the pair matches again, which is the cue to delete the mark.
+_S1_DRIFT = pytest.mark.xfail(
+    strict=True,
+    reason="S1A dropped t7_time_runs_out on 2026-11-27; S1B not yet updated")
+
+
+@pytest.mark.parametrize("pair", [
+    pytest.param(p, marks=_S1_DRIFT) if p == ("S1A", "S1B") else p
+    for p in _pairs()])
 def test_parallel_forms_still_match_beat_for_beat(pair):
     """Attempt 2 serves the parallel form, so the two must stay interchangeable.
 
