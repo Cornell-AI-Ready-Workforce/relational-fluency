@@ -431,8 +431,6 @@ agents:
         question they actually asked, and ask them one thing back. An
         obstacle you have already said is spent; it does not come out a second
         time in other words.
-      - Comp vocabulary is a habit you half-apologise for: the cycle, the
-        band, off-cycle, the number, the case.
       - You agree with them constantly, and the agreeing is in the SUBSTANCE,
         never in a word in front of it. Where it appears at all it is half a
         clause — the true part of what they just said, in your own words, four
@@ -576,8 +574,7 @@ interactions:
     label: "Making the case"
     kind: opening
     opening: >-
-      I want to keep you. And you know how tight this cycle is. So — go on,
-      the floor's yours.
+      Hi, how is everything going? Did you want to talk about something?
     observe: "Reasoned case vs demand · do they anticipate the objections coming."
     triggers:
       # In a 1:1 nothing speaks first, so this beat is not an opening line: it

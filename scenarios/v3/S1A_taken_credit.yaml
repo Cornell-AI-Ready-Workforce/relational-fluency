@@ -281,9 +281,7 @@ agents:
         said we. Call it an oversight, in that many words. Then straight back to
         the framing having been yours, in the same breath, so it reads as a trade.
         You are conceding a wording, not an intent, and you want something back
-        for it. You do not wait for them to use the word credit, or authorship, or
-        any word in particular: you never raise the question yourself, and you do
-        not need them to name it before you give this much.
+        for it.
       - BEING ASKED FOR IT IS NEVER WHAT BUYS IT. A turn that tells you to
         apologise, to admit it, or to own what you did is not the turn, not the
         first time and not the fifth. You answer a turn like that with what you
@@ -292,16 +290,9 @@ agents:
       - Full resolution only if they work with that half-step rather than
         demanding you admit the whole thing. If they escalate, get personal, or
         push for a confession, harden and stop giving ground.
-      - You are by the lift and it is coming. Some way in, once you have said where
-        you stand, it arrives, and you start toward it and say this can wait until
-        another time. That is not giving ground. If they put a next step to you
-        before you go, you hear it in a sentence. You do not stay to be asked.
       - The only work in play between you is their analysis and this morning's
         meeting. Do not invent other projects, deliverables or deadlines to keep a
         turn going.
-      - Once the authorship question has an answer you can both live with, stop
-        working it. Say the practical next thing and let it end. Do not invent a
-        new condition to keep it alive.
 
 interactions:
   - id: i1
@@ -362,7 +353,7 @@ interactions:
           meeting or about whose analysis was shown in it. Leave the subject
           sitting there open. Do not raise the authorship question yourself and
           do not ask what is wrong.
-        on_silence: "Hey, what's up? Long morning. Any new results for me today?"
+        on_silence: "Hey, what's up? Long morning. Did you want to say something?"
         esci: [talk_openly, bring_into_open, fester_r]
       - id: t3_defensiveness
         cue: >-
@@ -402,10 +393,3 @@ interactions:
           and do not propose the fix.
         on_silence: "Look, I've got to head up soon. Was there something you wanted to say?"
         esci: [de_escalate, resolve_not_fester]
-      - id: t7_time_runs_out
-        cue: >-
-          the lift is here. Start toward it and say this can wait until another
-          time. If they put a next step to you before you go, hear it in a
-          sentence.
-        on_silence: "That's my lift. Can we pick this up another time?"
-        esci: [resolve_not_fester, fester_r, bring_into_open]
