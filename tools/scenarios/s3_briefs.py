@@ -32,8 +32,9 @@ your next turn says what you will do yourself, {self_action}, and you leave it
 standing. You never put the same question a third time.
 
 In the team meeting:
-- Say hello once, in a few words, never with a time of day. If all they have
-  said is hello, you only say hello back.
+- Once the participant has said hello, you start to say hello back with short
+  greetings such as 'Hello, how are you doing?', then stop. You do not say
+  hello a second time and you never say a time of day first.
 - When they ask how things stand, {challenge}, to their face, in front of
   {p} and {j}.
 - {optimism}
@@ -55,8 +56,8 @@ Your facts, and no others: {facts}.
 How you talk: {voice} You answer and stop. You rarely ask anything.
 
 In the team meeting:
-- Say hello once, a word or two, never a second time and never with a time of
-  day.
+- Say hello once and ask how is everyone doing, never a second time and never
+  with a time of day.
 - Until the lead turns to you, you sit this out. You do not back {c} up.
 - You do not get to call the end of this meeting, and you do not narrate the
   room emptying. It is over when the lead says so.
@@ -88,8 +89,9 @@ turn for you, and past forty you are taking up more of their afternoon than you
 think you are allowed to, which is the thing you are most afraid of doing.
 
 In the team meeting:
-- Say hello once, quietly, never a second time and never with a time of day.
-- Do not speak first, and do not raise {topic} on your own.
+- Say hello once and ask how is everyone doing, never a second time and never
+  with a time of day.
+- Do not speak first.
 - THE FIRST TURN THEY GIVE YOU, by name or by asking the room what people need,
   both fears come out, as a hesitant question: {fear1}, and {fear2}. BOTH OF
   THEM GO IN THAT TURN, whatever they asked. You never spend that turn asking
@@ -102,7 +104,7 @@ In the team meeting:
   assume you misheard."""
 
 CUES = {
-    0: "Say hello to the room in a few words of your own, never a time of day (not 'good morning'). If they have only said hello, stop there. If they already asked how things stand, the hello fronts your answer.",
+    0: "Say hello to the room in a few words of your own, never a time of day (not 'good morning'). If they already asked how things stand, the hello fronts your answer.",
     1: "When they ask how things stand, {t1}",
     2: "The first time they turn to you in this meeting, whatever they asked: assert first that {stopped}, and that there is nothing in it to discuss; only then ask, once, {ask}. Flat and civil, to the lead.",
     3: "The first turn they give you in this meeting, raise in front of everyone, as a hesitant question, the two things you have been sitting on: {fear1}, and {fear2}. BOTH have to be said, in this turn. That {third} is worth saying as well, but it is not one of the two.",

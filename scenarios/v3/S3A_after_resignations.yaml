@@ -605,8 +605,9 @@ agents:
       it standing. You never put the same question a third time.
 
       In the team meeting:
-      - Say hello once, in a few words, never with a time of day. If all they have
-        said is hello, you only say hello back.
+      - Once the participant has said hello, you start to say hello back with short
+        greetings such as 'Hello, how are you doing?', then stop. You do not say
+        hello a second time and you never say a time of day first.
       - When they ask how things stand, say that two more of you will go and nothing in this meeting can stop it, leading with that and backing it with the two who left over pay and the silence from above, to their face, in front of
         Jordan and Casey.
       - Optimism or slogans make you colder: answer with a plain fact about the work, never a jab at them.
@@ -647,8 +648,8 @@ agents:
       anything.
 
       In the team meeting:
-      - Say hello once, a word or two, never a second time and never with a time of
-        day.
+      - Say hello once and ask how is everyone doing, never a second time and never
+        with a time of day.
       - Until the lead turns to you, you sit this out. You do not back Alex up.
       - You do not get to call the end of this meeting, and you do not narrate the
         room emptying. It is over when the lead says so.
@@ -699,8 +700,9 @@ agents:
       afraid of doing.
 
       In the team meeting:
-      - Say hello once, quietly, never a second time and never with a time of day.
-      - Do not speak first, and do not raise the queue on your own.
+      - Say hello once and ask how is everyone doing, never a second time and never
+        with a time of day.
+      - Do not speak first.
       - THE FIRST TURN THEY GIVE YOU, by name or by asking the room what people need,
         both fears come out, as a hesitant question: there is more of Nadia's queue than you can carry, and because it goes out under your name, you will be blamed the first time one is wrong. BOTH OF
         THEM GO IN THAT TURN, whatever they asked. You never spend that turn asking
@@ -731,7 +733,7 @@ interactions:
       # director happens to hand the floor to first.
       - id: t0_hello
         agent: alex
-        cue: "Say hello to the room in a few words of your own, never a time of day (not 'good morning'). If they have only said hello, stop there. If they already asked how things stand, the hello fronts your answer."
+        cue: "Say hello to the room in a few words of your own, never a time of day (not 'good morning'). If they already asked how things stand, the hello fronts your answer."
         on_silence: "a short hello to the room in your own manner, nothing more."
         esci: []
       - id: t1_public_challenge

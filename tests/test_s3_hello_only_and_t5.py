@@ -6,6 +6,13 @@ room's FIRST REPLY note told it "Then, in the same reply, make your opening
 move". The note now says the same as the cue when the lead's first beat is a
 greeting that scores nothing; S4's leads open on a scored beat and keep it.
 
+2026-11-27 (the PI's edit to S3A, applied to the shared S3 outline): the lead
+now gives a short greeting back, such as 'Hello, how are you doing?', and then
+stops. The stop is in the brief; the cue no longer carries "If they have only
+said hello, stop there". The FIRST REPLY note is unchanged: that greeting is
+still the whole of the reply to a bare hello, and nothing about the
+resignations or the pay comes before the lead is asked.
+
 #219: S3A t5 asked Jordan "what breaks if nobody does the second pass", and in
 sim s_1794711071_5ac3f6 he answered with a day and a clause type that no
 setup, card or brief gives. The cue and probe now hand him his own facts.
@@ -46,9 +53,23 @@ async def test_the_first_reply_note_matches_the_leads_first_beat(scenario, hello
         assert HELLO_ONLY in brief
         first = runner._triggers()[0]
         assert first["id"] == "t0_hello"
-        assert "If they have only said hello, stop there." in first["cue"]
+        # Since 2026-11-27 the stop is the brief's, with a greeting to give
+        # back (see the test below), and the cue is the hello alone.
+        assert first["cue"].startswith("Say hello to the room")
+        assert "stop there" not in first["cue"]
     else:
         assert MOVE in brief and HELLO_ONLY not in brief
+
+
+@pytest.mark.parametrize("sid,aid", [("S3A", "alex"), ("S3B", "toni")])
+def test_the_leads_brief_gives_a_short_greeting_back_and_stops(sid, aid):
+    """2026-11-27: a bare hello gets a short greeting back, not the single
+    word, and still nothing more. The runner above is built on stub briefs,
+    so this reads the scenario's own."""
+    from server.scenarios import load_scenario
+    brief = next(a for a in load_scenario(sid, "p").cast if a.id == aid).system_prompt
+    assert "'Hello, how are you doing?', then stop." in brief
+    assert "you only say hello back" not in brief
 
 
 @T.in_a_loop
