@@ -679,6 +679,35 @@ def end_of_turn_silence_ms_for(model: str) -> int:
     return int(caps.end_of_turn_silence_ms) if caps is not None else 0
 
 
+_CUT_SENTENCE_END = re.compile(r"[.!?][\"')\]\u201d\u2019]*(?=\s)")
+_CUT_CLAUSE_END = re.compile(r"[,;:\u2014\u2013](?=\s)")
+
+
+def close_cut_line(text: str) -> str:
+    """The heard words of a line that was cut off, ended at their last clause,
+    for the speaker's own history (RealtimeVoiceSession._kept_words).
+
+    The sentences heard whole, when there are any: the unfinished one after
+    them goes. Otherwise the words up to the last comma (or ; : dash), closed
+    with a full stop, when that leaves three words or more. Otherwise every
+    word, closed with a full stop: nothing shorter would still be something
+    they said, and a line left open is one the model goes on with."""
+    text = (text or "").strip()
+    if not text:
+        return text
+    ends = [m.end() for m in _CUT_SENTENCE_END.finditer(text)]
+    if ends:
+        return text[:ends[-1]].strip()
+    clauses = [m.start() for m in _CUT_CLAUSE_END.finditer(text)]
+    for at in reversed(clauses):
+        head = text[:at].strip()
+        if len(head.split()) >= 3:
+            return head + "."
+    if text[-1] in ".!?":
+        return text
+    return text.rstrip(",;:\u2014\u2013 ") + "."
+
+
 def family_of(model: str) -> str:
     """Which family a model name belongs to, or "" for one nothing covers.
 
@@ -3575,10 +3604,20 @@ class RealtimeVoiceSession:
         keeps them. On the cascade route (11-16b, #297) without playback_cut's
         trailing "\u2026": they become an assistant message of Argon's own
         history, and a model shown its earlier turns ending in "\u2026" may
-        take to ending its lines that way. The record keeps the "\u2026"."""
+        take to ending its lines that way. The record keeps the "\u2026".
+
+        And, since 2026-11-28a, ended at their last clause (close_cut_line):
+        a message of its own that stops mid-clause is one Argon finishes. S3A
+        sims 2026-11-28: Casey, cut at "...and there is more of it than",
+        answered "What do you need from me this week?" with "I can carry. It
+        all goes out under my name now", with or without a note telling her
+        not to. The record keeps every heard word."""
         text = (text or "").strip()
         if text and family_of(self.model or "") == "cascade":
+            cut = text.endswith("\u2026")
             text = text.rstrip("\u2026").rstrip()
+            if cut:
+                text = close_cut_line(text)
         return text or None
 
     async def correct_item(self, item_id: Optional[str], *, role: str,

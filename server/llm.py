@@ -961,8 +961,39 @@ def text_client() -> AsyncAnthropic:
 #                where it was suppressed_turn_reply_cancelled. A closing line
 #                briefed but not yet asked for is withdrawn as before. Rooms
 #                and every other reply unchanged (room pacing stays 27a).
-PIPELINE_VERSION = "2026-11-27b"
-ROOM_PACING_VERSION = "2026-11-27a"
+#   2026-11-28a  Four faults read out of the 2026-11-28 sims of 20a9ab3.
+#                (1) Rooms: a silence probe whose whole reply was a held
+#                end_conversation call left the room silent and its beat
+#                recorded as fired (S4A, Dan's t4 at 436.6 s). The probe now
+#                asks the member once more, as a routed turn has since #181
+#                (held_call_reply gains probing), and a second call alone
+#                gives the beat back (trigger_undelivered, held_end_silent).
+#                (2) Rooms: a name only talked ABOUT no longer takes the
+#                line. "Priya, I'm not sure the rollout plan works for Dan's
+#                team or for Chris." went to Chris 4 times of 4. _named_in
+#                now takes the last name the line is said TO (set off by a
+#                comma, opening or closing its sentence, or handed the
+#                floor), sentence by sentence from the end; a line that only
+#                mentions names still goes to the last one.
+#                (3) Cascade rooms: a member whose own last line was cut off
+#                finished that sentence instead of answering (S3A, Casey:
+#                "my name, I am worried I will be blamed..."). What it keeps
+#                of a cut line now ends at the last clause heard
+#                (realtime.close_cut_line; the record keeps every heard
+#                word), and its next grant ends with _CUT_GRANT_NUDGE
+#                (grant_after_cut; last_grant gains after_cut). The cue
+#                alone did not stop it: with it, Casey still went on "I can
+#                carry." from "...more of it than".
+#                (4) 1:1 hand-off (S1): a closing-line note briefed while a
+#                reply was already in flight was taken by that reply, so the
+#                closing line was recorded and never said (5 of 15 S1A
+#                reports); the note now waits for the reply asked for under
+#                it (handoff_note_kept). And the turn that says the closing
+#                line moves the encounter on when the line has finished
+#                playing, without the steering review that delayed the next
+#                character by 4 to 16 s.
+PIPELINE_VERSION = "2026-11-28a"
+ROOM_PACING_VERSION = "2026-11-28a"
 
 
 def _voice_style_provenance():

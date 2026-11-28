@@ -200,8 +200,12 @@ async def test_bens_s2_a_queued_line_never_played_is_forgotten(monkeypatch):
                       if e["response_id"] == q["response_id"])
         assert corr == [("chris", "deleted"), ("priya", "deleted")]
         heard = pc["heard_text"].rstrip("\u2026")
-        # Dan keeps the heard words, without the trailing ellipsis (amend 6).
-        assert texts(h.rt("dan")) == [("assistant", heard)]
+        # Dan keeps the heard words, without the trailing ellipsis (amend 6),
+        # ended at their last clause (2026-11-28a): the sentences he got out
+        # whole, not the one he was in the middle of.
+        assert heard.endswith("I cannot clear them all")
+        assert texts(h.rt("dan")) == [("assistant", R.close_cut_line(heard))]
+        assert R.close_cut_line(heard).endswith("eleven of hers with me.")
         for aid in ("priya", "chris"):
             (note,) = texts(h.rt(aid))
             assert note_of(pc["heard_text"]) in note[1]
@@ -210,7 +214,8 @@ async def test_bens_s2_a_queued_line_never_played_is_forgotten(monkeypatch):
         await says(h, "dan")
         body = json.dumps(chats[-1]["messages"])
         assert LINE11[1].strip() not in body and "Nadia's" not in body
-        assert "Friday" not in body and heard in body
+        assert "Friday" not in body and R.close_cut_line(heard) in body
+        assert heard not in body
         await says(h, "priya")
         body = json.dumps(chats[-1]["messages"])
         assert LINE11[1].strip() not in body and "Nadia's" not in body
@@ -416,7 +421,8 @@ async def test_a_member_rebuilt_after_a_cut_is_seeded_with_the_heard_words(monke
             old = h.room.sessions.pop(aid)
             await h.runner._rebuild_member(aid, old, "test")
         assert h.of("room_member_reconnected")[-1]["seed_route"] == "conversation_items"
-        assert texts(h.rt("dan")) == [("assistant", pc["heard_text"].rstrip("\u2026"))]
+        assert texts(h.rt("dan")) == [
+            ("assistant", R.close_cut_line(pc["heard_text"].rstrip("\u2026")))]
         (note,) = texts(h.rt("priya"))
         assert note_of(pc["heard_text"]) in note[1]
         assert h.rt("dan").track_items and h.rt("dan").cascade_room_memory is True

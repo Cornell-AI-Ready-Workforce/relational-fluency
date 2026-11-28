@@ -557,6 +557,24 @@ def _norm_speech(text: str) -> str:
                             for c in text.lower()).split())
 
 
+_ADDRESS_SPLIT = re.compile(
+    "[,;:—–]|[.!?…]+|[^\\s,;:.!?—–…]+")
+
+
+def _address_tokens(text: str) -> List[str]:
+    """`text` as _norm_speech words, with its commas (",") and sentence ends
+    (".") kept: what _named_in reads an address from."""
+    out: List[str] = []
+    for chunk in _ADDRESS_SPLIT.findall(text or ""):
+        if chunk[0] in ",;:—–":
+            out.append(",")
+        elif chunk[0] in ".!?…":
+            out.append(".")
+        else:
+            out.extend(_norm_speech(chunk).split())
+    return out
+
+
 ECHO_WINDOW_SECONDS = 3.0
 
 
@@ -1094,6 +1112,11 @@ class RealtimeVoiceSessionRunner:
         # grant; reset before each grant.
         self._kept_said: Optional[str] = None
         self._last_line_cut: Optional[dict] = None
+        # Room members whose own history ends partway through their last
+        # line, because the participant cut it off and the heard words were
+        # kept, until they have said another line (pipeline 2026-11-28a;
+        # _grant tells such a member not to finish the cut sentence).
+        self._cut_members: set = set()
         self._turn_index = 0
         self._pending_direction: Optional[dict] = None
         # (agent_id, field, value) for every scenario voice this model cannot
@@ -1129,6 +1152,8 @@ class RealtimeVoiceSessionRunner:
         self._last_activity = time.time()
         self._turns_this_interaction = 0
         self._handoff_briefed = False
+        # See _brief_handoff / _take_direction (pipeline 2026-11-28a).
+        self._handoff_reply_in_flight = False
         self._handoff_probed = False
         self._interaction_started_at = time.time()
         # The encounter clock (storage.encounter_timing): floor, wrap, hard
@@ -2212,6 +2237,16 @@ class RealtimeVoiceSessionRunner:
                                    else provenance()["text_model"]),
             }
             self.session.store.event("stage_direction", **self._pending_direction)
+            # A reply already asked for was asked for WITHOUT this note: the
+            # participant spoke again while the previous turn's steering review
+            # ran, and the review's _maybe_advance is what briefs here. That
+            # reply must not take the note at its end (_take_direction), or
+            # the closing line is recorded as said and never is (pipeline
+            # 2026-11-28a; S1A sim 2026-11-28, s_1795890618_59f050: asked for
+            # at 69.9 s, briefed at 70.9 s, and Riley was replaced by Sam with
+            # no goodbye; 5 of 15 judged S1A reports).
+            self._handoff_reply_in_flight = bool(
+                getattr(self.rt, "responding", False) or self._speaking)
             self.session.store.event(
                 "handoff_briefed", interaction=self._interaction_id(),
                 segment=self.segment, agent_id=self.agent_id,
@@ -4003,6 +4038,11 @@ class RealtimeVoiceSessionRunner:
         total = (lp.get("end") or 0) - (lp.get("start") or 0)
         heard_text, _n, _words = _heard_share(lp.get("text") or "", heard, total)
         self._note_line_cut(lp.get("agent_id"))
+        if lp.get("agent_id") and 0 < _n < _words:
+            # Its speaker's history now ends partway through that line
+            # (_grant, pipeline 2026-11-28a). Not a line nobody heard any of:
+            # that one is deleted, and leaves no sentence to finish.
+            getattr(self, "_cut_members", set()).add(lp["agent_id"])
         self.session.store.event(
             "playback_cut", agent_id=lp.get("agent_id"),
             segment=self.segment,
@@ -5035,6 +5075,13 @@ class RealtimeVoiceSessionRunner:
             "cut": bool(interrupted or plan.get("cut") is not None
                         or plan.get("memory") in ("replaced", "deleted")),
         }
+        # Whether its speaker's own history now ends partway through this
+        # line: only when the heard words replaced it (_grant, 2026-11-28a).
+        cut_members = getattr(self, "_cut_members", set())
+        if plan.get("memory") == "replaced":
+            cut_members.add(agent.id)
+        else:
+            cut_members.discard(agent.id)
         self.session.store.event(
             "assistant_turn", agent_id=agent.id, text=text,
             segment=self.segment, transcript_missing=not text,
@@ -8668,8 +8715,41 @@ class RealtimeVoiceSessionRunner:
             # way out would re-brief and re-connect against a session that is
             # already closing.
             if not self._closed and not self.is_group():
-                await self._steer()
-                await self._maybe_advance()
+                if self._spoke_the_handoff(direction, interrupted):
+                    # The closing line of a timeboxed conversation: its
+                    # character is leaving, so there is nothing to steer, and
+                    # the review (4 s as a rule, 16 s when the first try times
+                    # out) only kept the participant with someone who had
+                    # said goodbye. S1A sim 2026-11-28: the switch to Sam came
+                    # 6.7 s after the last line ended, 0.7 s into the
+                    # participant's next sentence, whose first words were lost
+                    # and whose rest opened Sam's conversation. The encounter
+                    # moves on when the line has finished PLAYING.
+                    await self._until_line_played()
+                else:
+                    await self._steer()
+                if not self._closed:
+                    await self._maybe_advance()
+
+    def _spoke_the_handoff(self, direction: Optional[dict],
+                           interrupted: bool) -> bool:
+        """Whether the 1:1 turn now closing was the timebox's closing line,
+        said to its end (pipeline 2026-11-28a)."""
+        return bool(direction and direction.get("source") == "handoff"
+                    and not interrupted)
+
+    async def _until_line_played(self, limit: float = 30.0) -> None:
+        """Wait for the line just sent to the page to finish playing there
+        (_play_cursor), so the next character does not arrive over it. Ends
+        early when the encounter closes or the participant cuts the line (a
+        barge-in pulls the cursor back to now)."""
+        deadline = time.time() + limit
+        while not self._closed:
+            left = min((getattr(self, "_play_cursor", 0.0) or 0.0),
+                       deadline) - time.time()
+            if left <= 0:
+                return
+            await asyncio.sleep(min(left, 0.1))
 
     def _take_turn_audio(self) -> int:
         """Detach the byte count of the audio this closing 1:1 turn delivered.
@@ -8720,7 +8800,21 @@ class RealtimeVoiceSessionRunner:
         return buf, self._settling_stop, self._settling_settled
 
     def _take_direction(self) -> Optional[dict]:
-        """Detach the pending stage direction for the turn now closing."""
+        """Detach the pending stage direction for the turn now closing.
+
+        Not a hand-off note that was delivered while this very reply was
+        already in flight (_brief_handoff): that note stays pending for the
+        reply that is asked for under it, the next line or the watchdog's
+        (_proactive_handoff), and this turn is recorded unsteered, as it was."""
+        pending = self._pending_direction
+        if (pending is not None and pending.get("source") == "handoff"
+                and getattr(self, "_handoff_reply_in_flight", False)):
+            self._handoff_reply_in_flight = False
+            self.session.store.event(
+                "handoff_note_kept", interaction=self._interaction_id(),
+                segment=self.segment, agent_id=pending.get("agent_id"),
+                reason="reply_in_flight_when_briefed")
+            return None
         direction, self._pending_direction = self._pending_direction, None
         return direction
 
@@ -9472,6 +9566,7 @@ class RealtimeVoiceSessionRunner:
                 return
             self._last_activity = time.time()
             regranted = False
+            asked_after_held_end = False
             while True:
                 try:
                     await asyncio.wait_for(self._response_done.wait(), timeout=45)
@@ -9483,6 +9578,47 @@ class RealtimeVoiceSessionRunner:
                     if rt is not None:
                         rt.clear_response_state()
                 if self._closed or self.room is not room:
+                    break
+                if await self._held_end_left_floor_silent(speaker):
+                    # The probe's whole reply was a held end_conversation call
+                    # (S4A sim, 2026-11-28, 436.6 s: Dan's t4 probe was the
+                    # call alone, the room stayed silent until the participant
+                    # spoke 8 s later, and t4 was recorded as fired with no
+                    # line). The silence the probe was sent to break is still
+                    # there, so the member is asked once more, as a routed turn
+                    # asks it (issue #181, _run_group_turn). A second call
+                    # alone gives the beat back: nobody spoke it, and the next
+                    # probe offers it again.
+                    if not asked_after_held_end:
+                        asked_after_held_end = True
+                        # Granted as the probe itself was above, not through
+                        # _grant: that ties the reply to the participant's
+                        # last turn for turn_timing, and this answers none.
+                        self._response_done.clear()
+                        self._floor_reply_began = False
+                        self._dropped_unanswered.pop(speaker, None)
+                        again = await room.give_floor(speaker, **(
+                            {"probing": True}
+                            if getattr(room, "hearing", None) is not None else {}))
+                        self._note_grant(room)
+                        self.session.store.event(
+                            "held_call_reply", requested=again is not None,
+                            agent_id=speaker, segment=self.segment,
+                            interaction=self._interaction_id(), room=True,
+                            probing=True)
+                        if self._closed or self.room is not room:
+                            break
+                        if again is not None:
+                            granted = again
+                            continue
+                    self._dropped_unanswered.pop(speaker, None)
+                    await self._give_beat_back(
+                        speaker, spent_idx, spent_fired, probing=True,
+                        reason="held_end_silent")
+                    # A keep-going line has no beat to give back, and its
+                    # direction must not pair with this member's next turn.
+                    if (self._pending_direction or {}).get("agent_id") == speaker:
+                        self._pending_direction = None
                     break
                 if self._dropped_unanswered.get(speaker) is not granted:
                     # Nothing dropped, or a session this grant never went to.
@@ -9718,9 +9854,22 @@ class RealtimeVoiceSessionRunner:
         # 2026-10-14a).
         self._response_done.clear()
         (getattr(self, "_dropped_unanswered", None) or {}).pop(agent_id, None)
-        granted = await room.give_floor(agent_id, **(
-            {"probing": True} if probing and getattr(room, "hearing", None) is not None else {}))
+        kw = {}
+        if getattr(room, "hearing", None) is not None:
+            if probing:
+                kw["probing"] = True
+            elif agent_id in (getattr(self, "_cut_members", None) or ()):
+                # Its own last line was cut off: it answers this one and does
+                # not finish that one (pipeline 2026-11-28a).
+                kw["after_cut"] = True
+        granted = await room.give_floor(agent_id, **kw)
         self._note_grant(room)
+        if kw.get("after_cut"):
+            # On the record: which cue this reply was asked for under.
+            self.session.store.event(
+                "grant_after_cut", agent_id=agent_id, segment=self.segment,
+                interaction=self._interaction_id(),
+                sent=bool((getattr(room, "last_grant", None) or {}).get("after_cut")))
         return granted
 
     async def _run_group_turn(self, text_turn=None) -> None:  # noqa: C901
@@ -11118,20 +11267,99 @@ class RealtimeVoiceSessionRunner:
         # skipped. That mattered more once the resume hold (#299) joined a
         # paused sentence's halves into one line: last-position-wins then saw
         # "Chris's" in the second half and gave Chris a line meant for Priya.
-        tokens = _norm_speech(text).split()
-        best_at, best_id = -1, None
+        #
+        # A name that is only talked ABOUT is not an address either (pipeline
+        # 2026-11-28a). S4A sim, 2026-11-28: "Priya, I'm not sure the rollout
+        # plan works for Dan's team or for Chris." went to Chris four times of
+        # four, and a real "Priya, do you agree with Dan?" would have gone to
+        # Dan. So the last name wins only among the names the line speaks TO
+        # (_speaks_to), sentence by sentence from the end; a line that only
+        # mentions names still goes to the last one, as before.
+        tokens = _address_tokens(text)
+        sentence, s = [], 0
+        for t in tokens:
+            sentence.append(s)
+            if t == ".":
+                s += 1
+        hits = []  # (position, sentence, spoken to, agent id)
         for a in self._resolve_agents():
             name_tokens = _norm_speech(a.name).split()
             if not name_tokens:
                 continue
             n = len(name_tokens)
             for i in range(len(tokens) - n + 1):
-                if tokens[i:i + n] != name_tokens or i <= best_at:
+                if tokens[i:i + n] != name_tokens:
                     continue
                 if i + n < len(tokens) and tokens[i + n] == "s":
                     continue
-                best_at, best_id = i, a.id
-        return best_id
+                hits.append((i, sentence[i],
+                             RealtimeVoiceSessionRunner._speaks_to(tokens, i, n),
+                             a.id))
+        if not hits:
+            return None
+        for sent in sorted({h[1] for h in hits}, reverse=True):
+            spoken_to = [h for h in hits if h[1] == sent and h[2]]
+            if spoken_to:
+                return max(spoken_to)[3]
+        return max(hits)[3]
+
+    # What _speaks_to reads. A name after one of these is the object of the
+    # sentence ("works for Chris", "agree with Dan"), not who it is said to.
+    _NOT_SPOKEN_TO_AFTER = frozenset((
+        "for", "with", "of", "by", "than", "like", "between", "on", "in",
+        "at", "as", "against", "without", "about", "from", "to",
+    ))
+    # ...unless the words before it hand that person the floor.
+    _HANDS_OVER = frozenset((
+        ("hear", "from"), ("over", "to"), ("back", "to"), ("turn", "to"),
+        ("go", "to"), ("talk", "to"), ("what", "about"), ("how", "about"),
+    ))
+    # Words a sentence can open with before the name it is said to.
+    _BEFORE_A_NAME = frozenset((
+        "sorry", "hey", "hi", "hello", "okay", "ok", "so", "and", "but", "or",
+        "well", "um", "uh", "yeah", "yes", "no", "right", "alright", "all",
+        "actually", "thanks", "thank", "you", "oh", "now", "then", "wait",
+        "please", "also", "look", "listen",
+    ))
+    # A name that opens a sentence and is followed by one of these is its
+    # subject ("Chris said the 30th"), not who it is said to.
+    _SUBJECT_NEXT = frozenset((
+        "said", "says", "made", "mentioned", "has", "had", "is", "was",
+        "wants", "wanted", "thinks", "thought", "needs", "needed", "told",
+        "gave", "raised", "asked", "suggested", "proposed", "took", "got",
+        "seems", "sounds", "keeps", "kept", "just", "already", "also",
+        "and", "or",
+    ))
+
+    @staticmethod
+    def _speaks_to(tokens: List[str], i: int, n: int) -> bool:
+        """Whether the name at tokens[i:i+n] is somebody the line is said TO
+        (_named_in): set off by a comma ("Priya, ...", "..., Dan?"), opening
+        its sentence ("Priya did you want to say something?"), closing it
+        ("what do you think Chris?"), or handed the floor ("let's hear from
+        Jordan"). In stored sessions about one name in five is an address with
+        no comma, so the comma alone is not the test."""
+        R = RealtimeVoiceSessionRunner
+        nxt = tokens[i + n] if i + n < len(tokens) else "."
+        prev = tokens[i - 1] if i else "."
+        before = []  # this sentence's words up to the name
+        j = i
+        while j > 0 and tokens[j - 1] != ".":
+            j -= 1
+            if tokens[j] != ",":
+                before.append(tokens[j])
+        before.reverse()
+        prev_word = before[-1] if before else None
+        if nxt == "," and prev_word not in R._NOT_SPOKEN_TO_AFTER:
+            return True
+        if prev == "," and nxt == ".":
+            return True
+        if all(w in R._BEFORE_A_NAME for w in before) and nxt not in R._SUBJECT_NEXT:
+            return True
+        if tuple(before[-2:]) in R._HANDS_OVER or prev_word == "ask":
+            return True
+        return (nxt == "." and prev_word not in R._NOT_SPOKEN_TO_AFTER
+                and prev_word not in ("and", "or"))
 
     # #297 routing keep. Words that carry nothing on their own, on top of
     # realtime's _FILLERS; a turn that is all filler never keeps
