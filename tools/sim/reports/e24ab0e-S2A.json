@@ -1,0 +1,306 @@
+{
+ "baseline": {
+  "realtime_model": "cascade-argon-elevenlabs",
+  "recorded": {
+   "build": "8f2051e-rerun",
+   "date": "2026-11-28",
+   "pipeline_version": "2026-11-27b",
+   "room_pacing_version": "2026-11-27a"
+  }
+ },
+ "build": "e24ab0e",
+ "build_from": "HEAD (its image contents differ from the pinned tag)",
+ "failures": [
+  "S2A: the baseline was recorded on pipeline_version 2026-11-27b, room_pacing_version 2026-11-27a; the server runs 2026-11-28a, 2026-11-28a: a different experiment, so re-record it (tools/sim/README.md)"
+ ],
+ "generated_at": "2026-11-28T23:35:33Z",
+ "health": {
+  "build": "e24ab0e",
+  "pipeline_version": "2026-11-28a",
+  "realtime_model": "cascade-argon-elevenlabs",
+  "room_pacing_version": "2026-11-28a"
+ },
+ "passed": false,
+ "scenarios": {
+  "S2A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 1.0,
+     "limit": 0.8,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 0.963
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 9,
+     "limit": 8,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 9
+    },
+    {
+     "baseline": 1.819,
+     "limit": 3.228,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 1.733
+    },
+    {
+     "baseline": 2.155,
+     "limit": 4.232,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.101
+    },
+    {
+     "baseline": {
+      "pipeline_version": "2026-11-27b",
+      "room_pacing_version": "2026-11-27a"
+     },
+     "metric": "versions",
+     "note": "the baseline was recorded on pipeline_version 2026-11-27b, room_pacing_version 2026-11-27a; the server runs 2026-11-28a, 2026-11-28a: a different experiment, so re-record it (tools/sim/README.md)",
+     "ok": false,
+     "value": {
+      "pipeline_version": "2026-11-28a",
+      "room_pacing_version": "2026-11-28a"
+     }
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 2,
+     "p": 1,
+     "x": 0,
+     "y": 6
+    },
+    "build": "e24ab0e",
+    "chances": {
+     "met": 5,
+     "of": 5,
+     "per_item": {
+      "anticipates": 6,
+      "behind_scenes": 3,
+      "multiple_approaches": 4,
+      "self_interest": 4,
+      "through_discussion": 4
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 0,
+     "ROLE": 0,
+     "RULE": 1,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 0,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "morgan",
+      "at": 19,
+      "c": "RULE",
+      "i": 19,
+      "line": "Sure, sure. What do I say to everyone else who is stretched and comes asking the moment t…",
+      "q": "not \"fair enough\", not \"sure\", and not a politer rewording of any of them.",
+      "source": "There is no agreement word in that slot and there is no slot: not \"I hear you\", not \"I appreciate\", not \"fair point\", not \"true\", not \"fair enough\", not \"sure\", and not a politer rewording of any of them."
+     }
+    ],
+    "lines": 27,
+    "missed": [
+     {
+      "agent": "morgan",
+      "at": 8,
+      "i": 8,
+      "line": "Ten percent is a big jump for this cycle. What numbers from that data were you looking at?",
+      "trigger": "t2_the_money_is_not_there"
+     },
+     {
+      "agent": "morgan",
+      "at": 10,
+      "i": 10,
+      "line": "I need a written case showing the scope change and market benchmarks. How soon could you…",
+      "trigger": "t3_the_argument_lands_flat"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S2A",
+    "session_id": "s_1795908287_c35f7e",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 7628,
+     "out": 2361
+    },
+    "verdicts": [
+     {
+      "agent": "morgan",
+      "at": 1,
+      "i": 1,
+      "trigger": "t1_the_opening",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 8,
+      "i": 8,
+      "trigger": "t2_the_money_is_not_there",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 10,
+      "i": 10,
+      "trigger": "t3_the_argument_lands_flat",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 12,
+      "i": 12,
+      "trigger": "t4_everyone_is_stretched",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 13,
+      "i": 13,
+      "trigger": "t5_the_door",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 15,
+      "i": 15,
+      "trigger": "t6_who_else_has_to_back_it",
+      "v": "p"
+     },
+     {
+      "agent": "morgan",
+      "at": 17,
+      "i": 17,
+      "trigger": "t7_what_goes_in_writing",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 19,
+      "i": 19,
+      "trigger": "t8_what_do_i_tell_the_others",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 21,
+      "i": 21,
+      "trigger": "t9_settling",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 27,
+    "completed": true,
+    "error_frames": 0,
+    "lines_answered": 26,
+    "lines_heard": 27,
+    "lines_said": 27,
+    "participant_turns": 27,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "e24ab0e",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-28a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-28a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795908287_c35f7e",
+    "speech_end_to_first_played_s": {
+     "n": 26,
+     "p50": 1.733,
+     "p90": 2.101
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_the_opening",
+     "t2_the_money_is_not_there",
+     "t3_the_argument_lands_flat",
+     "t4_everyone_is_stretched",
+     "t5_the_door",
+     "t6_who_else_has_to_back_it",
+     "t7_what_goes_in_writing",
+     "t8_what_do_i_tell_the_others",
+     "t9_settling"
+    ],
+    "triggers_fired": 9,
+    "turns_suppressed": {
+     "probe_pad": 1
+    },
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 0,
+    "voice_error_messages": []
+   },
+   "passed": false,
+   "session_id": "s_1795908287_c35f7e"
+  }
+ },
+ "server": "http://127.0.0.1:50343"
+}

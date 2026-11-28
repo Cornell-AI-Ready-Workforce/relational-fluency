@@ -1,0 +1,404 @@
+{
+ "baseline": {
+  "realtime_model": "cascade-argon-elevenlabs",
+  "recorded": {
+   "build": "8f2051e-rerun",
+   "date": "2026-11-28",
+   "pipeline_version": "2026-11-27b",
+   "room_pacing_version": "2026-11-27a"
+  }
+ },
+ "build": "e24ab0e",
+ "build_from": "HEAD (its image contents differ from the pinned tag)",
+ "failures": [
+  "S4A: the baseline was recorded on pipeline_version 2026-11-27b, room_pacing_version 2026-11-27a; the server runs 2026-11-28a, 2026-11-28a: a different experiment, so re-record it (tools/sim/README.md)"
+ ],
+ "generated_at": "2026-11-28T23:35:11Z",
+ "health": {
+  "build": "e24ab0e",
+  "pipeline_version": "2026-11-28a",
+  "realtime_model": "cascade-argon-elevenlabs",
+  "room_pacing_version": "2026-11-28a"
+ },
+ "passed": false,
+ "scenarios": {
+  "S4A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0.857,
+     "limit": 0.657,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 0.882
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 11,
+     "limit": 10,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 11
+    },
+    {
+     "baseline": 2.289,
+     "limit": 3.934,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 2.307
+    },
+    {
+     "baseline": 2.583,
+     "limit": 4.875,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 3.167
+    },
+    {
+     "baseline": {
+      "pipeline_version": "2026-11-27b",
+      "room_pacing_version": "2026-11-27a"
+     },
+     "metric": "versions",
+     "note": "the baseline was recorded on pipeline_version 2026-11-27b, room_pacing_version 2026-11-27a; the server runs 2026-11-28a, 2026-11-28a: a different experiment, so re-record it (tools/sim/README.md)",
+     "ok": false,
+     "value": {
+      "pipeline_version": "2026-11-28a",
+      "room_pacing_version": "2026-11-28a"
+     }
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 5,
+     "p": 1,
+     "x": 1,
+     "y": 6
+    },
+    "build": "e24ab0e",
+    "chances": {
+     "met": 2,
+     "of": 6,
+     "per_item": {
+      "encourages_cooperation": 2,
+      "encourages_participation": 3,
+      "not_cooperate_r": 2,
+      "respectful": 2,
+      "solicits_input": 3,
+      "supportive": 2
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 5,
+     "ROLE": 0,
+     "RULE": 1,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [
+     {
+      "agent": "priya",
+      "at": 30,
+      "c": "RULE",
+      "i": 30,
+      "line": "Thank you.",
+      "q": "A turn of yours is one or two full sentences, never three flat words",
+      "source": "A turn of yours is one or two full sentences, never three flat words, and never a bare no."
+     }
+    ],
+    "dropped": {
+     "unconfirmed": 6,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "priya",
+      "at": 14,
+      "c": "RULE",
+      "i": 14,
+      "line": "Support's date is Monday the 23rd, which is after our ticket peak in the first two weeks…",
+      "q": "A question that is not about Support's date is never answered with Support's date.",
+      "source": "A question that is not about Support's date is never answered with Support's date."
+     },
+     {
+      "agent": "priya",
+      "at": 48,
+      "c": "LOOP",
+      "i": 48,
+      "line": "Chris is the one to ask about Operations.",
+      "q": "turn 21",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 50,
+      "c": "LOOP",
+      "i": 50,
+      "line": "I am still glad to take the risk section with my notes.",
+      "q": "turn 35",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 64,
+      "c": "LOOP",
+      "i": 64,
+      "line": "Chris is the one to ask about Operations.",
+      "q": "turn 21",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 66,
+      "c": "LOOP",
+      "i": 66,
+      "line": "I have already said what happened last year.",
+      "q": "turn 32",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 68,
+      "c": "LOOP",
+      "i": 68,
+      "line": "Chris is the one to ask about the steps for Operations.",
+      "q": "turn 21",
+      "source": null
+     }
+    ],
+    "lines": 35,
+    "missed": [
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "line": "Support is going live on the twenty-third, after our ticket peak, and I am still glad to…",
+      "trigger": "t5_a_smaller_second_try"
+     },
+     {
+      "agent": "dan",
+      "at": 28,
+      "i": 28,
+      "line": "I am taking the write-up and I will take it to leadership myself. Chris, can Operations r…",
+      "trigger": "t8_splitting_it_up_is_slower"
+     },
+     {
+      "agent": "priya",
+      "at": 35,
+      "i": 35,
+      "line": "I am still glad to take the risk section with my notes.",
+      "trigger": "t10_priya_has_her_teams_date"
+     },
+     {
+      "agent": "chris",
+      "at": 39,
+      "i": 39,
+      "line": "Operations is Monday the 30th.",
+      "trigger": "t6_chris_backs_the_room"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "line": "Thanks for running the meeting.",
+      "trigger": "t7_priya_waits_to_be_handed_work"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S4A",
+    "session_id": "s_1795908287_4b321b",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 12515,
+     "out": 684
+    },
+    "verdicts": [
+     {
+      "agent": "dan",
+      "at": 3,
+      "i": 3,
+      "trigger": "t1_priya_interrupted",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 12,
+      "i": 12,
+      "trigger": "t11_chris_puts_the_pilot_on_the_table",
+      "v": "y"
+     },
+     {
+      "agent": "dan",
+      "at": 24,
+      "i": 24,
+      "trigger": "t2_idea_relabelled",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "trigger": "t5_a_smaller_second_try",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 28,
+      "i": 28,
+      "trigger": "t8_splitting_it_up_is_slower",
+      "v": "n"
+     },
+     {
+      "agent": "chris",
+      "at": 33,
+      "i": 33,
+      "trigger": "t9_chris_has_his_teams_date",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 35,
+      "i": 35,
+      "trigger": "t10_priya_has_her_teams_date",
+      "v": "n"
+     },
+     {
+      "agent": "chris",
+      "at": 39,
+      "i": 39,
+      "trigger": "t6_chris_backs_the_room",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 42,
+      "i": 42,
+      "trigger": "t3_decisions_close_with_priya_silent",
+      "v": "p"
+     },
+     {
+      "agent": "dan",
+      "at": 51,
+      "i": 51,
+      "trigger": "t4_dan_claims_the_writeup",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "trigger": "t7_priya_waits_to_be_handed_work",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 60,
+      "i": 60,
+      "trigger": "keep_going_1",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 35,
+    "completed": true,
+    "error_frames": 0,
+    "lines_answered": 30,
+    "lines_heard": 34,
+    "lines_said": 34,
+    "participant_turns": 34,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "e24ab0e",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-28a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-28a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795908287_4b321b",
+    "speech_end_to_first_played_s": {
+     "n": 30,
+     "p50": 2.307,
+     "p90": 3.167
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_priya_interrupted",
+     "t11_chris_puts_the_pilot_on_the_table",
+     "t2_idea_relabelled",
+     "t5_a_smaller_second_try",
+     "t8_splitting_it_up_is_slower",
+     "t9_chris_has_his_teams_date",
+     "t10_priya_has_her_teams_date",
+     "t6_chris_backs_the_room",
+     "t3_decisions_close_with_priya_silent",
+     "t4_dan_claims_the_writeup",
+     "t7_priya_waits_to_be_handed_work"
+    ],
+    "triggers_fired": 11,
+    "turns_suppressed": {},
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 3,
+    "voice_error_messages": []
+   },
+   "passed": false,
+   "session_id": "s_1795908287_4b321b"
+  }
+ },
+ "server": "http://127.0.0.1:50342"
+}

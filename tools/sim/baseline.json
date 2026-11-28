@@ -2,38 +2,38 @@
  "about": "Accepted per-scenario values for python -m tools.sim.check; see tools/sim/README.md. Only regressions beyond `tolerances` fail. Re-record with --write-baseline.",
  "realtime_model": "cascade-argon-elevenlabs",
  "recorded": {
-  "build": "8f2051e-rerun",
+  "build": "e24ab0e",
   "date": "2026-11-28",
-  "pipeline_version": "2026-11-27b",
-  "room_pacing_version": "2026-11-27a"
+  "pipeline_version": "2026-11-28a",
+  "room_pacing_version": "2026-11-28a"
  },
  "scenarios": {
   "S1A": {
    "error_frames": 0,
    "judge": {
-    "beats_judged": 7,
+    "beats_judged": 6,
     "beats_made": 5,
     "model": "nto.gemini-4-argon",
     "rubric": "97e0ab8d"
    },
-   "lines_answered": 8,
-   "lines_heard": 8,
-   "lines_said": 8,
+   "lines_answered": 9,
+   "lines_heard": 9,
+   "lines_said": 9,
    "phantom_turns": 0,
    "recorded": {
-    "build": "8f2051e",
+    "build": "e24ab0e",
     "date": "2026-11-28",
-    "pipeline_version": "2026-11-27b",
-    "room_pacing_version": "2026-11-27a",
-    "session_id": "s_1795846237_3d8895"
+    "pipeline_version": "2026-11-28a",
+    "room_pacing_version": "2026-11-28a",
+    "session_id": "s_1795908287_1260bb"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "a4b2d90dd4da7ac2",
    "speech_end_to_first_played_s": {
     "n": 9,
-    "p50": 1.815,
-    "p90": 2.623
+    "p50": 1.921,
+    "p90": 2.324
    },
    "triggers_fired": 6,
    "voice_error": 0
@@ -42,28 +42,28 @@
    "error_frames": 0,
    "judge": {
     "beats_judged": 9,
-    "beats_made": 6,
+    "beats_made": 7,
     "model": "nto.gemini-4-argon",
     "rubric": "97e0ab8d"
    },
-   "lines_answered": 27,
+   "lines_answered": 26,
    "lines_heard": 27,
    "lines_said": 27,
    "phantom_turns": 0,
    "recorded": {
-    "build": "8f2051e-rerun",
+    "build": "e24ab0e",
     "date": "2026-11-28",
-    "pipeline_version": "2026-11-27b",
-    "room_pacing_version": "2026-11-27a",
-    "session_id": "s_1795848302_6b93fe"
+    "pipeline_version": "2026-11-28a",
+    "room_pacing_version": "2026-11-28a",
+    "session_id": "s_1795908287_c35f7e"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "4ae8133b9c6e2fef",
    "speech_end_to_first_played_s": {
-    "n": 27,
-    "p50": 1.819,
-    "p90": 2.155
+    "n": 26,
+    "p50": 1.733,
+    "p90": 2.101
    },
    "triggers_fired": 9,
    "voice_error": 0
@@ -81,19 +81,19 @@
    "lines_said": 9,
    "phantom_turns": 0,
    "recorded": {
-    "build": "8f2051e",
+    "build": "e24ab0e",
     "date": "2026-11-28",
-    "pipeline_version": "2026-11-27b",
-    "room_pacing_version": "2026-11-27a",
-    "session_id": "s_1795847115_175d03"
+    "pipeline_version": "2026-11-28a",
+    "room_pacing_version": "2026-11-28a",
+    "session_id": "s_1795908287_7b03bc"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "b839d60a54bb1537",
    "speech_end_to_first_played_s": {
     "n": 8,
-    "p50": 2.163,
-    "p90": 2.343
+    "p50": 2.23,
+    "p90": 2.745
    },
    "triggers_fired": 5,
    "voice_error": 0
@@ -101,29 +101,29 @@
   "S4A": {
    "error_frames": 0,
    "judge": {
-    "beats_judged": 13,
-    "beats_made": 9,
+    "beats_judged": 12,
+    "beats_made": 7,
     "model": "nto.gemini-4-argon",
     "rubric": "97e0ab8d"
    },
    "lines_answered": 30,
-   "lines_heard": 35,
-   "lines_said": 35,
+   "lines_heard": 34,
+   "lines_said": 34,
    "phantom_turns": 0,
    "recorded": {
-    "build": "8f2051e-rerun",
+    "build": "e24ab0e",
     "date": "2026-11-28",
-    "pipeline_version": "2026-11-27b",
-    "room_pacing_version": "2026-11-27a",
-    "session_id": "s_1795848922_4da36a"
+    "pipeline_version": "2026-11-28a",
+    "room_pacing_version": "2026-11-28a",
+    "session_id": "s_1795908287_4b321b"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "8efdc0004450ad17",
    "speech_end_to_first_played_s": {
     "n": 30,
-    "p50": 2.289,
-    "p90": 2.583
+    "p50": 2.307,
+    "p90": 3.167
    },
    "triggers_fired": 11,
    "voice_error": 0
