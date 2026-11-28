@@ -2607,6 +2607,9 @@
   // Reveal the turn up to the end of whichever sentence the audio is currently
   // in, so the caption advances sentence by sentence in time with the voice.
   function revealTurn(turn, charN) {
+    // A line that is over and has no words gets no bubble (issue #320): a
+    // name and a time with nothing under them is not a turn anybody took.
+    if (!turn.el && turn.done && !turn.fullText) { turn.revealedAll = true; return; }
     if (!turn.el) {
       turn.el = appendTranscript('assistant', turn.agent_id, '');
       // When this line began to play, on the audio clock (see placeUserCaption).
@@ -2626,6 +2629,22 @@
       (turn.el.querySelector('.who') || turn.el).appendChild(meta); turn.metaAdded = true;
     }
   }
+  // The caption as far as the turn's audio has got at audio-clock time `t`.
+  // One place, so a barge-in freezes the caption exactly where a frame drawn
+  // at that instant would have put it (see stopScheduledAudio).
+  function revealByClock(turn, t) {
+    const dur = Math.max(0.05, turn.endCtx - turn.startCtx);
+    let prog = (t - turn.startCtx) / dur;
+    prog = prog > 1 ? 1 : prog;
+    revealTurn(turn, Math.floor(prog * turn.fullText.length));
+  }
+  // Take a bubble that has no words in it back out of the transcript (issue
+  // #320). Only ever an empty one: a caption that was shown stays shown.
+  function dropEmptyBubble(turn) {
+    if (!turn.el || turn.shown) return;
+    try { $('transcript').removeChild(turn.el); } catch (e) { /* already gone */ }
+    turn.el = null;
+  }
 
   function tickSpeech() {
     speechRaf = requestAnimationFrame(tickSpeech);
@@ -2642,19 +2661,19 @@
       // Audio is buffered but this turn is NOT playing yet, keep it hidden so a
       // later speaker's name doesn't appear before their voice is heard.
       if (t < turn.startCtx) continue;
-      const dur = Math.max(0.05, turn.endCtx - turn.startCtx);
-      let prog = (t - turn.startCtx) / dur;
-      prog = prog > 1 ? 1 : prog;
-      revealTurn(turn, Math.floor(prog * turn.fullText.length));
+      revealByClock(turn, t);
       if (t < turn.endCtx) active = turn.agent_id;
     }
     setActiveSpeaker(active);
-    // Drop fully-spoken, fully-revealed turns so the loop stays light.
+    // Drop fully-spoken, fully-revealed turns so the loop stays light. A turn
+    // that leaves with nothing in its bubble (its voice played and no words
+    // ever came) takes the bubble with it; one with no voice and no words
+    // never had a bubble, and must not sit at the head of the queue for good.
     while (speechQueue.length) {
       const h = speechQueue[0];
       const audioDone = h.startCtx != null && t > h.endCtx + 0.15;
-      const noAudioDone = h.startCtx == null && h.done && h.el;
-      if ((audioDone || noAudioDone) && h.revealedAll) speechQueue.shift();
+      const noAudioDone = h.startCtx == null && h.done && (h.el || !h.fullText);
+      if ((audioDone || noAudioDone) && h.revealedAll) dropEmptyBubble(speechQueue.shift());
       else break;
     }
   }
@@ -4027,6 +4046,23 @@
   //     assistant_text_final/assistant_done attach themselves to; leaving it set
   //     across a barge-in let the tail of an interrupted reply keep extending a
   //     turn the participant has stopped hearing.
+  //
+  // THE EMPTY BUBBLE (issue #320; S3A s_1795556906_a13cd3, 2026-11-24: Jordan's
+  // name and a time with no words under them, twice). "Shown" used to be read
+  // from `turn.shown`, which is only what the last animation frame drew, and
+  // tickSpeech draws only while the browser paints the page. Both lines
+  // were cut within a second of starting (1.0 s and 0.1 s in) with no frame
+  // drawn in between, so they froze at nothing; the next frame then added the
+  // bubble, empty, stamped with ITS time (05:43 for a voice that began at
+  // 05:19). A tab in the background, a covered window, or a cut that lands
+  // inside one frame all do it. Three rules now, none of which needs a frame:
+  //
+  //   - a line that was PLAYING is frozen where a frame drawn at this instant
+  //     would have put it (revealByClock, the same cut tickSpeech makes);
+  //   - a line scheduled BEHIND the one being cut and not yet reached is
+  //     dropped: nobody heard a word of it. Kept, it drew an empty bubble when
+  //     the clock reached the start it had been given;
+  //   - whatever is left with no words to show takes its bubble with it.
   function stopScheduledAudio() {
     speechQueue = speechQueue.filter(turn => {
       if (turn.sources) {
@@ -4034,20 +4070,32 @@
         turn.sources = [];
       }
       if (turn.startCtx == null) return false;   // never started: drop it
+      const now = audioCtx ? audioCtx.currentTime : null;
       // The playback ack, read BEFORE the clocks are frozen below: a turn that
       // had already played out ends as finished, one still playing ends
       // interrupted, and one scheduled but not yet reached was never heard.
       if (!turn.playEndSent && audioCtx) {
-        const finished = audioCtx.currentTime >= turn.endCtx - 0.01;
-        if (!finished && audioCtx.currentTime < turn.startCtx) turn.neverPlayed = true;
+        const finished = now >= turn.endCtx - 0.01;
+        if (!finished && now < turn.startCtx) turn.neverPlayed = true;
         if (finished) turn.done = true;   // its sources were stopped just above
         ackPlayEnd(turn, !finished);
       }
-      // Freeze the caption at what was actually shown and mark the turn done so
-      // tickSpeech stops revealing text for audio that will never play.
+      if (now != null && now < turn.startCtx) {
+        // Never reached. Its bubble, if a retry left one behind, is empty.
+        dropEmptyBubble(turn);
+        return false;
+      }
+      // What the audio had reached, drawn now rather than left to whichever
+      // frame came last; then frozen there and marked done, so tickSpeech
+      // stops revealing text for audio that will never play.
+      if (now != null && turn.fullText) revealByClock(turn, now);
       turn.fullText = turn.shown || '';
       turn.done = true;
-      if (audioCtx) turn.endCtx = audioCtx.currentTime;
+      if (now != null) turn.endCtx = now;
+      if (!turn.fullText) {
+        dropEmptyBubble(turn);   // its voice began before any of its words came
+        return false;
+      }
       return true;
     });
     if (audioCtx) playbackTime = audioCtx.currentTime;
