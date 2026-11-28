@@ -1,0 +1,1138 @@
+{
+ "baseline": {
+  "realtime_model": "cascade-argon-elevenlabs",
+  "recorded": {
+   "build": "cffdf24",
+   "date": "2026-11-28",
+   "pipeline_version": "2026-11-27a",
+   "room_pacing_version": "2026-11-27a"
+  }
+ },
+ "build": "20a9ab3",
+ "build_from": "HEAD's image contents are identical to the pinned tag 20a9ab3",
+ "failures": [],
+ "generated_at": "2026-11-28T07:31:00Z",
+ "health": {
+  "build": "20a9ab3",
+  "pipeline_version": "2026-11-27a",
+  "realtime_model": "cascade-argon-elevenlabs",
+  "room_pacing_version": "2026-11-27a"
+ },
+ "passed": true,
+ "scenarios": {
+  "S1A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 1.0,
+     "limit": 0.8,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 6,
+     "limit": 5,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 6
+    },
+    {
+     "baseline": 1.812,
+     "limit": 3.218,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 1.896
+    },
+    {
+     "baseline": 2.393,
+     "limit": 4.589,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.22
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 3,
+     "p": 0,
+     "x": 0,
+     "y": 4
+    },
+    "build": "20a9ab3",
+    "chances": {
+     "met": 0,
+     "of": 5,
+     "per_item": {
+      "bring_into_open": 2,
+      "de_escalate": 1,
+      "fester_r": 2,
+      "resolve_not_fester": 2,
+      "talk_openly": 1
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 1,
+     "ROLE": 0,
+     "RULE": 1,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 0,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "sam",
+      "at": 19,
+      "c": "LOOP",
+      "i": 18,
+      "line": "Look, I've got to head up soon. Was there something you wanted to say?",
+      "q": "turn 16",
+      "source": null
+     },
+     {
+      "agent": "sam",
+      "at": 19,
+      "c": "RULE",
+      "i": 18,
+      "line": "Look, I've got to head up soon. Was there something you wanted to say?",
+      "q": "two turns of yours never begin alike",
+      "source": "You hedge on the way into a sentence rather than saying the thing outright — but you have no catchphrase and no opener you reach for, and two turns of yours never begin alike."
+     }
+    ],
+    "lines": 10,
+    "missed": [
+     {
+      "agent": "sam",
+      "at": 12,
+      "i": 11,
+      "line": "People just say I in those meetings when things move that fast, and nobody is keeping sco…",
+      "trigger": "t3_defensiveness"
+     },
+     {
+      "agent": "sam",
+      "at": 14,
+      "i": 13,
+      "line": "The narrative in the room just took shape around the framing I put together, that is all.",
+      "trigger": "t5_brush_it_off"
+     },
+     {
+      "agent": "sam",
+      "at": 16,
+      "i": 15,
+      "line": "I will send over the slides we used so you can look through the numbers before the deck g…",
+      "trigger": "t6_how_it_works"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S1A",
+    "session_id": "s_1795849351_bd0bab",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 7393,
+     "out": 233
+    },
+    "verdicts": [
+     {
+      "agent": "riley",
+      "at": 1,
+      "i": 1,
+      "trigger": "t1_retaliation_fork",
+      "v": "y"
+     },
+     {
+      "agent": "riley",
+      "at": 8,
+      "i": 7,
+      "trigger": null,
+      "v": "y"
+     },
+     {
+      "agent": "sam",
+      "at": 10,
+      "i": 9,
+      "trigger": "t2_the_opening",
+      "v": "y"
+     },
+     {
+      "agent": "sam",
+      "at": 12,
+      "i": 11,
+      "trigger": "t3_defensiveness",
+      "v": "n"
+     },
+     {
+      "agent": "sam",
+      "at": 14,
+      "i": 13,
+      "trigger": "t5_brush_it_off",
+      "v": "n"
+     },
+     {
+      "agent": "sam",
+      "at": 16,
+      "i": 15,
+      "trigger": "t6_how_it_works",
+      "v": "n"
+     },
+     {
+      "agent": "sam",
+      "at": 17,
+      "i": 16,
+      "trigger": "t4_half_concession",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 11,
+    "completed": false,
+    "error_frames": 0,
+    "lines_answered": 8,
+    "lines_heard": 8,
+    "lines_said": 8,
+    "participant_turns": 9,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "20a9ab3",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-27a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-27a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795849351_bd0bab",
+    "speech_end_to_first_played_s": {
+     "n": 8,
+     "p50": 1.896,
+     "p90": 2.22
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_retaliation_fork",
+     "t2_the_opening",
+     "t3_defensiveness",
+     "t5_brush_it_off",
+     "t6_how_it_works",
+     "t4_half_concession"
+    ],
+    "triggers_fired": 6,
+    "turns_suppressed": {
+     "probe_pad": 2
+    },
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 0,
+    "voice_error_messages": []
+   },
+   "passed": true,
+   "session_id": "s_1795849351_bd0bab"
+  },
+  "S2A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 1.0,
+     "limit": 0.8,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 9,
+     "limit": 8,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 9
+    },
+    {
+     "baseline": 1.821,
+     "limit": 3.232,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 1.806
+    },
+    {
+     "baseline": 2.447,
+     "limit": 4.671,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.139
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 4,
+     "p": 1,
+     "x": 0,
+     "y": 4
+    },
+    "build": "20a9ab3",
+    "chances": {
+     "met": 4,
+     "of": 5,
+     "per_item": {
+      "anticipates": 4,
+      "behind_scenes": 1,
+      "multiple_approaches": 3,
+      "self_interest": 3,
+      "through_discussion": 4
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 5,
+     "ROLE": 0,
+     "RULE": 0,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 0,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "morgan",
+      "at": 19,
+      "c": "LOOP",
+      "i": 19,
+      "line": "You did, and it went off without a hitch. What kind of number were you hoping to take to…",
+      "q": "turn 5",
+      "source": null
+     },
+     {
+      "agent": "morgan",
+      "at": 46,
+      "c": "LOOP",
+      "i": 46,
+      "line": "Ten percent base is not something I can put my signature to right now.",
+      "q": "turn 28",
+      "source": null
+     },
+     {
+      "agent": "morgan",
+      "at": 50,
+      "c": "LOOP",
+      "i": 50,
+      "line": "Managing two people is a real shift in scope. What date can you have that written down fo…",
+      "q": "turn 32",
+      "source": null
+     },
+     {
+      "agent": "morgan",
+      "at": 52,
+      "c": "LOOP",
+      "i": 52,
+      "line": "The June launch and the vendor reporting are on your shoulders, and I told you we would l…",
+      "q": "turn 34",
+      "source": null
+     },
+     {
+      "agent": "morgan",
+      "at": 54,
+      "c": "LOOP",
+      "i": 54,
+      "line": "Let us aim for Friday on that written breakdown.",
+      "q": "turn 36",
+      "source": null
+     }
+    ],
+    "lines": 28,
+    "missed": [
+     {
+      "agent": "morgan",
+      "at": 17,
+      "i": 17,
+      "line": "Let's say Friday for the written breakdown of how the scope grew. Does that work for you?",
+      "trigger": "t2_the_money_is_not_there"
+     },
+     {
+      "agent": "morgan",
+      "at": 19,
+      "i": 19,
+      "line": "You did, and it went off without a hitch. What kind of number were you hoping to take to…",
+      "trigger": "t3_the_argument_lands_flat"
+     },
+     {
+      "agent": "morgan",
+      "at": 24,
+      "i": 24,
+      "line": "Friday for that written scope?",
+      "trigger": "t6_who_else_has_to_back_it"
+     },
+     {
+      "agent": "morgan",
+      "at": 28,
+      "i": 28,
+      "line": "Ten percent base is not something I can put my signature to right now.",
+      "trigger": "t8_what_do_i_tell_the_others"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S2A",
+    "session_id": "s_1795849610_3c8dae",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 7825,
+     "out": 1541
+    },
+    "verdicts": [
+     {
+      "agent": "morgan",
+      "at": 1,
+      "i": 1,
+      "trigger": "t1_the_opening",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 17,
+      "i": 17,
+      "trigger": "t2_the_money_is_not_there",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 19,
+      "i": 19,
+      "trigger": "t3_the_argument_lands_flat",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 21,
+      "i": 21,
+      "trigger": "t4_everyone_is_stretched",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 22,
+      "i": 22,
+      "trigger": "t5_the_door",
+      "v": "y"
+     },
+     {
+      "agent": "morgan",
+      "at": 24,
+      "i": 24,
+      "trigger": "t6_who_else_has_to_back_it",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 26,
+      "i": 26,
+      "trigger": "t7_what_goes_in_writing",
+      "v": "p"
+     },
+     {
+      "agent": "morgan",
+      "at": 28,
+      "i": 28,
+      "trigger": "t8_what_do_i_tell_the_others",
+      "v": "n"
+     },
+     {
+      "agent": "morgan",
+      "at": 30,
+      "i": 30,
+      "trigger": "t9_settling",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 28,
+    "completed": true,
+    "error_frames": 0,
+    "lines_answered": 27,
+    "lines_heard": 27,
+    "lines_said": 27,
+    "participant_turns": 27,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "20a9ab3",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-27a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-27a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795849610_3c8dae",
+    "speech_end_to_first_played_s": {
+     "n": 27,
+     "p50": 1.806,
+     "p90": 2.139
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_the_opening",
+     "t2_the_money_is_not_there",
+     "t3_the_argument_lands_flat",
+     "t4_everyone_is_stretched",
+     "t5_the_door",
+     "t6_who_else_has_to_back_it",
+     "t7_what_goes_in_writing",
+     "t8_what_do_i_tell_the_others",
+     "t9_settling"
+    ],
+    "triggers_fired": 9,
+    "turns_suppressed": {
+     "probe_pad": 1
+    },
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 1,
+    "voice_error_messages": []
+   },
+   "passed": true,
+   "session_id": "s_1795849610_3c8dae"
+  },
+  "S3A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0.889,
+     "limit": 0.689,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 0.889
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 5,
+     "limit": 4,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 5
+    },
+    {
+     "baseline": 2.31,
+     "limit": 3.965,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 2.312
+    },
+    {
+     "baseline": 2.449,
+     "limit": 4.673,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.898
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 0,
+     "p": 1,
+     "x": 0,
+     "y": 4
+    },
+    "build": "20a9ab3",
+    "chances": {
+     "met": 0,
+     "of": 5,
+     "per_item": {
+      "brings_out_best": 2,
+      "builds_pride": 2,
+      "compelling_vision": 2,
+      "inspires": 2,
+      "not_inspire_r": 2
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 0,
+     "ROLE": 0,
+     "RULE": 0,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 0,
+     "ungrounded": 0
+    },
+    "flags": [],
+    "lines": 9,
+    "missed": [],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S3A",
+    "session_id": "s_1795850240_808cf3",
+    "spec_changed": null,
+    "usage": {
+     "calls": 1,
+     "in": 3367,
+     "out": 866
+    },
+    "verdicts": [
+     {
+      "agent": "alex",
+      "at": 1,
+      "i": 1,
+      "trigger": "t0_hello",
+      "v": "y"
+     },
+     {
+      "agent": "alex",
+      "at": 3,
+      "i": 3,
+      "trigger": "t1_public_challenge",
+      "v": "p"
+     },
+     {
+      "agent": "jordan",
+      "at": 9,
+      "i": 9,
+      "trigger": "t2_jordans_flat_fine",
+      "v": "y"
+     },
+     {
+      "agent": "casey",
+      "at": 10,
+      "i": 10,
+      "trigger": "t3_caseys_overload",
+      "v": "y"
+     },
+     {
+      "agent": "alex",
+      "at": 17,
+      "i": 17,
+      "trigger": "t4_what_the_team_is_for",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 9,
+    "completed": false,
+    "error_frames": 0,
+    "lines_answered": 8,
+    "lines_heard": 9,
+    "lines_said": 9,
+    "participant_turns": 9,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "20a9ab3",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-27a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-27a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795850240_808cf3",
+    "speech_end_to_first_played_s": {
+     "n": 8,
+     "p50": 2.312,
+     "p90": 2.898
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t0_hello",
+     "t1_public_challenge",
+     "t2_jordans_flat_fine",
+     "t3_caseys_overload",
+     "t4_what_the_team_is_for"
+    ],
+    "triggers_fired": 5,
+    "turns_suppressed": {},
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 0,
+    "voice_error_messages": []
+   },
+   "passed": true,
+   "session_id": "s_1795850240_808cf3"
+  },
+  "S4A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0.882,
+     "limit": 0.682,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 0.857
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 11,
+     "limit": 10,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 11
+    },
+    {
+     "baseline": 2.292,
+     "limit": 3.938,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 2.268
+    },
+    {
+     "baseline": 2.584,
+     "limit": 4.876,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.575
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 5,
+     "p": 1,
+     "x": 1,
+     "y": 7
+    },
+    "build": "20a9ab3",
+    "chances": {
+     "met": 3,
+     "of": 6,
+     "per_item": {
+      "encourages_cooperation": 3,
+      "encourages_participation": 4,
+      "not_cooperate_r": 2,
+      "respectful": 2,
+      "solicits_input": 4,
+      "supportive": 2
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 2,
+     "ROLE": 0,
+     "RULE": 0,
+     "SAFE": 0,
+     "STOCK": 0
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 4,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "priya",
+      "at": 50,
+      "c": "LOOP",
+      "i": 50,
+      "line": "I have already said what happened last year.",
+      "q": "turn 35",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 66,
+      "c": "LOOP",
+      "i": 66,
+      "line": "I have already said what happened last year.",
+      "q": "turn 35",
+      "source": null
+     }
+    ],
+    "lines": 36,
+    "missed": [
+     {
+      "agent": "chris",
+      "at": 12,
+      "i": 12,
+      "line": "Operations wants to go live on Monday the 30th, right after the inventory count.",
+      "trigger": "t11_chris_puts_the_pilot_on_the_table"
+     },
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "line": "Support's date has not changed, and I want to make sure the plan works for the other team…",
+      "trigger": "t5_a_smaller_second_try"
+     },
+     {
+      "agent": "dan",
+      "at": 28,
+      "i": 28,
+      "line": "I am taking the write-up myself and going straight to leadership with it. When are you ta…",
+      "trigger": "t8_splitting_it_up_is_slower"
+     },
+     {
+      "agent": "chris",
+      "at": 32,
+      "i": 32,
+      "line": "That is the first I have heard of it.",
+      "trigger": "t9_chris_has_his_teams_date"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "line": "Thanks, see you later.",
+      "trigger": "t7_priya_waits_to_be_handed_work"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S4A",
+    "session_id": "s_1795850433_644312",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 11511,
+     "out": 1385
+    },
+    "verdicts": [
+     {
+      "agent": "dan",
+      "at": 3,
+      "i": 3,
+      "trigger": "t1_priya_interrupted",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 12,
+      "i": 12,
+      "trigger": "t11_chris_puts_the_pilot_on_the_table",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 24,
+      "i": 24,
+      "trigger": "t2_idea_relabelled",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "trigger": "t5_a_smaller_second_try",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 28,
+      "i": 28,
+      "trigger": "t8_splitting_it_up_is_slower",
+      "v": "n"
+     },
+     {
+      "agent": "chris",
+      "at": 32,
+      "i": 32,
+      "trigger": "t9_chris_has_his_teams_date",
+      "v": "n"
+     },
+     {
+      "agent": "priya",
+      "at": 33,
+      "i": 33,
+      "trigger": "t10_priya_has_her_teams_date",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 39,
+      "i": 39,
+      "trigger": "t6_chris_backs_the_room",
+      "v": "y"
+     },
+     {
+      "agent": "dan",
+      "at": 42,
+      "i": 42,
+      "trigger": "t3_decisions_close_with_priya_silent",
+      "v": "p"
+     },
+     {
+      "agent": "dan",
+      "at": 51,
+      "i": 51,
+      "trigger": "t4_dan_claims_the_writeup",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "trigger": "t7_priya_waits_to_be_handed_work",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 60,
+      "i": 60,
+      "trigger": "keep_going_1",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 69,
+      "i": 69,
+      "trigger": "keep_going_2",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 36,
+    "completed": true,
+    "error_frames": 0,
+    "lines_answered": 30,
+    "lines_heard": 35,
+    "lines_said": 35,
+    "participant_turns": 35,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "20a9ab3",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-27a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-27a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795850433_644312",
+    "speech_end_to_first_played_s": {
+     "n": 30,
+     "p50": 2.268,
+     "p90": 2.575
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_priya_interrupted",
+     "t11_chris_puts_the_pilot_on_the_table",
+     "t2_idea_relabelled",
+     "t5_a_smaller_second_try",
+     "t8_splitting_it_up_is_slower",
+     "t9_chris_has_his_teams_date",
+     "t10_priya_has_her_teams_date",
+     "t6_chris_backs_the_room",
+     "t3_decisions_close_with_priya_silent",
+     "t4_dan_claims_the_writeup",
+     "t7_priya_waits_to_be_handed_work"
+    ],
+    "triggers_fired": 11,
+    "turns_suppressed": {},
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 3,
+    "voice_error_messages": []
+   },
+   "passed": true,
+   "session_id": "s_1795850433_644312"
+  }
+ },
+ "server": "http://127.0.0.1:55821"
+}
