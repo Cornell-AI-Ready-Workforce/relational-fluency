@@ -1424,8 +1424,21 @@ def room_resume_hold_s() -> float:
     first. Held instead, the second half joins the turn (RoomHearing.
     merge_accepted) and one character answers the whole thing. No hold at all
     when they have stopped, so an ordinary turn waits no longer than before.
-    This is the longest the grant waits for them; 0 turns the hold off."""
+    Since 2026-11-27a (#322) this bounds the wait for what is owed after they
+    were last heard speaking (a closing turn, a transcript); it does not run
+    while their voice is heard, which room_resume_speaking_max_s bounds. 0
+    turns the hold off."""
     return max(0.0, _float_setting("ROOM_RESUME_HOLD_S", 8.0))
+
+
+def room_resume_speaking_max_s() -> float:
+    """ROOM_RESUME_SPEAKING_MAX_S, default 60.0 (#322). The longest a resume
+    hold lasts, from its start, while the participant's voice is still heard.
+    A participant who goes on talking for 12 or 29 s is not spoken over at
+    ROOM_RESUME_HOLD_S any more; this is the guard for a microphone that never
+    goes quiet (a fan, a television), so one stuck signal cannot silence the
+    room for good. Never less than ROOM_RESUME_HOLD_S."""
+    return max(0.0, _float_setting("ROOM_RESUME_SPEAKING_MAX_S", 60.0))
 
 
 def room_beat_filler_defers() -> int:
@@ -1725,6 +1738,7 @@ def pacing_provenance() -> dict:
         "room_split_turn_s": room_split_turn_s(),
         "followup_gap_s": followup_gap_s(),
         "room_resume_hold_s": room_resume_hold_s(),
+        "room_resume_speaking_max_s": room_resume_speaking_max_s(),
         "room_beat_filler_defer": room_beat_filler_defers(),
         "room_keep_addressee": room_keep_addressee(),
         "room_play_clock": "per_turn",

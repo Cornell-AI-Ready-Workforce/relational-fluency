@@ -111,6 +111,7 @@ async def test_the_hold_is_bounded(monkeypatch):
         await until(lambda: len(chats) == 1, 5)
         held = h.of("participant_resume_held")
         assert held and held[0]["capped"] is True and held[0]["merged"] is False
+        assert held[0]["capped_by"] == "hold"
         assert held[0]["waited_s"] < 1.5
     finally:
         owed.set()
@@ -198,3 +199,90 @@ async def test_a_short_sound_does_not_start_a_hold(monkeypatch):
     finally:
         resume.set()
         await h.close()
+
+
+async def _talking_again_at_the_grant(monkeypatch, env):
+    """A room whose participant has said one half and is audibly talking again
+    (no commit yet) at the moment the first character would be granted."""
+    from test_bridge_correctness import LOUD
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    chats, _ = wire(monkeypatch, [Transcript(WORDS), Transcript(SECOND)])
+    h = await Room(monkeypatch, model=CASCADE).open()
+    in_brief, resume = asyncio.Event(), asyncio.Event()
+    original = h.runner._brief_member
+    paused = False
+
+    async def brief(aid, **kw):
+        nonlocal paused
+        if not paused:
+            paused = True
+            in_brief.set()
+            await resume.wait()
+        await original(aid, **kw)
+
+    monkeypatch.setattr(h.runner, "_brief_member", brief)
+    await speak(h)
+    await in_brief.wait()
+    await _feed(h, [LOUD] * 60)
+    assert h.runner.vad.speaking and h.runner.vad.barge_in
+    return h, chats, resume
+
+
+@in_a_loop
+async def test_a_long_speaker_is_not_spoken_over_when_the_hold_runs_out(monkeypatch):
+    """#322 (Snehasish, S3A 2026-11-24): both holds of the session ran out at
+    8 s while the participant was mid-sentence, and the character spoke over
+    them. ROOM_RESUME_HOLD_S does not run while their voice is heard."""
+    from cascade_room_harness import QUIET
+    h, chats, resume = await _talking_again_at_the_grant(
+        monkeypatch, {"ROOM_RESUME_HOLD_S": "0.5"})
+    try:
+        resume.set()
+        await asyncio.sleep(1.5)             # three times the hold, still talking
+        assert chats == []
+        assert h.of("participant_resume_held") == []
+        await _feed(h, [QUIET] * 120)        # they finish: turn end, commit
+        await until(lambda: len(chats) == 1, 10)
+        await finished(h)
+        assert len(chats) == 1               # one reply, to the whole of it
+        assert_heard(chats[0], [WORDS, SECOND])
+        held = h.of("participant_resume_held")
+        assert held[0]["reason"] == "participant_speaking"
+        assert held[0]["capped"] is False and held[0]["capped_by"] is None
+        # Well past ROOM_RESUME_HOLD_S (0.5 s here). Not the 1.5 s slept above:
+        # the hold starts a little after that sleep does.
+        assert held[0]["merged"] is True and held[0]["waited_s"] > 1.0
+    finally:
+        resume.set()
+        await h.close()
+
+
+@in_a_loop
+async def test_a_microphone_that_never_goes_quiet_is_bounded(monkeypatch):
+    """The guard that replaces the old bound for a voice that never stops (a
+    fan, a television): ROOM_RESUME_SPEAKING_MAX_S from the start of the hold."""
+    h, chats, resume = await _talking_again_at_the_grant(
+        monkeypatch, {"ROOM_RESUME_HOLD_S": "0.3",
+                      "ROOM_RESUME_SPEAKING_MAX_S": "1.0"})
+    try:
+        resume.set()
+        await asyncio.sleep(0.6)             # past the hold, under the ceiling
+        assert chats == []
+        await until(lambda: len(chats) == 1, 5)
+        held = h.of("participant_resume_held")
+        assert held[0]["capped"] is True and held[0]["capped_by"] == "speaking_max"
+        assert 1.0 <= held[0]["waited_s"] < 2.0
+    finally:
+        resume.set()
+        await h.close()
+
+
+def test_the_speaking_ceiling_is_never_under_the_hold(monkeypatch):
+    from server.voice import realtime
+    monkeypatch.setenv("ROOM_RESUME_HOLD_S", "8")
+    monkeypatch.setenv("ROOM_RESUME_SPEAKING_MAX_S", "2")
+    assert max(realtime.room_resume_hold_s(),
+               realtime.room_resume_speaking_max_s()) == 8.0
+    monkeypatch.delenv("ROOM_RESUME_SPEAKING_MAX_S")
+    assert realtime.room_resume_speaking_max_s() == 60.0

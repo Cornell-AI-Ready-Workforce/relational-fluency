@@ -2,47 +2,47 @@
  "about": "Accepted per-scenario values for python -m tools.sim.check; see tools/sim/README.md. Only regressions beyond `tolerances` fail. Re-record with --write-baseline.",
  "realtime_model": "cascade-argon-elevenlabs",
  "recorded": {
-  "build": "listen-fdfb701",
-  "date": "2026-11-17",
-  "pipeline_version": "2026-11-16b",
-  "room_pacing_version": "2026-11-16b"
+  "build": "cffdf24",
+  "date": "2026-11-28",
+  "pipeline_version": "2026-11-27a",
+  "room_pacing_version": "2026-11-27a"
  },
  "scenarios": {
   "S1A": {
    "error_frames": 0,
    "judge": {
-    "beats_judged": 8,
-    "beats_made": 8,
+    "beats_judged": 6,
+    "beats_made": 5,
     "model": "nto.gemini-4-argon",
     "rubric": "97e0ab8d"
    },
-   "lines_answered": 8,
-   "lines_heard": 8,
-   "lines_said": 8,
+   "lines_answered": 9,
+   "lines_heard": 9,
+   "lines_said": 9,
    "phantom_turns": 0,
    "recorded": {
-    "build": "listen-fdfb701",
-    "date": "2026-11-17",
-    "pipeline_version": "2026-11-16b",
-    "room_pacing_version": "2026-11-16b",
-    "session_id": "s_1794917373_9cbb12"
+    "build": "cffdf24",
+    "date": "2026-11-28",
+    "pipeline_version": "2026-11-27a",
+    "room_pacing_version": "2026-11-27a",
+    "session_id": "s_1795826532_3d5876"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "a4b2d90dd4da7ac2",
    "speech_end_to_first_played_s": {
-    "n": 8,
-    "p50": 1.987,
-    "p90": 2.587
+    "n": 9,
+    "p50": 1.812,
+    "p90": 2.393
    },
-   "triggers_fired": 7,
+   "triggers_fired": 6,
    "voice_error": 0
   },
   "S2A": {
    "error_frames": 0,
    "judge": {
     "beats_judged": 9,
-    "beats_made": 7,
+    "beats_made": 6,
     "model": "nto.gemini-4-argon",
     "rubric": "97e0ab8d"
    },
@@ -51,19 +51,19 @@
    "lines_said": 26,
    "phantom_turns": 0,
    "recorded": {
-    "build": "listen-fdfb701",
-    "date": "2026-11-17",
-    "pipeline_version": "2026-11-16b",
-    "room_pacing_version": "2026-11-16b",
-    "session_id": "s_1794917373_18a5f2"
+    "build": "cffdf24",
+    "date": "2026-11-28",
+    "pipeline_version": "2026-11-27a",
+    "room_pacing_version": "2026-11-27a",
+    "session_id": "s_1795826791_5f4722"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "4ae8133b9c6e2fef",
    "speech_end_to_first_played_s": {
     "n": 26,
-    "p50": 1.892,
-    "p90": 2.235
+    "p50": 1.821,
+    "p90": 2.447
    },
    "triggers_fired": 9,
    "voice_error": 0
@@ -81,19 +81,19 @@
    "lines_said": 9,
    "phantom_turns": 0,
    "recorded": {
-    "build": "listen-fdfb701",
-    "date": "2026-11-17",
-    "pipeline_version": "2026-11-16b",
-    "room_pacing_version": "2026-11-16b",
-    "session_id": "s_1794917373_fa4946"
+    "build": "cffdf24",
+    "date": "2026-11-28",
+    "pipeline_version": "2026-11-27a",
+    "room_pacing_version": "2026-11-27a",
+    "session_id": "s_1795827435_0f82ae"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "b839d60a54bb1537",
    "speech_end_to_first_played_s": {
     "n": 8,
-    "p50": 2.421,
-    "p90": 2.7
+    "p50": 2.31,
+    "p90": 2.449
    },
    "triggers_fired": 5,
    "voice_error": 0
@@ -111,19 +111,19 @@
    "lines_said": 34,
    "phantom_turns": 0,
    "recorded": {
-    "build": "listen-fdfb701",
-    "date": "2026-11-17",
-    "pipeline_version": "2026-11-16b",
-    "room_pacing_version": "2026-11-16b",
-    "session_id": "s_1794917373_dcf1a0"
+    "build": "cffdf24",
+    "date": "2026-11-28",
+    "pipeline_version": "2026-11-27a",
+    "room_pacing_version": "2026-11-27a",
+    "session_id": "s_1795827633_38adf6"
    },
    "refused_creates": 0,
    "reply_missing": 0,
    "sequence_sha256": "8efdc0004450ad17",
    "speech_end_to_first_played_s": {
     "n": 30,
-    "p50": 2.456,
-    "p90": 2.849
+    "p50": 2.292,
+    "p90": 2.584
    },
    "triggers_fired": 11,
    "voice_error": 0

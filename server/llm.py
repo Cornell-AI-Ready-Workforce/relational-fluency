@@ -936,8 +936,19 @@ def text_client() -> AsyncAnthropic:
 #                11-16a cascade room), read once per member. room_memory
 #                provenance gains `cascade`, and reports nudge_role user on
 #                cascade.
-PIPELINE_VERSION = "2026-11-16b"
-ROOM_PACING_VERSION = "2026-11-16b"
+#   2026-11-27a  Rooms (#322): the resume hold no longer runs out while the
+#                participant is still speaking. Snehasish, S3A 2026-11-24:
+#                both holds of the session were capped at 8 s mid-sentence,
+#                the character was granted and spoke over the participant,
+#                and the rest of the sentence drew a second reply.
+#                ROOM_RESUME_HOLD_S (8 s) now bounds only the wait after
+#                their voice was last heard (turn closing, transcript owed);
+#                their voice is bounded by ROOM_RESUME_SPEAKING_MAX_S
+#                (default 60 s, from the start of the hold).
+#                participant_resume_held gains capped_by ("hold" or
+#                "speaking_max"). No change when they have stopped.
+PIPELINE_VERSION = "2026-11-27a"
+ROOM_PACING_VERSION = "2026-11-27a"
 
 
 def _voice_style_provenance():
