@@ -475,17 +475,20 @@ async def test_other_families_frames_are_unchanged_by_relay_switch(monkeypatch, 
     # the lead's first-reply note now say "the participant"; nothing else in
     # the frames changed (the script that re-took them reproduced the 11-14
     # hashes on the code before the change).
+    # Re-taken 2026-11-27 for the S4A brief changes (Dan chairs the meeting,
+    # Priya composed, firm dates): scenario text only, no code change. The
+    # fallback pair was taken with R.audioop forced to None.
     before = {
-        GPT: "ee4c08249287ce908265e81305857b066c388faf2b3f83f313dfb1fc0c7f469f",
-        NATIVE: "9b0c345b10b23cf88bb67799fc7158a154d369dd97016f8572bb10e9ba057b24",
-        "nto.gemini-live-2.5-flash": "d8f7ac133ad2dd70487d1ed9b620e9cc47587d2997b164ae342320b7f2335757",
+        GPT: "13ff3113632dc98e3e9671c2700ae3cbbe5828827ff764d48a77a74d4917b043",
+        NATIVE: "c2d39ffdda38140a04b93ac9b23159e9e0dd2143dc1c4e1ceded4e7265e65e7a",
+        "nto.gemini-live-2.5-flash": "194688482f54d44e6e4b8a779d4c4b148846cf9e734c1537c9cc356c869daf70",
     }
     if R.audioop is None:
         # The pure-Python converter starts with one extra PCM sample. These
         # hashes are re-taken the same way, with the fallback forced.
         before.update({
-            GPT: "9fe72ed034115ebbb5dc9c88343990d2e46af3d438770a22bdb889f2739812e9",
-            NATIVE: "114ce72216a24b42cb80453be9caa464e9dbb29586c1da9755b592efb4a75b7d",
+            GPT: "74c421190e6b64cc1e6e80fc9ced7656ca09599e8aa84a8c6fa013ec57d8b2e1",
+            NATIVE: "909fb23a6a96a6ee604ccdfc80c5d951d1d3232400917357be79430c68e1e694",
         })
     assert hashlib.sha256(snapshots[1].encode()).hexdigest() == before[model]
 
