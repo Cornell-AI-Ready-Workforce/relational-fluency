@@ -26,11 +26,11 @@
 #      up-to-date main; it refuses to plan from anywhere else
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
-# deployed: relational-fluency-agent:104 carries 20a9ab3, verified 2026-11-28
-#   (describe-services, task def image 7cd5d71; /health build 7cd5d71); this
-#   tag (20a9ab3, main with #340 #341) is built with BUILD_SHA and pushed,
-#   awaiting the apply that registers 104.
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:e582737"
+# deployed: relational-fluency-agent:105 carries e582737, verified 2026-11-28
+#   (describe-services, task def image e582737; /health build e582737); this
+#   tag (38ae478, main with #343) is built with BUILD_SHA and pushed,
+#   awaiting the apply that registers 106.
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:38ae478"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
