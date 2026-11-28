@@ -5904,7 +5904,21 @@ class RealtimeVoiceSessionRunner:
         counted as reached and never spoken. A hand-off note (no trigger) is
         left pending: the brief is a persistent session.update and the next
         reply speaks it. Rooms do this in _run_group_turn instead, before
-        any reply is asked for."""
+        any reply is asked for.
+
+        And one from issue #321 (pipeline 2026-11-27b). A closing line the
+        watchdog has asked for is not a reply to this turn at all: the
+        proactive hand-off asked for it because the participant had been
+        quiet past the timebox, and its probe keeps the buffer, committing it
+        as their turn, whenever the room put more than drop_voiced_ms of
+        noise in it. That commit comes back "[no speech]", and withdrawing
+        the reply withdrew the closing line with nothing left to ask for it
+        again (_handoff_probed is spent), so the character stayed until the
+        participant spoke (S1A s_1795557356_2bfea9: asked for at 60.1 s,
+        withdrawn, spoken at 82 s; the hand-off at 87.6 s). It is kept and
+        written as reply_to_suppressed_turn with kept="handoff". A closing
+        line that is briefed but not yet asked for is withdrawn as before:
+        the watchdog asks for it once they have been quiet HANDOFF_IDLE_S."""
         if self.room is not None or self.is_group():
             return
         rt = self.rt
@@ -5934,6 +5948,15 @@ class RealtimeVoiceSessionRunner:
             self.session.store.event(
                 "reply_to_suppressed_turn", audio_ms=None, playing=False,
                 kept="later_commit", **fields)
+            return
+        note = self._pending_direction or {}
+        if (self._handoff_probed and note.get("source") == "handoff"
+                and note.get("interaction") == self._interaction_id()):
+            # The closing line, which the watchdog asked for (see the
+            # docstring): it is spoken, and its turn moves the encounter on.
+            self.session.store.event(
+                "reply_to_suppressed_turn", audio_ms=None, playing=False,
+                kept="handoff", **fields)
             return
         cancel = getattr(rt, "cancel_unheard_reply", None)
         rid = await cancel() if cancel is not None else None
@@ -9291,7 +9314,10 @@ class RealtimeVoiceSessionRunner:
         through the same pad-and-commit probe as before, whose pad transcript
         is suppressed as probe_pad. The turn that speaks it moves the
         encounter on in _maybe_advance, exactly as before. A probe the bridge
-        refuses (a reply still in flight) is tried again on the next tick."""
+        refuses (a reply still in flight) is tried again on the next tick.
+        One that kept the buffer (room noise over drop_voiced_ms) went out as
+        the participant's turn: the closing line outlives that turn being
+        suppressed (_withdraw_reply, issue #321)."""
         if (self.is_group() or self._handoff_probed
                 or self._timebox_seconds() is None or self._is_last_segment()):
             return False
