@@ -250,7 +250,9 @@ async def test_a_long_speaker_is_not_spoken_over_when_the_hold_runs_out(monkeypa
         held = h.of("participant_resume_held")
         assert held[0]["reason"] == "participant_speaking"
         assert held[0]["capped"] is False and held[0]["capped_by"] is None
-        assert held[0]["merged"] is True and held[0]["waited_s"] >= 1.5
+        # Well past ROOM_RESUME_HOLD_S (0.5 s here). Not the 1.5 s slept above:
+        # the hold starts a little after that sleep does.
+        assert held[0]["merged"] is True and held[0]["waited_s"] > 1.0
     finally:
         resume.set()
         await h.close()
