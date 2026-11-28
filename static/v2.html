@@ -1859,6 +1859,9 @@
   let cueOpen = false, cueListening = false;
   // The start cue on screen (awaiting_participant), until participant_opened.
   let startCueEl = null;
+  // A scenario's own wording for the start cue (its card's `start_cue`); the
+  // general line is used when it has none.
+  let startCueText = '';
   const cueNames = {};   // agent_id -> name, from assistant_started
   let assistantSpeaking = false;
   let currentTurn = null;  // the agent turn currently receiving text/audio (or null)
@@ -2295,6 +2298,7 @@
 
   function showSituation(d) {
     const card = d.briefing && d.briefing.card;
+    startCueText = (card && card.start_cue) || '';
     $('situationOverlay').querySelector('.situation-card').classList.toggle('has-card', !!card);
     $('situationEyebrow').hidden = !card;
     $('situationStart').textContent = (card && card.start) || "I'm ready, let me in";
@@ -4886,7 +4890,7 @@
         startCueEl.className = 'scene start-cue';
         startCueEl.textContent = m.reason === 'handoff'
           ? `You're now with ${listPhrase(m.names || [])}. You start.`
-          : "You start the conversation. Say hello when you're ready.";
+          : (startCueText || "You start the conversation. Say hello when you're ready.");
         $('transcript').appendChild(startCueEl);
         $('transcript').scrollTop = $('transcript').scrollHeight;
         announce(startCueEl.textContent);

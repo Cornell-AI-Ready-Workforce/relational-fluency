@@ -96,6 +96,10 @@ intro_card:
     This scenario is fictional. Please use the names given here and don't share
     real personal details.
   start: "I am ready, let's start"
+  # What the room says while it waits for the participant's first line, in
+  # place of the page's general "You start the conversation. Say hello when
+  # you're ready." Dan chairs here, so the cue says he opens once they speak.
+  start_cue: "Say hello when you're ready. Dan opens the meeting once you have spoken."
 
 # Participant-only (the "What you have" card; actors never see this list).
 # The campaign is the participant's own reason for the 18th and theirs to
