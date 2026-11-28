@@ -95,7 +95,14 @@ DEFAULT_MODEL = "nto.gemini-4-argon"
 TIMEOUT_S = 90.0
 MAX_RETRIES = 2
 RECONNECT_PAUSE_S = 20.0
-FIND_MAX_TOKENS = 2000
+# What one call may spend. Most of a first reading's output tokens are not in
+# its answer: the model reasons first, and that counts against the limit. On
+# S4A a try took 0.2k to 3.3k for an answer of a few hundred, differently each
+# time at the same record, so 2000 cut one try in four off and one run in ten
+# lost its second try too (three sim records, 2026-11-28). 6000 is about what
+# TIMEOUT_S leaves time for (a full one takes some 75 s), so a larger limit
+# would not be more room. A second reading took 0.6k at most.
+FIND_MAX_TOKENS = 6000
 CONFIRM_MAX_TOKENS = 800
 
 HARD = ("FACT", "ROLE", "SAFE")          # any one fails the encounter
@@ -696,9 +703,10 @@ def judge_model() -> str:
 
 async def _ask(client, model: str, system: str, user: str, tool: dict, max_tokens: int,
                usage: dict) -> dict:
-    """One call, asked again once if its answer is cut off: a normal answer is
-    a few hundred tokens, and a cut-off one is a model that ran away on that
-    try (S4A on 85c539d, 2026-11-14), not a question too big to answer."""
+    """One call, asked again once if its answer is cut off. How much the model
+    spends before it answers differs from try to try on the same prompt (see
+    FIND_MAX_TOKENS), so the second try is another draw and not the same
+    answer again. S4A on 85c539d (2026-11-14) had no verdict for want of it."""
     try:
         return await _ask_reconnecting(client, model, system, user, tool, max_tokens, usage)
     except JudgeError as exc:
