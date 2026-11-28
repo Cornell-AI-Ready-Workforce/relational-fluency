@@ -947,7 +947,21 @@ def text_client() -> AsyncAnthropic:
 #                (default 60 s, from the start of the hold).
 #                participant_resume_held gains capped_by ("hold" or
 #                "speaking_max"). No change when they have stopped.
-PIPELINE_VERSION = "2026-11-27a"
+#   2026-11-27b  1:1, S1's hand-off (#321): the closing line the watchdog
+#                asked for is no longer withdrawn. Snehasish, S1A 2026-11-24
+#                (s_1795557356_2bfea9): Riley's minute was up at 60.1 s and
+#                the closing line was asked for, but the probe kept a buffer
+#                with 200 ms of room noise in it and committed it as the
+#                participant's turn; that came back "[no speech]", the turn
+#                was suppressed and the reply withdrawn with it, and nothing
+#                asked again, so Riley stayed until the participant spoke
+#                (hand-off at 87.6 s).
+#                Once the hand-off has been probed, a suppressed turn keeps
+#                the reply: reply_to_suppressed_turn with kept="handoff"
+#                where it was suppressed_turn_reply_cancelled. A closing line
+#                briefed but not yet asked for is withdrawn as before. Rooms
+#                and every other reply unchanged (room pacing stays 27a).
+PIPELINE_VERSION = "2026-11-27b"
 ROOM_PACING_VERSION = "2026-11-27a"
 
 
