@@ -1,9 +1,17 @@
 name: CI
 
+# Runs on pull requests only, plus a manual run from the Actions tab.
+#
+# Until 2026-11-27 this also ran on every push to main. Merges here are squash
+# merges of a PR that has just run the same jobs, so the push run tested the
+# same change a second time and doubled the minutes. This repository is
+# private, so Actions minutes are metered, and on 2026-11-27 GitHub stopped
+# starting jobs altogether ("recent account payments have failed or your
+# spending limit needs to be increased"): every run failed in 3 seconds and
+# nothing was tested. To check main by hand: Actions tab, CI, Run workflow.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   # WHY this is a matrix, and why it runs tests/ at all.
@@ -29,13 +37,32 @@ jobs:
   #   * Python 3.11 — the declared floor (see requirements.txt). Untested floors
   #     are not floors.
   #
-  # fail-fast is off: one red cell must not hide the state of the other eight.
+  # WHY five cells and not nine (2026-11-27). GitHub bills a macOS minute at ten
+  # times a Linux minute and a Windows minute at twice, so the nine-cell matrix
+  # cost about 230 billed minutes a run, 180 of them on macOS. All three Python
+  # versions still run on Linux, where the 3.13 fallback and the 3.11 floor are
+  # exercised at the 1x rate. macOS and Windows keep one cell each, on 3.12:
+  # the version production runs, and on Windows the one whose clock ticks in
+  # 15.6 ms steps (tests/coarse_clock.py). About 90 billed minutes a run.
+  # What this gives up: a bug that needs macOS or Windows AND Python 3.11 or
+  # 3.13 together is no longer caught here.
+  #
+  # fail-fast is off: one red cell must not hide the state of the other four.
   platform-tests:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.13"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
