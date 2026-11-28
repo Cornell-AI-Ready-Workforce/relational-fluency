@@ -249,7 +249,8 @@ def test_every_one_to_one_opener_carries_its_opening_move_in_the_brief():
 
 
 FRAMING = {
-    "S2A": ("you want to keep them", "what this cycle looks like"),
+    # 2026-11-28: S2A's first turn is a plain hello and the floor (PI edit).
+    "S2A": ("an ordinary hello and a how-are-things", "you ask what they wanted to talk about"),
     "S2B": ("the memo is not yours", "the director is watching the compliance numbers"),
 }
 

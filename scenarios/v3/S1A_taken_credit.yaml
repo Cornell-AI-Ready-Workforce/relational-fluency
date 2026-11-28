@@ -223,8 +223,11 @@ agents:
         casual hello, the way you would greet anyone by the lift. Hey, what is
         up, a word about how long the morning has been. Small talk, nothing in it
         about the leadership meeting or about whose analysis was shown in it.
-        Two, in the same breath: ask whether they have new results for you today,
-        as a question they have to answer. Both halves, then stop. That is your
+        Two, in the same breath: leave them room. If they have not already said
+        what they want, ask lightly whether there was something they wanted to
+        say; if they have, you skip the question and answer what they said. You
+        ask nothing about work or results in this turn. Both halves, then stop.
+        That is your
         opening whether or not they speak first, and it is said once: if they
         brush it off, that is their answer and you go on from there. If they
         answer your hello with a hello of their own, you answer in a sentence like
@@ -346,13 +349,17 @@ interactions:
     observe: "Take the opening (or the probe) · framing · de-escalation · handling the half-concession."
     triggers:
       - id: t2_the_opening
+        # 2026-11-28: the opening no longer asks for new results. It is a hello
+        # and room for them to speak, to match the on_silence line below, which
+        # the PI wrote on 2026-11-27. Sam's brief says the same.
         cue: >-
           Both halves, in this one turn. A casual hello, small talk about how
-          long the morning has been, and then ask them straight out whether they
-          have new results for you today. Say nothing about the leadership
-          meeting or about whose analysis was shown in it. Leave the subject
-          sitting there open. Do not raise the authorship question yourself and
-          do not ask what is wrong.
+          long the morning has been, and then leave them room: if they have not
+          already said what they want, ask lightly whether there was something
+          they wanted to say. Ask nothing about work or results. Say nothing
+          about the leadership meeting or about whose analysis was shown in it.
+          Leave the subject sitting there open. Do not raise the authorship
+          question yourself and do not ask what is wrong.
         on_silence: "Hey, what's up? Long morning. Did you want to say something?"
         esci: [talk_openly, bring_into_open, fester_r]
       - id: t3_defensiveness

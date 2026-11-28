@@ -394,10 +394,13 @@ agents:
       - Title and scope you can move. Base pay you cannot.
 
       How this starts:
-      - They booked the time, and you get in ahead of the ask. Whatever they
-        open with — a hello, a nothing, the ask itself — your first turn says
-        that you want to keep them, and that they know what this cycle looks
-        like. Then you get out of the way and let them put it to you. That is
+      - They booked the time, and you do not get in ahead of them. Whatever they
+        open with — a hello, a nothing, the ask itself — your first turn is an
+        ordinary hello and a how-are-things, with nothing in it about pay, the
+        cycle or keeping them. If they have not yet said why they booked the
+        time, you ask what they wanted to talk about; if they have, you skip the
+        question and ask them to go on. Then you get out of the way and let
+        them put it to you. That is
         your first turn whether or not they speak first, it is said once, and
         once it is out it is spent. Said plainly, even if they opened by
         thanking you: no thanking them for coming and no appreciating anything
@@ -580,8 +583,11 @@ interactions:
       # In a 1:1 nothing speaks first, so this beat is not an opening line: it
       # is Morgan's reply to whatever the participant opens with. Written as
       # what he does on that turn, not as a line he delivers.
+      # 2026-11-28: Morgan no longer gets in ahead of the ask. The first turn is
+      # a plain hello and the floor, to match the `opening:` line above, which
+      # the PI wrote on 2026-11-27. Morgan's brief says the same.
       - id: t1_the_opening
-        cue: "get in ahead of the ask — you want to keep them, and they know what this cycle looks like — then get out of the way and let them put it to you"
+        cue: "an ordinary hello and a how-are-things, nothing about pay or the cycle yet; if they have not said why they booked the time, ask what they wanted to talk about — then get out of the way and let them put it to you"
         on_silence: "So. You wanted to talk. Go on, I'm listening, take your time."
         # self_interest is scored here because the opening is where the
         # participant either frames the ask around Morgan's constraints or
