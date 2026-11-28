@@ -83,8 +83,8 @@ intro_card:
   parts:
     - "They are your project teammates, and Dan runs the meeting. Together you need to agree on the plan."
   howto:
-    - lead: "You start the conversation."
-      text: "Speak first when you are ready."
+    - lead: "Say hello to begin."
+      text: "Dan opens the meeting once you have spoken."
       icon: mic
     - text: "Speak out loud, as you would at work. The other people hear you and reply."
       icon: message
