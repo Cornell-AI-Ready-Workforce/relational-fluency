@@ -1154,6 +1154,11 @@ class RealtimeVoiceSessionRunner:
         self._handoff_briefed = False
         # See _brief_handoff / _take_direction (pipeline 2026-11-28a).
         self._handoff_reply_in_flight = False
+        # The closing-line note was put back once already (_handoff_line_owed).
+        self._handoff_rearmed = False
+        # An end_conversation call made in place of the closing line was held
+        # once already (_on_tool_call).
+        self._handoff_end_held = False
         self._handoff_probed = False
         self._interaction_started_at = time.time()
         # The encounter clock (storage.encounter_timing): floor, wrap, hard
@@ -2247,6 +2252,8 @@ class RealtimeVoiceSessionRunner:
             # no goodbye; 5 of 15 judged S1A reports).
             self._handoff_reply_in_flight = bool(
                 getattr(self.rt, "responding", False) or self._speaking)
+            self._handoff_rearmed = False
+            self._handoff_end_held = False
             self.session.store.event(
                 "handoff_briefed", interaction=self._interaction_id(),
                 segment=self.segment, agent_id=self.agent_id,
@@ -8195,6 +8202,20 @@ class RealtimeVoiceSessionRunner:
             await self._answer_held_call(rt, ev, agent_id=self.agent_id,
                                          ask_reply=True)
             return False
+        if self._call_in_place_of_the_closing_line():
+            # Briefed to say the closing line, the character called the tool
+            # and said nothing: S1A sim 2026-11-28 (s_1795910542_6c0026),
+            # Riley at 70.3 s, and Sam was there with no goodbye. Held once,
+            # like a call before the ceiling, and the reply asked for is still
+            # under the note (pipeline 2026-11-28a).
+            self._handoff_end_held = True
+            self.session.store.event(
+                "handoff_end_held", interaction=self._interaction_id(),
+                segment=self.segment, agent_id=self.agent_id)
+            await self._answer_held_call(rt, ev, agent_id=self.agent_id,
+                                         ask_reply=True,
+                                         reason="closing_line_owed")
+            return False
         if not await self._advance_segment():
             await self._send({"type": "encounter_complete"})
             # Over: returning with the runner still open read to
@@ -8203,6 +8224,18 @@ class RealtimeVoiceSessionRunner:
             self._closed = True
             return True
         return False
+
+    def _call_in_place_of_the_closing_line(self) -> bool:
+        """Whether an end_conversation call just made stands where the
+        closing line should: the hand-off is briefed, its note has not been
+        taken by a reply, this reply has said nothing, and no such call was
+        held before in this hand-off."""
+        return bool(
+            not self.is_group() and self._handoff_briefed
+            and not self._handoff_end_held
+            and (self._pending_direction or {}).get("source") == "handoff"
+            and not self._speaking
+            and not "".join(self._agent_text or []).strip())
 
     async def _answer_held_call(self, rt, ev: dict, *, agent_id: Optional[str],
                                 ask_reply: bool,
@@ -8715,7 +8748,13 @@ class RealtimeVoiceSessionRunner:
             # way out would re-brief and re-connect against a session that is
             # already closing.
             if not self._closed and not self.is_group():
-                if self._spoke_the_handoff(direction, interrupted):
+                if (self._spoke_the_handoff(direction, interrupted)
+                        and self._handoff_line_owed(direction, text)):
+                    # Asked for under the closing-line note, and it did not
+                    # hand over: the note is back and the line still owed, so
+                    # this was an ordinary turn (_handoff_line_owed).
+                    await self._steer()
+                elif self._spoke_the_handoff(direction, interrupted):
                     # The closing line of a timeboxed conversation: its
                     # character is leaving, so there is nothing to steer, and
                     # the review (4 s as a rule, 16 s when the first try times
@@ -8737,6 +8776,86 @@ class RealtimeVoiceSessionRunner:
         said to its end (pipeline 2026-11-28a)."""
         return bool(direction and direction.get("source") == "handoff"
                     and not interrupted)
+
+    # Words in a scenario's `handoff` text that say nothing about where the
+    # next character is (_handoff_words).
+    _HANDOFF_FILLER = frozenset((
+        "right", "over", "there", "here", "just", "around", "standing",
+        "still", "with", "from", "that", "this", "them", "they", "will",
+        "have", "been", "down", "back", "near", "about", "know", "next",
+        "waiting", "them",
+    ))
+
+    def _handoff_words(self) -> tuple:
+        """(names, place words) a closing line is recognised by: the next
+        interaction's character(s), and what this interaction's `handoff` says
+        about where they are, the words after their name (S1A: Sam,
+        "elevators"; S1B: Drew, "coffee", "machine"). No place words when the
+        scenario gives no `handoff` text or it does not name them."""
+        nxt = (self.interactions[self.segment + 1]
+               if self.segment + 1 < len(self.interactions) else {})
+        spec = nxt.get("agents") or nxt.get("agent")
+        spec = [spec] if isinstance(spec, str) else (spec or [])
+        by_id = {a.id: a for a in self.cast}
+        names = [n for n in (_norm_speech(by_id[a].name).split()
+                             for a in spec if a in by_id) if n]
+        close = _norm_speech(str(self._interaction().get("handoff") or "")).split()
+        place = set()
+        for n in names:
+            for i in range(len(close) - len(n) + 1):
+                if close[i:i + len(n)] == n:
+                    place |= {w for w in close[i + len(n):]
+                              if len(w) >= 4 and w not in self._HANDOFF_FILLER}
+        return names, place
+
+    def _hands_over(self, text: str) -> bool:
+        """Whether a line said under the closing-line note is a closing line:
+        it names who the participant meets next and, where the scenario says
+        where they are, says that too. The name alone is not enough in S1,
+        where the character leaving talks about the next one all along."""
+        names, place = self._handoff_words()
+        if not names:
+            return True
+        tokens = _norm_speech(text).split()
+        if not any(all(w in tokens for w in n) for n in names):
+            return False
+        if not place:
+            return True
+
+        def stem(w: str) -> str:
+            return w[:-1] if len(w) > 4 and w.endswith("s") else w
+        said = {stem(t) for t in tokens}
+        return any(stem(w) in said for w in place)
+
+    def _handoff_line_owed(self, direction: Optional[dict], text: str) -> bool:
+        """True when the reply that took the closing-line note did not hand
+        over, and the note has been put back for the next one (pipeline
+        2026-11-28a). Only a reply to something the participant said: a line
+        the watchdog asked for in their silence (_handoff_probed) has nothing
+        else to answer and counts as it is. And once per hand-off: a second
+        reply under the note counts whatever it says, so the encounter cannot
+        be held in the scene.
+
+        S1A sim 2026-11-28, s_1795908287_1260bb: the note was in Riley's brief
+        1.3 s before the reply was asked for; she answered "could you explain
+        the situation a bit more in detail?" and stopped, that reply counted
+        as the closing line, and Sam arrived with no goodbye. With the note
+        back, _maybe_advance stays, the next reply is still asked for under
+        it, and if the participant is quiet the watchdog asks for the line
+        (_proactive_handoff)."""
+        if (not direction or self._handoff_rearmed or self._handoff_probed
+                or self._closed
+                or direction.get("interaction") != self._interaction_id()
+                or self._pending_direction is not None
+                or self._hands_over(text)):
+            return False
+        self._handoff_rearmed = True
+        self._pending_direction = direction
+        self.session.store.event(
+            "handoff_line_not_said", interaction=self._interaction_id(),
+            segment=self.segment, agent_id=direction.get("agent_id"),
+            reason="reply_did_not_hand_over")
+        return True
 
     async def _until_line_played(self, limit: float = 30.0) -> None:
         """Wait for the line just sent to the page to finish playing there

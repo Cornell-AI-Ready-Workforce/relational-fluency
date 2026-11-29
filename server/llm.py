@@ -988,10 +988,18 @@ def text_client() -> AsyncAnthropic:
 #                reply was already in flight was taken by that reply, so the
 #                closing line was recorded and never said (5 of 15 S1A
 #                reports); the note now waits for the reply asked for under
-#                it (handoff_note_kept). And the turn that says the closing
-#                line moves the encounter on when the line has finished
-#                playing, without the steering review that delayed the next
-#                character by 4 to 16 s.
+#                it (handoff_note_kept). A reply to the participant under
+#                the note that does not hand over (name who is next and,
+#                where the scenario's `handoff` says it, where they are) is
+#                not the closing line either: the note goes back once
+#                (handoff_line_not_said) and the watchdog asks for the line
+#                in their silence. An end_conversation call made under the
+#                note with nothing said is held once and answered, like a
+#                call before the ceiling (handoff_end_held). And the turn
+#                that says the closing line
+#                moves the encounter on when the line has finished playing,
+#                without the steering review that delayed the next character
+#                by 4 to 16 s.
 PIPELINE_VERSION = "2026-11-28a"
 ROOM_PACING_VERSION = "2026-11-28a"
 
