@@ -28,9 +28,9 @@
 #
 # deployed: relational-fluency-agent:105 carries e582737, verified 2026-11-28
 #   (describe-services, task def image e582737; /health build e582737); this
-#   tag (f834c39, main with #343 #351) is built with BUILD_SHA and pushed,
+#   tag (63d5d9b, main with #343 #351 #353) is built with BUILD_SHA and pushed,
 #   awaiting the apply that registers 106.
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:f834c39"
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:63d5d9b"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
