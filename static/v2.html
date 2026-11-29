@@ -2877,6 +2877,9 @@
     $('checkMax').textContent = mins(MAX_S);
   }
   function moveOnText() {
+    // A direct link (?scenario=, so CS1) has nothing to move on to, and the
+    // card has said the call ends on its own: do not ask them to end it (#315).
+    if (!runId) return 'This conversation ends on its own. You don\'t need to end it.';
     return (runId && run && !run.done && run.position < run.total)
       ? 'You can move on to the next conversation whenever you are ready, or keep talking.'
       : 'You can end this conversation whenever you are ready, or keep talking.';
