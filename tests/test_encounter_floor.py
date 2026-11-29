@@ -419,7 +419,10 @@ def test_the_page_takes_its_clock_from_the_run_and_holds_end_until_the_floor():
     assert "applyTiming(run.timing)" in src
     assert "let MIN_S = 5 * 60, WRAP_S = 9 * 60, MAX_S = 10 * 60;" in src
     early = src[src.index("$('stopBtn').addEventListener('click'"):]
-    early = early[:early.index("if (!confirm('Finish this conversation and move on?'))")]
+    # The confirm names the last conversation differently (#275), so cut at
+    # the line that picks the wording.
+    early = early[:early.index("const last = !run || run.position >= run.total;")]
+    assert "'Finish this conversation? It is the last one.'" in src
     assert "return;" in early and "endSession()" not in early, \
         "End before the floor must not end the session; it says why and stays"
     assert "Stop and leave the study" in early, "the note names the control that is never held"
