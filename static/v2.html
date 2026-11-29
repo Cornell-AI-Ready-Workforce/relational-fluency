@@ -1242,6 +1242,17 @@
     return `<ul class="run-steps">${items.join('')}</ul>`;
   }
 
+  // A page in a tab of its own, with no handle back to this one. True when the
+  // browser opened it; false when it would not (a blocked pop-up, a browser
+  // with no tabs), so the caller can fall back to leaving this page.
+  function openInNewTab(url) {
+    let tab = null;
+    try { tab = window.open(url, '_blank'); } catch (_) { tab = null; }
+    if (!tab) return false;
+    try { tab.opener = null; } catch (_) {}
+    return true;
+  }
+
   async function showRunComplete() {
     const code = run?.completion_code || '';
     $('nextTitle').textContent = 'All conversations complete';
@@ -1286,13 +1297,19 @@
       });
       $('nextBtn').textContent = cfg.return_label || 'Return to the survey';
       $('nextBtn').style.display = 'inline-block';
-      // The last encounter's upload is the one most likely to still be running
-      // when this screen appears — the completion overlay's wait is bounded and
-      // this is what it releases them onto — and leaving the page kills it. Hold
-      // the exit the same way every other exit in this page holds it, and report
-      // the loss if they leave anyway. The completion code is already on screen,
-      // so nothing they need is behind the hold.
+      // The survey opens in a tab of its own and this card stays where it is
+      // (2026-11-28). The survey asks for the code in a box, and a page that
+      // left took the code off the screen at the moment it was needed. It also
+      // cut off the last encounter's upload, the one most likely to still be
+      // running when this screen appears: the completion overlay's wait is
+      // bounded and this is what it releases them onto.
+      //
+      // Only a browser that will not open a tab goes the old way and leaves
+      // this page. Leaving kills that upload, so the exit is held the same way
+      // every other exit in this page holds it, and the loss is reported if
+      // they leave anyway.
       $('nextBtn').onclick = () => {
+        if (openInNewTab(back)) return;
         const leave = () => { reportAbandonedUpload(); location.href = back; };
         if (!liveUpload || liveUpload.settled) { leave(); return; }
         const live = liveUpload;
@@ -1300,6 +1317,11 @@
         $('nextBtn').onclick = leave;
         Promise.race([live.promise.catch(() => null), wait(CLOSING_UPLOAD_WAIT_MS)]).then(leave);
       };
+      $('nextBody').innerHTML += code
+        ? '<p>The button below opens the survey in a new tab. This page stays open, so you ' +
+          'can come back to it to read your code. Once you have entered your code in the ' +
+          'survey, you can close this window.</p>'
+        : '<p>The button below opens the survey in a new tab. You can close this window afterwards.</p>';
     } else {
       $('nextBtn').style.display = 'none';
       $('nextBody').innerHTML += code
