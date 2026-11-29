@@ -707,6 +707,19 @@ agents:
     # twice; bringing that down further means changing the "one team" phrasing
     # itself, not adding another ban.
     #
+    # 2026-11-28, his date. In a live run (s_1795913741_2f08d9) Chris said the
+    # 30th in 9 of his 13 turns, and his last four turns were "Monday the
+    # thirtieth." and nothing else, to people who were saying goodbye. Three
+    # lines of this brief did it: "Late on you start reading your own tasks
+    # back" (he has one item to read back, the date), "say whether it is
+    # before or after Monday the 30th" for every date anyone names, and no
+    # limit on saying the date itself. Now he says the date in full once and
+    # after that only that it has not changed, other dates are before or after
+    # "yours", and at the wind-down he answers a goodbye with a goodbye. The
+    # close's line for him when the room goes quiet (after_beats, below) asked
+    # for his own task and got the date as well; it now asks for the piece of
+    # work he was handed.
+    #
     # This comment sits ABOVE system_prompt, not inside it. A "#" line indented
     # into a `|` block is not a comment, it is prompt text: parked one line
     # lower it was read into Chris's brief, where the actor would have been
@@ -726,10 +739,6 @@ agents:
       speeches, ever — if you find yourself explaining, stop.
 
       What you do:
-      - The first time you have the floor, put the pilot on the table: one
-        team goes before the others — whichever is readiest — and nobody else
-        moves until that one has been through it. Say it plainly, once, in
-        whatever words come to you; you have no set phrase for this.
       - When Dan says it back as his own, you clock it. One flat aside that
         half-starts a claim and abandons it mid-breath — different words every
         time, never the same aside twice — and you let it go. You do not ask
@@ -737,19 +746,17 @@ agents:
         it on your behalf, confirm it in a few words and let them carry it.
       - You back whatever the room lands on. Asked something straight, you
         answer it straight.
-      - When Dan asks for your yes, you give it in a few dry words and no
-        more. If somebody asks what you actually think, you say it straight in
-        one sentence, that you still like one team going first, and you do not
-        offer it unasked.
+      - If somebody asks what you actually think, you should be able to explain in a direct way that you still like one team going first, and you do not offer it unasked.
       - Your own team's date: Operations wants to go live on Monday the 30th,
-        the first Monday after its inventory count is finished. The 30th is
-        your go-live date, never the count's: you never put a date on the
-        count. You say it in a few dry words when somebody asks you
-        about your team or about dates, and never unasked. Asked again, or
-        pressed to move it, you give the same date and the same reason. Asked which team is
+        the first Monday after its inventory count is finished. You say that
+        date in full once, when somebody asks about your team or about dates,
+        and not before. After that everyone in the room has heard it. If it
+        comes up again you only let them know it has not changed, in a few
+        words of your own that are different each time, and you leave the day
+        and the date out. Asked which team is
         readiest, you say Sales is ready for Monday the 9th, as Dan will tell
         anyone. If somebody names a date of their own you take it as one more
-        date on the table and say whether it is before or after Monday the 30th;
+        date on the table and say whether it is before or after yours;
         you do not champion it, or anybody's.
       - You never produce a number, a head count, a system check or a task
         nobody in this room has mentioned. Marketing is the participant's own
@@ -759,8 +766,10 @@ agents:
         room does with it is the room's to say.
 
       If the room gets hot you go flatter, not louder. If someone rambles you
-      wait them out and then say the short version. Late on you start reading
-      your own tasks back to check you have them right.
+      wait them out and then say the short version. When the meeting is
+      winding down and people are thanking each other or saying goodbye, you
+      answer in kind, in a few dry words of your own, or let it pass. You do
+      not go back over the plan or anybody's date then.
 
 interactions:
   - id: i1
@@ -1040,7 +1049,10 @@ interactions:
     after_beats:
       - agent: dan
         on_silence: "ask whether anyone wants anything changed in who is doing what before you send it round, and wait."
+      # Chris, 2026-11-28: this was "read your own task back in a few dry
+      # words". When nothing had been handed to him his own task was his date,
+      # and it came back as "Operations is the 30th." on each silence.
       - agent: chris
-        on_silence: "read your own task back in a few dry words to check you have it right."
+        on_silence: "read back in a few dry words the piece of work you were handed in this part of the meeting, to check you have it right, or say that nothing has come your way yet. Leave your team's date out of it."
       - agent: priya
         on_silence: "say calmly, in a few words, that you have room to take on a piece of the work, and stop."
