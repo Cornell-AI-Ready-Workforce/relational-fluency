@@ -28,9 +28,9 @@
 #
 # deployed: relational-fluency-agent:105 carries e582737, verified 2026-11-28
 #   (describe-services, task def image e582737; /health build e582737); this
-#   tag (38ae478, main with #343) is built with BUILD_SHA and pushed,
+#   tag (63d5d9b, main with #343 #351 #353) is built with BUILD_SHA and pushed,
 #   awaiting the apply that registers 106.
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:38ae478"
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:63d5d9b"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
@@ -66,13 +66,22 @@ cascade_llm_model = "nto.gemini-3.5-flash-lite"
 #
 #   study_data_retention_days = ...
 
-# survey_return_url has an empty default, which is NOT the same as being unset:
-# the task definition sets SURVEY_RETURN_URL="" and server/app.py reads an empty
-# string, so a participant who finishes the fourth encounter is simply not sent
-# back to Qualtrics and the survey half of their response never completes.
-# Nothing errors, on any surface. Set it before collection:
+# The Qualtrics link behind the "Return to the survey" button on the card a
+# finished run ends on. Set 2026-11-28 to the Phase 1 survey itself (PI
+# decision; docs/study1-plan.md): the button opens it in a new tab, with run,
+# code and pid added, and the card with the code stays open beside it. In the
+# same browser Qualtrics reopens the participant's unfinished response only
+# while "Allow respondents to finish later" is on in the survey's options; with
+# it off this link starts a blank response.
 #
-#   survey_return_url = "https://cornell.qualtrics.com/jfe/form/SV_...?..."
+# The same setting puts a "Return to the survey" button on two more cards: the
+# one for a participant who stopped or could not start, and the one for a
+# conversation that failed to start. Those two leave the page for this link.
+#
+# Empty is NOT the same as unset: the task definition then sets
+# SURVEY_RETURN_URL="" and the page shows no button, only the code and the
+# words that send the participant back. Nothing errors, on any surface.
+survey_return_url = "https://cornell.qualtrics.com/jfe/form/SV_bClj80jCRO4Dmdw"
 
 # Director (routing + stage directions). 3.1-flash-lite answers a routing call in
 # about 1 s warm; 2.5-flash took 2.6 to 5.5 s in the same test (2026-09-18), and
