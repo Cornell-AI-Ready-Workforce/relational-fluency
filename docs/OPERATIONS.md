@@ -1918,6 +1918,20 @@ completion code and a **Return to the survey** button, which appends:
 Capture `code` in Qualtrics as proof of completion. A partial run yields
 `RF-PARTIAL-…`, so an unfinished session is visibly not a finished one.
 
+That button opens the link **in a new tab** and the card stays where it is
+(since 2026-11-28): the code is still on screen for a survey that asks the
+participant to type it, and the last conversation's recording goes on
+uploading. A browser that opens no tab leaves the page instead, as before.
+The other two **Return to the survey** buttons, on the card for a participant
+who stopped or could not start, and on the card for a conversation that failed
+to start, still leave the page.
+
+When the link is the survey the participant came from, Qualtrics reopens their
+unfinished response, in the same browser, only while **Allow respondents to
+finish later** is on in the survey's options. With it off the link starts a
+blank response. Press the button once in a test run before a wave and check
+which of the two you get.
+
 With `survey_return_url` unset the participant still sees the completion code
 and is told to return to the survey — they are never stranded — but the
 one-click return is missing.

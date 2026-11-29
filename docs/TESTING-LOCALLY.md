@@ -343,13 +343,14 @@ than discovering in front of an audience.
 ## The end of the journey: where "Return to the survey" goes
 
 After the fourth encounter the participant sees a completion code and a **Return
-to the survey** button, which sends them to `SURVEY_RETURN_URL` with
+to the survey** button, which opens `SURVEY_RETURN_URL` in a new tab with
 
 ```
 ?run=<run_id>&code=RF-XXXXXXXX&pid=<participant key>
 ```
 
-appended. Two things follow from that, and both matter before a wave:
+appended. The card with the code stays open in the first tab. Two things follow
+from that link, and both matter before a wave:
 
 1. **The value must be a survey continuation link, not the Qualtrics host.** With
    `SURVEY_RETURN_URL=https://cornell.qualtrics.com` — which is what a local
