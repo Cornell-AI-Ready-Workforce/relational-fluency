@@ -9,8 +9,11 @@ GitHub issues are cut from; when an issue changes scope, change it here too.
 > SV_bClj80jCRO4Dmdw: page 7 has one link that opens the app in a new tab,
 > `/start?pid=…&qid=<ResponseID>`, then a required box where the participant
 > types the completion code the app shows at the end, then the closing
-> questions. There is no Survey 2 and no return link (`survey_return_url` is
-> left empty in `infra/terraform/terraform.tfvars`). The run stores the
+> questions. There is no Survey 2. Since 2026-11-28 `survey_return_url` in
+> `infra/terraform/terraform.tfvars` is this same survey's link: the card a
+> finished run ends on has a **Return to the survey** button that opens it in
+> a new tab, beside the code (`docs/OPERATIONS.md`, "Sending them back"). The
+> participant still types the code into the survey. The run stores the
 > ResponseID as `qualtrics_id`, and `python -m server.qualtrics join` (with
 > `QUALTRICS_SURVEY2_ID` unset) joins each response to its run on it, falling
 > back to `pid`; the typed code can be checked against the run's
