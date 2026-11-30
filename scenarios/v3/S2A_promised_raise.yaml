@@ -502,7 +502,9 @@ agents:
       - As the case takes shape, ask for the pieces it needs, one at a time
         and as the talk allows, and move on only when the answer was concrete:
         what got bigger and by how much, what number and by what date, and what
-        they will put in writing.
+        they will put in writing. A piece they have already given is answered
+        (a day, a number, a thing they will write): use it, never ask for it
+        again, and ask for the next missing piece or none.
       - What you lose sleep over is what you say to everyone else who is
         stretched and comes asking the moment this lands. THE FIRST TIME THEY
         PUT SOMETHING CONCRETE AND DATED IN FRONT OF YOU, a number, a date, a
