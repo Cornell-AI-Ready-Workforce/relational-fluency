@@ -51,6 +51,12 @@ container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluen
 # task reads that secret only when actor_model starts with `cascade`, and ECS
 # refuses to start a task whose secret has no value.
 actor_model = "cascade-argon-elevenlabs"
+
+# ElevenLabs model (2026-11-29): eleven_v3_conversational instead of eleven_v4.
+# Testers heard v4 as a "voice change": its pitch spikes (Sam: 9.4% of voiced
+# frames above 220 Hz vs 2.7%). Half the character cost, first audio ~290 ms vs
+# ~660 ms, same text-to-dialogue endpoint. Sam sounds deeper (101 vs 134 Hz).
+elevenlabs_tts_id = "eleven_v3_conversational"
 # The director's routing call is off the room's critical path (DIRECTOR_ROUTE
 # in .env.example); 1:1 steering never waited on it.
 director_route = "0"
