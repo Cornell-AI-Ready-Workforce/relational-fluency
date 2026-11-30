@@ -127,6 +127,22 @@ _PROBE_GRANT_NUDGE = (
     "Make your next move now, in character, one or two sentences.)"
 )
 
+# The grant cue for a member whose own last line the participant cut off, on
+# the cascade room route (pipeline 2026-11-28a). That line is kept in the
+# member's history as the words that were heard, so it ends mid-sentence, and
+# CASCADE_ROOM_GRANT_NUDGE alone let the member finish it: S3A sim 2026-11-28,
+# Casey cut at "...Because it all goes out under" answered "What do you need
+# from me this week?" with "my name, I am worried I will be blamed the first
+# time one is wrong."; Alex, cut and then told "let me answer that directly",
+# said the rest of the cut answer. Both builds' runs did it.
+_CUT_GRANT_NUDGE = (
+    "(For you alone, never say this out loud: the participant cut you off "
+    "partway through your last line and has just said something new, the line "
+    "just above. Do not finish, repeat or go back to the sentence you were in "
+    "the middle of. Begin a new sentence that answers the line just above. "
+    "Reply now, in character, one or two sentences.)"
+)
+
 # How long an auto-fired reply is presumed to still be in flight. The same
 # window, and the same reason, as RealtimeVoiceSession.commit_turn: while the
 # gateway is already answering this turn, asking it for a second answer gets a
@@ -1246,7 +1262,8 @@ class GroupRoom:
         self.scribe_commits += 1
         return True
 
-    async def give_floor(self, agent_id: str, *, probing: bool = False) -> Optional[RealtimeVoiceSession]:
+    async def give_floor(self, agent_id: str, *, probing: bool = False,
+                         after_cut: bool = False) -> Optional[RealtimeVoiceSession]:
         """Give one character the floor.
 
         What "the floor" means depends on the family, and the honest version is
@@ -1342,9 +1359,11 @@ class GroupRoom:
                 if turn.clarification is None:
                     turn.clarification = self.hearing.missing(turn)
                 turn.granted = True
-            return await self._give_floor(agent_id, probing=probing)
+            return await self._give_floor(agent_id, probing=probing,
+                                          after_cut=after_cut)
 
-    async def _give_floor(self, agent_id: str, *, probing: bool = False) -> Optional[RealtimeVoiceSession]:
+    async def _give_floor(self, agent_id: str, *, probing: bool = False,
+                          after_cut: bool = False) -> Optional[RealtimeVoiceSession]:
         """Send the grant after the optional participant delivery gate."""
         rt = self.sessions.get(agent_id)
         if rt is None:
@@ -1411,12 +1430,18 @@ class GroupRoom:
                     nudge = _PROBE_GRANT_NUDGE
                 elif self.hearing is not None:
                     turn = self.hearing.active_turn
+                    # A member whose own last line was cut off is told so
+                    # (_CUT_GRANT_NUDGE), unless it did not catch this line
+                    # at all: then asking for it again is the whole reply.
                     nudge = (CASCADE_ROOM_UNHEARD_NUDGE
                              if turn is not None and turn.clarification
+                             else _CUT_GRANT_NUDGE if after_cut
                              else CASCADE_ROOM_GRANT_NUDGE)
                 await rt.inject_text(nudge)
                 await rt.request_response()
                 self.last_grant = {"agent_id": agent_id, "via": "text_prompt"}
+                if nudge is _CUT_GRANT_NUDGE:
+                    self.last_grant["after_cut"] = True
             else:
                 # (The class through the module: tests replace this module's
                 # RealtimeVoiceSession name with session factories.)

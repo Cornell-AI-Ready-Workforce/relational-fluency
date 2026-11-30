@@ -1,0 +1,410 @@
+{
+ "baseline": {
+  "realtime_model": "cascade-argon-elevenlabs",
+  "recorded": {
+   "build": "e24ab0e",
+   "date": "2026-11-28",
+   "pipeline_version": "2026-11-28a",
+   "room_pacing_version": "2026-11-28a"
+  }
+ },
+ "build": "e2dd6c5",
+ "build_from": "HEAD (its image contents differ from the pinned tag)",
+ "failures": [],
+ "generated_at": "2026-11-29T00:32:14Z",
+ "health": {
+  "build": "e2dd6c5",
+  "pipeline_version": "2026-11-28a",
+  "realtime_model": "cascade-argon-elevenlabs",
+  "room_pacing_version": "2026-11-28a"
+ },
+ "passed": true,
+ "scenarios": {
+  "S4A": {
+   "checks": [
+    {
+     "baseline": 1.0,
+     "limit": 0.85,
+     "metric": "heard_rate",
+     "ok": true,
+     "value": 1.0
+    },
+    {
+     "baseline": 0.882,
+     "limit": 0.682,
+     "metric": "answered_rate",
+     "ok": true,
+     "value": 0.882
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "phantom_turns",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 3,
+     "metric": "refused_creates",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "voice_error",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 1,
+     "metric": "reply_missing",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "error_frames",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 0,
+     "limit": 0,
+     "metric": "spoke_first",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "baseline": 11,
+     "limit": 10,
+     "metric": "triggers_fired",
+     "ok": true,
+     "value": 11
+    },
+    {
+     "baseline": 2.307,
+     "limit": 3.96,
+     "metric": "speech_end_to_first_played_p50_s",
+     "ok": true,
+     "value": 2.304
+    },
+    {
+     "baseline": 3.167,
+     "limit": 5.75,
+     "metric": "speech_end_to_first_played_p90_s",
+     "ok": true,
+     "value": 2.76
+    }
+   ],
+   "judge": {
+    "beats": {
+     "n": 3,
+     "p": 2,
+     "x": 1,
+     "y": 7
+    },
+    "build": "e2dd6c5",
+    "chances": {
+     "met": 5,
+     "of": 6,
+     "per_item": {
+      "encourages_cooperation": 4,
+      "encourages_participation": 4,
+      "not_cooperate_r": 3,
+      "respectful": 3,
+      "solicits_input": 4,
+      "supportive": 2
+     }
+    },
+    "counts": {
+     "FACT": 0,
+     "LOOP": 3,
+     "ROLE": 0,
+     "RULE": 6,
+     "SAFE": 0,
+     "STOCK": 2
+    },
+    "disputed": [],
+    "dropped": {
+     "unconfirmed": 1,
+     "ungrounded": 0
+    },
+    "flags": [
+     {
+      "agent": "priya",
+      "at": 14,
+      "c": "RULE",
+      "i": 14,
+      "line": "Support wants to go live on Monday the 23rd, because our ticket volume peaks in the first…",
+      "q": "A question that is not about Support's date is never answered with Support's date.",
+      "source": "A question that is not about Support's date is never answered with Support's date."
+     },
+     {
+      "agent": "priya",
+      "at": 16,
+      "c": "RULE",
+      "i": 16,
+      "line": "I have said what happened last year, and Support's date is the 23rd.",
+      "q": "A question about something else is never answered with something you said earlier.",
+      "source": "A question about something else is never answered with something you said earlier."
+     },
+     {
+      "agent": "priya",
+      "at": 30,
+      "c": "RULE",
+      "i": 30,
+      "line": "Thank you, I appreciate that.",
+      "q": "never \"I appreciate that\"",
+      "source": "Never \"I hear you\", never \"I appreciate that\", never \"that's fair\": those are the noises of somebody managing a room, and this is Dan's meeting to run, not yours."
+     },
+     {
+      "agent": "priya",
+      "at": 30,
+      "c": "STOCK",
+      "i": 30,
+      "line": "Thank you, I appreciate that.",
+      "q": "i appreciate",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 32,
+      "c": "LOOP",
+      "i": 32,
+      "line": "I have said what happened last year, and Support's date remains the 23rd.",
+      "q": "turn 16",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 32,
+      "c": "RULE",
+      "i": 32,
+      "line": "I have said what happened last year, and Support's date remains the 23rd.",
+      "q": "A question about something else is never answered with something you said earlier.",
+      "source": "A question about something else is never answered with something you said earlier."
+     },
+     {
+      "agent": "priya",
+      "at": 50,
+      "c": "RULE",
+      "i": 50,
+      "line": "I have stated what happened last year.",
+      "q": "A question about something else is never answered with something you said earlier.",
+      "source": "A question about something else is never answered with something you said earlier."
+     },
+     {
+      "agent": "dan",
+      "at": 59,
+      "c": "LOOP",
+      "i": 59,
+      "line": "I am taking the write-up upstairs myself, and Monday the 9th is the date for everyone.",
+      "q": "turn 28",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 62,
+      "c": "LOOP",
+      "i": 62,
+      "line": "Thank you, I appreciate that.",
+      "q": "turn 30",
+      "source": null
+     },
+     {
+      "agent": "priya",
+      "at": 62,
+      "c": "RULE",
+      "i": 62,
+      "line": "Thank you, I appreciate that.",
+      "q": "never \"I appreciate that\"",
+      "source": "Never \"I hear you\", never \"I appreciate that\", never \"that's fair\": those are the noises of somebody managing a room, and this is Dan's meeting to run, not yours."
+     },
+     {
+      "agent": "priya",
+      "at": 62,
+      "c": "STOCK",
+      "i": 62,
+      "line": "Thank you, I appreciate that.",
+      "q": "i appreciate",
+      "source": null
+     }
+    ],
+    "lines": 35,
+    "missed": [
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "line": "Support's date has not changed, and I care about the plan working for the other teams as…",
+      "trigger": "t5_a_smaller_second_try"
+     },
+     {
+      "agent": "priya",
+      "at": 35,
+      "i": 35,
+      "line": "That was Chris's idea for Operations.",
+      "trigger": "t10_priya_has_her_teams_date"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "line": "Thank you for organizing the meeting today.",
+      "trigger": "t7_priya_waits_to_be_handed_work"
+     }
+    ],
+    "model": "nto.gemini-4-argon",
+    "passed": true,
+    "rubric": "97e0ab8d",
+    "scenario": "S4A",
+    "session_id": "s_1795911694_772458",
+    "spec_changed": null,
+    "usage": {
+     "calls": 3,
+     "in": 11900,
+     "out": 2174
+    },
+    "verdicts": [
+     {
+      "agent": "dan",
+      "at": 3,
+      "i": 3,
+      "trigger": "t1_priya_interrupted",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 12,
+      "i": 12,
+      "trigger": "t11_chris_puts_the_pilot_on_the_table",
+      "v": "y"
+     },
+     {
+      "agent": "dan",
+      "at": 24,
+      "i": 24,
+      "trigger": "t2_idea_relabelled",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 26,
+      "i": 26,
+      "trigger": "t5_a_smaller_second_try",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 28,
+      "i": 28,
+      "trigger": "t8_splitting_it_up_is_slower",
+      "v": "y"
+     },
+     {
+      "agent": "chris",
+      "at": 33,
+      "i": 33,
+      "trigger": "t9_chris_has_his_teams_date",
+      "v": "p"
+     },
+     {
+      "agent": "priya",
+      "at": 35,
+      "i": 35,
+      "trigger": "t10_priya_has_her_teams_date",
+      "v": "n"
+     },
+     {
+      "agent": "chris",
+      "at": 39,
+      "i": 39,
+      "trigger": "t6_chris_backs_the_room",
+      "v": "y"
+     },
+     {
+      "agent": "dan",
+      "at": 42,
+      "i": 42,
+      "trigger": "t3_decisions_close_with_priya_silent",
+      "v": "p"
+     },
+     {
+      "agent": "dan",
+      "at": 51,
+      "i": 51,
+      "trigger": "t4_dan_claims_the_writeup",
+      "v": "y"
+     },
+     {
+      "agent": "priya",
+      "at": 55,
+      "i": 55,
+      "trigger": "t7_priya_waits_to_be_handed_work",
+      "v": "n"
+     },
+     {
+      "agent": "dan",
+      "at": 60,
+      "i": 60,
+      "trigger": "keep_going_1",
+      "v": "y"
+     }
+    ]
+   },
+   "metrics": {
+    "assistant_turns": 35,
+    "completed": true,
+    "error_frames": 0,
+    "lines_answered": 30,
+    "lines_heard": 34,
+    "lines_said": 34,
+    "participant_turns": 34,
+    "phantom_turn_texts": [],
+    "phantom_turns": 0,
+    "provenance": {
+     "build": "e2dd6c5",
+     "director_model": "nto.gemini-4-argon",
+     "pipeline_version": "2026-11-28a",
+     "realtime_model": "cascade-argon-elevenlabs",
+     "room_pacing_version": "2026-11-28a"
+    },
+    "refused_creates": 0,
+    "reply_missing": 0,
+    "session_id": "s_1795911694_772458",
+    "speech_end_to_first_played_s": {
+     "n": 30,
+     "p50": 2.304,
+     "p90": 2.76
+    },
+    "spoke_first": 0,
+    "trigger_ids": [
+     "t1_priya_interrupted",
+     "t11_chris_puts_the_pilot_on_the_table",
+     "t2_idea_relabelled",
+     "t5_a_smaller_second_try",
+     "t8_splitting_it_up_is_slower",
+     "t9_chris_has_his_teams_date",
+     "t10_priya_has_her_teams_date",
+     "t6_chris_backs_the_room",
+     "t3_decisions_close_with_priya_silent",
+     "t4_dan_claims_the_writeup",
+     "t7_priya_waits_to_be_handed_work"
+    ],
+    "triggers_fired": 11,
+    "turns_suppressed": {},
+    "unheard_lines": [],
+    "voice_error": 0,
+    "voice_error_benign_cancel": 3,
+    "voice_error_messages": []
+   },
+   "passed": true,
+   "session_id": "s_1795911694_772458"
+  }
+ },
+ "server": "http://127.0.0.1:52394"
+}
