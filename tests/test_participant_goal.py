@@ -83,7 +83,7 @@ def test_every_scenario_has_its_own_intro_card_and_they_read_alike():
             if not convs or convs[-1] != p["with"]:
                 convs.append(p["with"])
         assert len(card["parts"]) == len(convs), f"{sid}: {len(convs)} conversations, {len(card['parts'])} card parts"
-        assert [h["icon"] for h in card["howto"]] == ["mic", "message", "bulb", "skip"], sid
+        assert [h["icon"] for h in card["howto"]] == ["mic", "message", "bulb"], sid  # "ends on its own" row dropped (#360)
         assert card["start"] == "I am ready, let's start", sid
         talk = card["howto"][1]["text"]
         group = any(p["mode"] == "group" for p in b["parts"])

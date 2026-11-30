@@ -55,8 +55,6 @@ intro_card:
       icon: message
     - text: "There are no right or wrong answers. Say what you would actually say."
       icon: bulb
-    - text: "The call ends on its own. You don't need to end it."
-      icon: skip
   note: >-
     This scenario is fictional. Please use the names given here and don't share
     real personal or account details.
