@@ -160,7 +160,7 @@ def test_a_turn_is_heard_answered_and_spoken(monkeypatch):
     # ElevenLabs: ONE stream for the reply; the cast voice registered first,
     # each sentence flushed into it as it lands, closed at the end.
     sent = seen["tts"]
-    assert sent[0] == {"voices": [cascade.PREMADE_VOICES["will"]]}
+    assert sent[0] == {"voices": [cascade.PREMADE_VOICES["will"]], "settings": {"stability": 1.0}}
     inputs = [m["inputs"][0] for m in sent if m.get("inputs")]
     assert [i["text"].strip() for i in inputs] == ["Sure, I hear you.", "Tell me more about what happened."]
     assert all(i["voice_id"] == cascade.PREMADE_VOICES["will"] for i in inputs)

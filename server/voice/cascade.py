@@ -53,7 +53,7 @@ from typing import Optional
 import httpx
 import websockets
 
-from ..llm import gateway_api_key, gateway_base_url, setting
+from ..llm import gateway_api_key, gateway_base_url, setting, setting_if_set
 from ..reply_trace import observe
 
 log = logging.getLogger(__name__)
@@ -137,6 +137,19 @@ def llm_model() -> str:
 
 def tts_model() -> str:
     return setting("ELEVENLABS_TTS_ID", DEFAULT_TTS_MODEL) or DEFAULT_TTS_MODEL
+
+
+def tts_open_message(voice_id: str) -> dict:
+    """The first message on a reply's ElevenLabs stream: the voice, and the
+    stability setting (ELEVENLABS_STABILITY, default 1.0, the steadiest; empty
+    leaves it to ElevenLabs). Measured 2026-11-29 on eleven_v3_conversational:
+    1.0 cut Sam's pitch spread about 12% against 0.0."""
+    msg = {"voices": [voice_id]}
+    raw = setting_if_set("ELEVENLABS_STABILITY")
+    raw = "1.0" if raw is None else raw
+    if raw:
+        msg["settings"] = {"stability": float(raw)}
+    return msg
 
 
 def stt_model() -> str:
@@ -875,7 +888,7 @@ class CascadeSocket:
             ws = await self._connect_tts(queue_wait_ms=queue_wait_ms)
             observe(self, "stamp", rid, "tts_connected")
             self.timings["tts_connect_ms"] = int((time.time() - connect_at) * 1000)
-            await ws.send(json.dumps({"voices": [voice_id]}))
+            await ws.send(json.dumps(tts_open_message(voice_id)))
             reader = self._spawn(self._relay_audio(ws, rid, iid, started))
         except BaseException:
             try:

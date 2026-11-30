@@ -119,7 +119,7 @@ def test_all_gateway_routes_and_tts_use_default_or_override(records, monkeypatch
     assert seen[0][2] == {"headers": {"Authorization": "Bearer test-gateway-key"}, "timeout": 10}
     assert seen[1][2]["messages"][0]["content"][1]["input_audio"]["format"] == "wav"
     assert tts.sent == [
-        {"voices": [cascade.voice_id_for("")]},
+        {"voices": [cascade.voice_id_for("")], "settings": {"stability": 1.0}},
         {"inputs": [{"text": "I hear you. ", "voice_id": cascade.voice_id_for("")}], "flush": True},
         {"close_socket": True}]
     assert {(r["route"], r["purpose"], r["outcome"], r["status"]) for r in records} == {
