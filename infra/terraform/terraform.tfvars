@@ -26,11 +26,12 @@
 #      up-to-date main; it refuses to plan from anywhere else
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
-# deployed: relational-fluency-agent:109 carries e7aa339, verified 2026-11-29
-#   (describe-services; env ELEVENLABS_TTS_ID eleven_v3_conversational); this
-#   tag (473a531, main with #360 #362) is built with BUILD_SHA and pushed,
-#   awaiting the apply.
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:473a531"
+# deployed: relational-fluency-agent:110 carries 473a531, verified 2026-11-29
+#   (describe-services; eleven_v3_conversational, stability 1.0); this tag
+#   (e7aa339) is a ROLLBACK to the voice setup before 2026-11-29 (eleven_v4, no
+#   stability setting), at Jennie's request; it also brings back the cards'
+#   "ends on its own" line (#360 is not in e7aa339).
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:e7aa339"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
@@ -53,11 +54,6 @@ container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluen
 # refuses to start a task whose secret has no value.
 actor_model = "cascade-argon-elevenlabs"
 
-# ElevenLabs model (2026-11-29): eleven_v3_conversational instead of eleven_v4.
-# Testers heard v4 as a "voice change": its pitch spikes (Sam: 9.4% of voiced
-# frames above 220 Hz vs 2.7%). Half the character cost, first audio ~290 ms vs
-# ~660 ms, same text-to-dialogue endpoint. Sam sounds deeper (101 vs 134 Hz).
-elevenlabs_tts_id = "eleven_v3_conversational"
 # The director's routing call is off the room's critical path (DIRECTOR_ROUTE
 # in .env.example); 1:1 steering never waited on it.
 director_route = "0"
