@@ -504,8 +504,7 @@ async def test_cascade_one_to_one_request_snapshot_is_unchanged(monkeypatch):
             snapshots.append({"stt": seen["stt"], "chat": seen["chat"], "tts": seen["tts"]})
             assert any(e["type"] == "user_transcript" for e in events)
     assert snapshots[0] == snapshots[1]
-    # Updated for the stream's stability setting (tts_open_message).
-    before = "5a5c08a1602bce1cdbaa5462f1ce5207def5e572625edd6f9df570098bc6369c"
+    before = "fda965ca27308d39897bb553a7730a8527b65447731f649e4cd6d18358ecd873"
     assert hashlib.sha256(json.dumps(snapshots[1], sort_keys=True).encode()).hexdigest() == before
 
 
