@@ -18,10 +18,11 @@ answered once. A reply already playing is left alone, as before.
 import asyncio
 
 from cascade_room_harness import (CASCADE, QUIET, WORDS, Transcript, wire,
-                                  speak, finished, assert_heard)
+                                  speak, finished, assert_heard, user_lines)
 from test_bridge_correctness import LOUD
 from test_cascade_voice import FakeTTS
 from test_room_member_reconnect import Room, in_a_loop, until
+from server import group_room as gr
 from server.voice import cascade
 
 SECOND = "and the second part of that same thought about the rota"
@@ -85,7 +86,15 @@ async def test_a_reply_not_yet_playing_is_dropped_and_the_turn_answered_once(mon
         assert_heard(chats[-1], [WORDS, SECOND])
         assert len(heard_replies(h)) == 1, heard_replies(h)
         # The beat briefed for the dropped reply was never performed.
-        assert h.of("trigger_undelivered"), "the planted beat was not given back"
+        (back,) = h.of("trigger_undelivered")
+        assert back["reason"] == "reply_unheard_on_resume", back
+        assert back["index"] == h.of("trigger_fired")[0]["index"]
+        assert len(h.of("split_turn_dropped_unheard")) == 1
+        assert not h.of("split_turn_extended")
+        # #349: nothing of the dropped reply was heard, so it was not cut off
+        # mid-line, and the next grant is not asked under the cut cue.
+        assert not h.of("grant_after_cut")
+        assert user_lines(chats[-1])[-1] != gr._CUT_GRANT_NUDGE
     finally:
         release.set()
         await h.close()
