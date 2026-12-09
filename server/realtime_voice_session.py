@@ -1341,6 +1341,10 @@ class RealtimeVoiceSessionRunner:
         self._member_notes: Dict[str, str] = {}
         self._lost_sessions: List[object] = []
         self._dropped_unanswered: Dict[str, object] = {}
+        # Floor holders whose reply was cut unheard because the participant
+        # resumed their own turn (#322) -> that session, for the turn waiting
+        # on the grant to give its beat back.
+        self._resume_dropped: Dict[str, object] = {}
         self._floor_reply_began = False
         self._member_seated_at: Dict[str, float] = {}
         self._member_seeded_seq: Dict[str, int] = {}
@@ -2352,6 +2356,7 @@ class RealtimeVoiceSessionRunner:
         # of it, so a member rebuilt here is seeded with this room's alone.
         self._room_heard = []
         self._dropped_unanswered = {}
+        self._resume_dropped = {}
         self._member_seated_at = {}
         self._member_seeded_seq = {}
         self._room_lost_said = False
@@ -2651,6 +2656,7 @@ class RealtimeVoiceSessionRunner:
         if getattr(self, "_member_rebuilds", None):
             self._member_rebuilds.clear()
         self._dropped_unanswered = {}
+        self._resume_dropped = {}
         # A reconnect note belongs to the room it was written in: a fresh
         # room's sessions are no reconnect, and a 1:1 one never was.
         if getattr(self, "_member_notes", None):
@@ -6867,7 +6873,29 @@ class RealtimeVoiceSessionRunner:
                 # until it had had 900 ms of unbroken quiet.
                 barged = self.vad.barge_in and not self._was_barging
                 self._was_barging = self.vad.barge_in
-                if barged and self._split_turn_continues():
+                if (barged and self._split_turn_continues()
+                        and not self._holder_audio_sent(self.room.speaking)):
+                    # THE SPLIT TURN, BEFORE ANY OF THE REPLY PLAYED (#322).
+                    # The reply granted to the first part has not reached the
+                    # page, so keeping it (below) only means it starts over
+                    # the participant once its audio arrives (S3A 63d5d9b:
+                    # Alex 1.2 s after the grant, the participant talking
+                    # until 72.2). Nobody has heard a sample of it: it is cut
+                    # by the ordinary barge-in below (its text forgotten, the
+                    # floor released, both parts answered as one turn), and
+                    # the turn waiting on the grant gives its beat back
+                    # (_resume_dropped, reply_unheard_on_resume).
+                    speaking_id = self.room.speaking
+                    self._resume_dropped[speaking_id] = \
+                        self.room.session_for(speaking_id)
+                    self.session.store.event(
+                        "split_turn_dropped_unheard", agent_id=speaking_id,
+                        segment=self.segment,
+                        since_commit_s=round(
+                            self._speech_started_at
+                            - self._participant_commit_at, 3),
+                        window_s=_realtime.room_split_turn_s())
+                elif barged and self._split_turn_continues():
                     # THE SPLIT TURN (issue #24). The participant paused, the
                     # runner closed their turn, the room granted a reply to
                     # it — and the participant was only drawing breath. The
@@ -9915,6 +9943,19 @@ class RealtimeVoiceSessionRunner:
         return (window > 0 and commit_at > 0 and granted_at >= commit_at
                 and 0.0 <= onset - commit_at <= window)
 
+    def _holder_audio_sent(self, agent_id) -> bool:
+        """Whether any AUDIO of the floor holder's current reply has been sent
+        to the page (#322). Not `announced`: on the cascade route a reply is
+        announced on its first text, which arrives before its first audio
+        (1.2 s in the session #322 was read from). The pump counts what it
+        sends in its turn state's audio_bytes, the adopt path (_relay) in the
+        member state's relayed_bytes (_grant zeroes it, so an earlier reply
+        is not counted)."""
+        entry = (getattr(self, "_member_turns", None) or {}).get(agent_id)
+        state = (getattr(self, "_member_states", None) or {}).get(agent_id)
+        return (bool(entry and entry[1].get("audio_bytes", 0) > 0)
+                or (getattr(state, "relayed_bytes", 0) or 0) > 0)
+
     def _note_grant(self, room) -> None:
         """Write down a commit-only grant that had to ask after all (see
         GroupRoom.give_floor): the one response.create for that turn."""
@@ -9948,6 +9989,11 @@ class RealtimeVoiceSessionRunner:
         # See _split_turn_continues: only a reply granted after the
         # participant's commit answers it.
         self._floor_granted_at = time.time()
+        # #322: the member state still counts the bytes of its previous reply
+        # until this one is announced; _holder_audio_sent must not read them.
+        held = (getattr(self, "_member_states", None) or {}).get(agent_id)
+        if held is not None:
+            held.relayed_bytes = 0
         if await self.adopt_member(agent_id):
             return self.room.session_for(agent_id)
         rt = self.room.session_for(agent_id)
@@ -9973,6 +10019,7 @@ class RealtimeVoiceSessionRunner:
         # 2026-10-14a).
         self._response_done.clear()
         (getattr(self, "_dropped_unanswered", None) or {}).pop(agent_id, None)
+        (getattr(self, "_resume_dropped", None) or {}).pop(agent_id, None)
         kw = {}
         if getattr(room, "hearing", None) is not None:
             if probing:
@@ -10864,6 +10911,24 @@ class RealtimeVoiceSessionRunner:
                         continue
                     if room.speaking == first:
                         room.speaking = None
+                if (self._resume_dropped.pop(first, None) is granted
+                        and granted is not None):
+                    # The participant resumed before any of this reply played
+                    # and it was cut unheard (#322): the turn is answered once,
+                    # as the participant's next commit, and the beat briefed
+                    # for this reply goes back, as for a member lost before
+                    # its reply reached the page.
+                    if room.speaking == first:
+                        room.speaking = None
+                    if pending is not None:
+                        await self._give_beat_back(
+                            first, spent_idx, spent_fired, probing=False,
+                            reason="reply_unheard_on_resume")
+                    self._drop_undelivered_intent(
+                        first, "reply_unheard_on_resume")
+                    if filler_turn:
+                        self._filler_defer_n = filler_n_before
+                    return
                 if self._dropped_unanswered.get(first) is not granted:
                     # Nothing dropped, or a session this grant never went to.
                     self._dropped_unanswered.pop(first, None)

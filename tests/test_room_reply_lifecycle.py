@@ -481,11 +481,28 @@ def room_runner(commit_ago, granted_ago):
 @in_a_loop
 async def test_resuming_just_after_ones_own_commit_does_not_cancel_the_reply():
     runner, session, ws, speaker = room_runner(0.5, 0.2)
+    # Some of Dan's reply has reached the page (#322: only a reply already
+    # playing is kept; see test_room_resume_before_audio).
+    runner._member_turns["dan"] = ([], {"announced": True, "audio_bytes": 3200})
     await runner._client_to_model()
     assert speaker.cancels == 0, "the reply to the participant's own words was cut"
     assert not ws.frames("assistant_interrupted")
     (ev,) = session.store.of("split_turn_extended")
     assert ev["agent_id"] == "dan" and 0.4 <= ev["since_commit_s"] <= 1.5
+
+
+@in_a_loop
+async def test_resuming_before_any_of_the_reply_played_cuts_it():
+    """#322: the same resume, but none of Dan's reply has reached the page.
+    Kept, it would start over the participant; it is cut unheard and marked
+    for its turn to give the beat back."""
+    runner, session, ws, speaker = room_runner(0.5, 0.2)
+    await runner._client_to_model()
+    assert speaker.cancels == 1
+    assert not session.store.of("split_turn_extended")
+    (ev,) = session.store.of("split_turn_dropped_unheard")
+    assert ev["agent_id"] == "dan" and 0.4 <= ev["since_commit_s"] <= 1.5
+    assert runner._resume_dropped == {"dan": speaker}
 
 
 @in_a_loop
