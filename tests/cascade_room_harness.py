@@ -31,13 +31,15 @@ class Transcript:
     finished: asyncio.Event = field(default_factory=asyncio.Event)
 
 
-def wire(monkeypatch, transcripts):
+def wire(monkeypatch, transcripts, chat_gate=None):
     chats, stts = [], []
 
     async def handle(req):
         body = json.loads(req.content)
         if body.get("stream"):
             chats.append(body)
+            if chat_gate is not None:
+                await chat_gate.wait()     # the model has no text yet
             return _sse("Okay, sure thing, go on.")
         stts.append(body)
         transcript = transcripts[len(stts) - 1]

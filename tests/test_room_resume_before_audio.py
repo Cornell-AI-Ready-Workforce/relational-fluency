@@ -123,3 +123,47 @@ async def test_a_reply_already_playing_is_left_alone(monkeypatch):
     finally:
         release.set()
         await h.close()
+
+
+@in_a_loop
+async def test_an_earlier_reply_does_not_count_as_this_one_playing(monkeypatch):
+    """The same, a turn later: the character granted the floor has already
+    played a full reply. Nothing of the NEW reply has reached the page, so it
+    is dropped too."""
+    again = "Alex, can you say more about the handover"
+    model = asyncio.Event()
+    model.set()                                     # the first reply plays
+    chats, _ = wire(monkeypatch, [Transcript(WORDS), Transcript(again),
+                                  Transcript(SECOND)], chat_gate=model)
+    h = await Room(monkeypatch, model=CASCADE, scenario="S3A").open()
+    try:
+        await speak(h)
+        await until(lambda: h.page.binary)
+        await finished(h)
+        await until(lambda: not h.room.speaking)
+        await asyncio.sleep(0.5)                    # and finishes playing
+        (first,) = heard_replies(h)
+        model.clear()
+        sent = len(h.page.binary)
+
+        await speak(h)                              # the same character again
+        await until(lambda: len(chats) == 2)
+        assert h.room.speaking == first["agent_id"]
+        await asyncio.sleep(0.8)
+        await feed(h, [LOUD] * 60)
+        assert len(h.of("split_turn_dropped_unheard")) == 1
+        assert not h.of("split_turn_extended")
+        model.set()
+        await asyncio.sleep(0.4)
+        assert len(h.page.binary) == sent, (
+            "a character's audio reached the page while the participant "
+            "was still speaking")
+
+        await feed(h, [QUIET] * 120)
+        await until(lambda: len(chats) == 3, 10)
+        await finished(h)
+        assert_heard(chats[-1], [WORDS, again, SECOND])
+        assert len(heard_replies(h)) == 2, heard_replies(h)
+    finally:
+        model.set()
+        await h.close()

@@ -9949,7 +9949,8 @@ class RealtimeVoiceSessionRunner:
         announced on its first text, which arrives before its first audio
         (1.2 s in the session #322 was read from). The pump counts what it
         sends in its turn state's audio_bytes, the adopt path (_relay) in the
-        member state's relayed_bytes; both start from nothing per reply."""
+        member state's relayed_bytes (_grant zeroes it, so an earlier reply
+        is not counted)."""
         entry = (getattr(self, "_member_turns", None) or {}).get(agent_id)
         state = (getattr(self, "_member_states", None) or {}).get(agent_id)
         return (bool(entry and entry[1].get("audio_bytes", 0) > 0)
@@ -9988,6 +9989,11 @@ class RealtimeVoiceSessionRunner:
         # See _split_turn_continues: only a reply granted after the
         # participant's commit answers it.
         self._floor_granted_at = time.time()
+        # #322: the member state still counts the bytes of its previous reply
+        # until this one is announced; _holder_audio_sent must not read them.
+        held = (getattr(self, "_member_states", None) or {}).get(agent_id)
+        if held is not None:
+            held.relayed_bytes = 0
         if await self.adopt_member(agent_id):
             return self.room.session_for(agent_id)
         rt = self.room.session_for(agent_id)
