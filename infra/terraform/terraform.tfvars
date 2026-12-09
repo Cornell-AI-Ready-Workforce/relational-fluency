@@ -26,12 +26,12 @@
 #      up-to-date main; it refuses to plan from anywhere else
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
-# deployed: relational-fluency-agent:110 carries 473a531, verified 2026-11-29
-#   (describe-services; eleven_v3_conversational, stability 1.0); this tag
-#   (e7aa339) is a ROLLBACK to the voice setup before 2026-11-29 (eleven_v4, no
-#   stability setting), at Jennie's request; it also brings back the cards'
-#   "ends on its own" line (#360 is not in e7aa339).
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:e7aa339"
+# deployed: relational-fluency-agent:111 carries e7aa339, verified 2026-12-08
+#   (describe-services; eleven_v4, no stability setting); this tag (72ed007) is
+#   main with #360 (the cards drop the "ends on its own" line) and #366 (rooms:
+#   a resumed turn drops a reply none of which has played, #322). No voice or
+#   TTS setting changes from e7aa339.
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:72ed007"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
