@@ -26,11 +26,11 @@
 #      up-to-date main; it refuses to plan from anywhere else
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
-# deployed: relational-fluency-agent:111 carries e7aa339, verified 2026-12-08
-#   (describe-services; eleven_v4, no stability setting); this tag (72ed007) is
-#   main with #360 (the cards drop the "ends on its own" line) and #366 (rooms:
-#   a resumed turn drops a reply none of which has played, #322). No voice or
-#   TTS setting changes from e7aa339.
+# deployed: relational-fluency-agent:112 carries 72ed007, verified 2026-12-10
+#   (describe-services, /health build 72ed007; eleven_v4, no stability setting).
+#   It is main with #360 (the cards drop the "ends on its own" line) and #366
+#   (rooms: a resumed turn drops a reply none of which has played, #322); the
+#   sim check passed (tools/sim/reports/72ed007.json). Replaced :111 (e7aa339).
 container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:72ed007"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
