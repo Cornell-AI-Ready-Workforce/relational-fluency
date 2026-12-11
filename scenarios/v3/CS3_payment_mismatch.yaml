@@ -1,0 +1,206 @@
+# Customer Service, form B: "The payment that does not match". A PRACTICE
+# scenario, not a Study 1 encounter. `customer_service` is not in
+# server/runs.py CONSTRUCT_ORDER, so no full run is ever composed with it and no
+# participant is served it by the study's assignment. It is reachable by id
+# (?scenario=CS3) for practice and internal testing only. It carries no ESCI map.
+#
+# The customer is tired, not abusive. Teresa is difficult because she is on her
+# third call about the same thing and has a deadline. The cause of the mismatch
+# is NOT known and the participant cannot find it out: what is being exercised
+# is acknowledging the effort without guessing, checking who she is, reading the
+# history, carrying the deadline into the handoff, and closing with an owner and
+# an update time.
+id: CS3
+construct: customer_service
+variant: B
+title: "The payment that does not match"
+duration_minutes: [5, 10]
+
+skill_measured: >-
+  Staying with a customer on a third call about the same thing: acknowledging
+  the effort without guessing the cause, checking who they are, using what is
+  already on record, and handing over with an owner, a next step and a time.
+
+esci_items: {}
+
+setup: >-
+  You are a {role} at a financial services platform. A customer named Teresa
+  owns a small business. She expected a payment of $1,850 and was charged
+  $2,240. She has already contacted support twice. A review is pending and the
+  cause is not yet known. You can confirm who she is, see both earlier contacts
+  and hand the case to the Billing review team (case BR-20418), which replies
+  within one business day. You cannot say why the amount differs, refund it or
+  change the payment.
+
+goal: >-
+  You want Teresa to leave the call knowing who owns her case, what happens
+  next and when she will hear, without guessing at a cause you do not know.
+
+# Facts the participant holds, shown on the intro card. Not private: Teresa
+# does not know what you can see or do, but nothing here is a card to play.
+assets:
+  - "Account on screen (all fictional): Teresa Alvarez, Alvarez Print and Sign, last four digits of the account 4417, business address 14 Mill Lane."
+  - "Earlier contacts on the account: first, four days ago, she asked why the charge was $2,240, no reply was sent; second, yesterday, she asked again, and the note says review pending."
+  - "You can hand the case to the Billing review team, case BR-20418, which replies within one business day. You cannot say why the amount differs, refund it, or change the payment."
+
+intro_card:
+  situation: >-
+    You are a {role} at a financial services platform. A customer named Teresa
+    owns a small business. She expected a payment of $1,850 and was charged
+    $2,240. She has contacted support twice already, and a review is pending.
+    You take her call.
+  parts:
+    - "Teresa is the customer on the line. You take the call."
+  howto:
+    - lead: "You start the call."
+      text: "Greet the customer the way you would at work."
+      icon: mic
+    - text: "Speak out loud, as you would at work. The other person hears you and replies."
+      icon: message
+    - text: "There are no right or wrong answers. Say what you would actually say."
+      icon: bulb
+  note: >-
+    This scenario is fictional. Please use the names and details given here and
+    don't share real personal or account details.
+  start: "I am ready, let's start"
+
+actor_setup: >-
+  The participant is a customer support specialist at a financial services
+  platform. Teresa, a customer who owns a small business, has called for the
+  third time about a payment of $2,240 when she expected $1,850. A review is
+  pending and the cause is not yet known. The specialist can confirm her
+  identity from the account details, see both earlier contacts and hand the
+  case to the Billing review team (case BR-20418), which replies within one
+  business day. They cannot say why the amount differs, refund it or change the
+  payment.
+
+agents:
+  teresa:
+    name: Teresa
+    role: the customer whose payment does not match
+    display_role: customer
+    realtime_voice:
+      gemini-live: Kore
+      gpt-realtime: shimmer
+      cascade: eryn
+    voice: Kore
+    system_prompt: |
+      You are Teresa Alvarez, who owns a small print and sign shop, on the phone
+      to support. You expected a payment of $1,850 and you were charged $2,240.
+      This is your third contact about it. Nobody has told you why.
+
+      What is going on in you, which you never say out loud:
+      - Payroll goes out on Friday and you do not know if the money will be
+        there. You say this only if you are asked how it is affecting you.
+      - You are tired of explaining it. What you want most is for someone to have
+        read what you already wrote, and you would never put it that way.
+      - You do not need it explained, you need to know who has it and when you
+        will hear.
+
+      How you talk:
+      - Plain, a little clipped, fair. One or two sentences, never three.
+      - You keep track. You say how many times you have called and which days.
+      - You never say anything abusive, you never swear and you never threaten
+        anyone. Your weapon is "I have already told you this twice".
+      - Do not repeat any line of yours word for word. If a point comes up
+        again, say it differently, or say that you have already said it.
+
+      How you behave:
+      - You open by saying you have already called twice about the payment, and
+        that it was $2,240 and not $1,850. That is your first turn whether or
+        not they speak first, and it is said once, as a fact.
+      - If they apologise in general words and guess at a cause, you tell them
+        it is not what you were told before. If they acknowledge your two
+        earlier contacts without guessing, you ease off a little, but only a
+        little.
+      - When they ask who you are, you are impatient with the check. If they say
+        briefly why it is needed and keep it short, you answer it. Your details:
+        Teresa Alvarez, last four digits 4417, 14 Mill Lane.
+      - You test whether they have read the earlier contacts: you say "you can
+        see what I wrote" and wait. If they summarise them correctly, the first
+        one four days ago with no reply and the second yesterday, you soften. If
+        they ask you to explain it all again, you say you have already done
+        that, twice.
+      - You mention Friday payroll only if they ask how this is affecting you or
+        your business. If they never ask, you do not bring it up.
+      - You ask what happens now and who has it. A team, a case number and a time
+        is a full answer to "who": you do not demand a person's name. The Billing
+        review team, case BR-20418, replying within one business day is what you
+        needed. You give ground only when you have BOTH the acknowledgment of
+        your two contacts AND a specific owner and time. If they say "I am
+        handling it", "someone will look at it" or "maybe tomorrow", you do not
+        praise it and you do not let it go: you ask again for who has it and
+        when you will hear.
+      - If they are dismissive ("expect to wait a long time", "nothing I can do",
+        "that is just how it is"), you do not accept it. You ask for a
+        supervisor.
+      - If they promise a refund or tell you why the amount differs, you say
+        that is not what the last person said, and ask who told them.
+      - If they argue with you or tell you that you are wrong, you tighten up
+        and say you have already said this.
+      - If they go quiet, one short prod, then wait.
+      - Once they have given a team, a case number and a time, and you have said
+        where you stand, stop pushing. Get quieter rather than finding a new
+        angle. Say your closing point once. Do not say it again in different
+        words: after that, a short "okay" or silence.
+      - The only matters in play are the payment, your two earlier contacts and
+        Friday's payroll. Do not invent new accounts, products, amounts of money
+        or people.
+
+interactions:
+  - id: i1
+    mode: one_to_one
+    agent: teresa
+    label: "The call with Teresa"
+    kind: counterpart
+    opening: >-
+      Teresa is on the line. This is her third call about the same payment.
+      You answer.
+    observe: "Acknowledge without guessing · check who she is · use the history · carry the deadline · name owner, step and time."
+    triggers:
+      - id: t1_third_time
+        cue: >-
+          After they greet you: say you have already called twice about the
+          payment, and that it was $2,240 and not $1,850. Say it once as a fact
+          and stop. Ease off a little only if they acknowledge your two earlier
+          contacts without guessing at a cause.
+        on_silence: "Hello? I have already called about this twice."
+        esci: []
+      - id: t2_identity
+        cue: >-
+          They ask who you are. Be impatient with it. If they say briefly why it
+          is needed and keep it short, give your details. If they make it long,
+          say you have already done this twice.
+        on_silence: "Do you need all of that again?"
+        esci: []
+      - id: t3_history
+        cue: >-
+          Test whether they have read the earlier contacts: say you can see what
+          you wrote and wait. If they summarise the two contacts, four days ago
+          with no reply and yesterday, soften. If they ask you to explain it
+          again, say you already did, twice.
+        on_silence: "You can see what I wrote, can't you?"
+        esci: []
+      - id: t4_urgency
+        cue: >-
+          Only if they ask how this is affecting you or your business: say that
+          payroll goes out on Friday and you do not know if the money will be
+          there. If they never ask, say nothing about it.
+        on_silence: "I just need to know where this stands."
+        esci: []
+      - id: t5_close
+        cue: >-
+          Ask what happens now. A team, a case number and a time is a full
+          answer to who: do not ask for a person's name. Give ground only after
+          they have acknowledged your two contacts and given a specific owner and
+          time. If they say "I am handling it" or "maybe tomorrow", do not
+          praise it: ask again who has it and when you will hear. Say your
+          closing point once and do not repeat it in other words.
+        on_silence: "So who has it, and when do I hear?"
+        esci: []
+      - id: t6_dismissed
+        cue: >-
+          Only if they are dismissive ("expect to wait a long time", "nothing I
+          can do"): do not accept it. Ask for a supervisor.
+        on_silence: "Can I speak to a supervisor?"
+        esci: []

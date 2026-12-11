@@ -8,6 +8,8 @@ Regenerate with `python tools/gen_scenario_map.py`.
 | ID | Construct | Var | Pair | Agents | Interaction 1 | Interaction 2 |
 |---|---|---|---|---|---|---|
 | `CS1` | customer service | A | — | Dale | **1:1** — The call with Dale (Dale) | — |
+| `CS2` | dealer onboarding | A | — | Ray | **1:1** — The call with Ray (Ray) | — |
+| `CS3` | customer service | B | — | Teresa | **1:1** — The call with Teresa (Teresa) | — |
 | `S1A` | conflict management | A | `S1B` | Riley, Sam | **1:1** — Riley corners you (Riley) | **1:1** — Hallway run-in with Sam (Sam) |
 | `S1B` | conflict management | B | `S1A` | Mel, Drew | **1:1** — Mel pings you first thing (Mel) | **1:1** — Coffee-machine run-in with Drew (Drew) |
 | `S2A` | influence | A | `S2B` | Morgan | **1:1** — Making the case (Morgan) | **1:1** — Your conversation with Morgan (Morgan) |
@@ -39,6 +41,18 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 | `CS1` | `i1` | `t3_manager` |  | probe |
 | `CS1` | `i1` | `t4_half_concession` |  | probe |
 | `CS1` | `i1` | `t5_time_runs_out` |  | probe |
+| `CS2` | `i1` | `t1_pushback` |  | probe |
+| `CS2` | `i1` | `t2_blocker` |  | probe |
+| `CS2` | `i1` | `t3_deadline` |  | probe |
+| `CS2` | `i1` | `t4_reluctance_returns` |  | probe |
+| `CS2` | `i1` | `t5_try_it` |  | probe |
+| `CS2` | `i1` | `t6_close` |  | probe |
+| `CS3` | `i1` | `t1_third_time` |  | probe |
+| `CS3` | `i1` | `t2_identity` |  | probe |
+| `CS3` | `i1` | `t3_history` |  | probe |
+| `CS3` | `i1` | `t4_urgency` |  | probe |
+| `CS3` | `i1` | `t5_close` |  | probe |
+| `CS3` | `i1` | `t6_dismissed` |  | probe |
 | `S1A` | `i1` | `t1_retaliation_fork` | resolve_not_fester, bring_into_open, fester_r | probe |
 | `S1A` | `i2` | `t2_the_opening` | talk_openly, bring_into_open, fester_r | probe |
 | `S1A` | `i2` | `t3_defensiveness` | de_escalate, talk_openly | probe |
@@ -112,6 +126,9 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 ## ESCI item keys
 
 **customer service**
+
+
+**dealer onboarding**
 
 
 **conflict management**

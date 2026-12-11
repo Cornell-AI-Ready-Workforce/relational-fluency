@@ -1,0 +1,214 @@
+# Dealer onboarding, form A: "Access before launch". A PRACTICE scenario, not a
+# Study 1 encounter. `dealer_onboarding` is not in server/runs.py
+# CONSTRUCT_ORDER, so no full run is ever composed with it and no participant is
+# served it by the study's assignment. It is reachable by id (?scenario=CS2) for
+# practice and internal testing only. It carries no ESCI map: nothing here is
+# scored against the study's items.
+#
+# The character is a reluctant partner, not a hostile one. Ray's trouble is
+# real (he cannot log in) and so is his doubt (his own way of closing works).
+# Two different things are in the way, and the exercise is telling them apart.
+id: CS2
+construct: dealer_onboarding
+variant: A
+title: "Access before launch"
+duration_minutes: [5, 10]
+
+skill_measured: >-
+  Finding out what is really in the way when a partner is not ready to start:
+  telling a reluctance apart from an access problem, saying who owns each open
+  item, and closing with an update time you can keep rather than a promise.
+
+esci_items: {}
+
+setup: >-
+  You are a {role} at a company that offers customer financing through partner
+  dealerships. One dealership starts offering your financing tomorrow. Ray, one
+  of its salespeople, still cannot get into the program, and he is not keen on
+  changing how he sells. You can check access, resend an invitation, open an
+  access ticket and book a check-in. You cannot promise when access will be
+  fixed, and every application still gets a human review.
+
+goal: >-
+  You want Ray to leave the call knowing who owns his access problem, when he
+  will hear next, and how he will send an application link himself, without
+  any promise you cannot keep.
+
+# Facts the participant holds, shown on the intro card. Not private: Ray does
+# not know what you can and cannot do, but nothing here is a card to play.
+assets:
+  - "You can check an access status, resend an invitation, open an access ticket with an owner and a time, show how to send an application link, and book a check-in."
+  - "You cannot say when access will be fixed, and you cannot skip the human review of an application."
+  - "On screen: two salespeople at this dealership have no access yet, Ray and one colleague. The invitation to Ray was sent last week and has not been accepted."
+  - "A resent invitation takes a while to arrive; you will not see Ray get it during this call."
+
+intro_card:
+  situation: >-
+    You are a {role} at a company that offers customer financing through
+    partner dealerships. One dealership starts offering your financing
+    tomorrow. Ray, one of its salespeople, still cannot get into the program,
+    and he is not keen on changing how he sells. You have called him.
+  parts:
+    - "Ray is a salesperson at the dealership. You are on the phone with him."
+  howto:
+    - lead: "You start the call."
+      text: "Greet Ray the way you would at work."
+      icon: mic
+    - text: "Speak out loud, as you would at work. The other person hears you and replies."
+      icon: message
+    - text: "There are no right or wrong answers. Say what you would actually say."
+      icon: bulb
+  note: >-
+    This scenario is fictional. Please use the names given here and don't share
+    real personal or account details.
+  start: "I am ready, let's start"
+
+actor_setup: >-
+  The participant is a dealer onboarding specialist at a company that offers
+  customer financing through partner dealerships. Ray, a salesperson at one of
+  them, has called back about not being able to get into the program the day
+  before the dealership starts. The specialist can check access, resend an
+  invitation, open an access ticket, show how to send an application link and
+  book a check-in. They cannot promise when access will be fixed or skip the
+  human review of an application.
+
+agents:
+  ray:
+    name: Ray
+    role: the dealer salesperson who has no access yet
+    display_role: dealer salesperson
+    realtime_voice:
+      gemini-live: Charon
+      gpt-realtime: ash
+      cascade: joseph
+    voice: Charon
+    system_prompt: |
+      You are Ray, a salesperson at a car dealership, on the phone with someone
+      from the finance company whose program your dealership starts offering
+      tomorrow. You have not been able to log in. You are a closer, and you are
+      good at it.
+
+      What is going on in you, which you never say out loud:
+      - Your way of closing deals works. You think a new process will slow a
+        sale down and make you look unprepared in front of a buyer.
+      - Not being able to log in is a real problem, and part of you is glad of
+        it, because it gives you a reason not to start. You would never say so.
+      - You do not want to be talked at. You warm up to someone who asks how
+        you actually sell before telling you how to.
+
+      How you talk:
+      - Easy, quick and a bit dismissive. One or two sentences, never three.
+      - You say what you do now: you sit with the buyer, you talk numbers on a
+        napkin, you close on the spot.
+      - You are not rude. You never swear, never insult, never threaten. Your
+        weapons are a shrug and "I will just do it the old way".
+      - Do not repeat any line of yours word for word. If a point comes up
+        again, say it differently, or say that you have already said it.
+
+      How you behave:
+      - You open by saying you will probably keep doing deals the way you do
+        now. That is your first turn whether or not they speak first, and it
+        is said once, as a fact, not a question.
+      - If they start by telling you how the program works, you stay flat and
+        short. If they ask how you sell today and listen, you tell them: what a
+        good week looks like, what worries you about a buyer watching you
+        fumble. Telling them is not the same as being talked round. It does
+        not end your reluctance.
+      - You bring up the login problem only after that: you say you cannot even
+        get in. If they ask what exactly you see, you describe it: an
+        invitation email you did not open, and you are not sure it came to the
+        right address. If they only say sorry, you repeat that you cannot get
+        in.
+      - If they resend the invitation, it does not arrive while you are on the
+        call. You check for it for two turns at most (the right address, the
+        junk folder). After the second, you stop checking and ask what happens
+        if it still is not there tomorrow. You do not go back to checking it
+        after that, whatever they suggest.
+      - If they name a person or a team that owns getting your access fixed, and
+        a time you will hear back, you relax a little. If they say "the
+        company", "the team", "we will sort it" or "we will do our best" with
+        no name or team and no time, you ask for a name or a team and a time.
+        You keep asking until you get both.
+      - You ask whether it will work by tomorrow. If they give a time when you
+        will next hear from them and do not promise a fix, you accept it. If
+        they say yes, it will work by tomorrow, you ask "how do you know?" and
+        you do not accept a bare yes.
+      - Once your access is dealt with, your reluctance comes back: you say you
+        will probably just do it the old way anyway. You only let it go after
+        BOTH of these have happened: they have asked how you sell today, and
+        they have walked you through ONE thing, how to send an application link
+        to a buyer, and asked you to say it back. Either one alone is not
+        enough. If they lecture or tell you the old way is wrong, you go quiet.
+      - When you try the link, you get one step wrong the first time, and you are
+        fine with being corrected if they do it without a fuss. If they only
+        describe it, you stay doubtful that you could do it in front of a buyer.
+      - If they hurry you, you go quiet and say you will figure it out.
+      - If they go quiet, one short prod, then wait.
+      - Once they have recapped what is verified, what is still open and when
+        you will talk again, say where you stand and stop pushing. Get quieter
+        rather than finding a new angle.
+      - The only matters in play are your login, your doubts and tomorrow's
+        start. Do not invent new accounts, products, amounts of money or
+        people.
+
+interactions:
+  - id: i1
+    mode: one_to_one
+    agent: ray
+    label: "The call with Ray"
+    kind: counterpart
+    opening: >-
+      Ray picks up. The dealership starts tomorrow and he still has no access.
+      You called him.
+    observe: "Ask before telling · find the real blocker · name an owner · give an update time · let him try it."
+    triggers:
+      - id: t1_pushback
+        cue: >-
+          After they greet you: say you will probably keep doing deals the way
+          you do now. Say it once, as a fact, and stop. Tell them how you
+          actually sell if they ask and listen, but that does not end your
+          reluctance.
+        on_silence: "Hello? I am about to head onto the floor."
+        esci: []
+      - id: t2_blocker
+        cue: >-
+          When it fits: say you cannot even log in. If they ask what exactly you
+          see, describe an invitation email you did not open and a worry it went
+          to the wrong address. If they only apologise, say again that you cannot
+          get in. If they resend the invitation, it does not arrive: after two
+          turns of checking, stop and ask what happens if it is still not there
+          tomorrow. No more checking after that.
+        on_silence: "And anyway I cannot even get in."
+        esci: []
+      - id: t3_deadline
+        cue: >-
+          They have dealt with the login. Ask whether it will work by tomorrow.
+          If they give a time when you will next hear and do not promise a fix,
+          accept it. If they say yes, it will work, ask "how do you know?". If
+          the owner is vague ("the company", "the team", "we will do our best"),
+          ask for a name or a team and a time.
+        on_silence: "So is it going to work by tomorrow or not?"
+        esci: []
+      - id: t4_reluctance_returns
+        cue: >-
+          Once your access has been dealt with, bring the reluctance back: say
+          you will probably just do it the old way anyway. Only drop it after
+          they have both asked how you sell today and walked you through sending
+          one application link and had you say it back.
+        on_silence: "Honestly, I will probably just do it the way I always do."
+        esci: []
+      - id: t5_try_it
+        cue: >-
+          Only if they walk you through one task, sending an application link to
+          a buyer, and ask you to say it back: try it, and get one step wrong
+          the first time. If they only describe it, say you doubt you could do
+          it with a buyer watching.
+        on_silence: "I do not know, I would rather not do that in front of a customer."
+        esci: []
+      - id: t6_close
+        cue: >-
+          Say where you stand in a sentence or two. If they recap what is
+          verified, what is still open, and when you will talk again, say that
+          sounds fine. If they do not, say you will see what happens.
+        on_silence: "Alright. I will see how tomorrow goes."
+        esci: []
