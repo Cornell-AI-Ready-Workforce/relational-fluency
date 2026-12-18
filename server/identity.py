@@ -31,6 +31,7 @@ ROLES: Dict[str, str] = {
     "teamwork": "fourth member of the project team",
     "customer_service": "customer support specialist",
     "dealer_onboarding": "dealer onboarding specialist",
+    "team_projects": "member of the project team",
 }
 
 ORG = "a mid-sized company"

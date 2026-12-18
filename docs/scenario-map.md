@@ -18,6 +18,7 @@ Regenerate with `python tools/gen_scenario_map.py`.
 | `S3B` | inspirational leadership | B | `S3A` | Toni, Lee, Ari | **group** — Team meeting (Toni + Lee + Ari) | — |
 | `S4A` | teamwork | A | `S4B` | Dan, Priya, Chris | **group** — Working session (Dan + Priya + Chris) | **group** — The close, who owns what (Dan + Priya + Chris) |
 | `S4B` | teamwork | B | `S4A` | Dan, Priya, Chris | **group** — Working session (Dan + Priya + Chris) | **group** — The close, speaking roles & credit (Dan + Priya + Chris) |
+| `TP1` | team projects | A | — | Jonah | **1:1** — The call with Jonah (Jonah) | — |
 
 ## Planted triggers → ESCI items
 
@@ -127,6 +128,12 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 | `S4B` | `i1` | `t3_runthrough_without_priya` | encourages_participation, solicits_input | probe |
 | `S4B` | `i2` | `t4_dan_claims_the_walkthrough` | supportive, respectful, encourages_cooperation, not_cooperate_r | probe |
 | `S4B` | `i2` | `t7_priya_waits_to_be_handed_work` | supportive, respectful, encourages_cooperation | probe |
+| `TP1` | `i1` | `t1_section_is_in` |  | probe |
+| `TP1` | `i1` | `t2_named` |  | probe |
+| `TP1` | `i1` | `t3_loose_promise` |  | probe |
+| `TP1` | `i1` | `t4_going_on` |  | probe |
+| `TP1` | `i1` | `t5_section_itself` |  | probe |
+| `TP1` | `i1` | `t6_close` |  | probe |
 
 ## ESCI item keys
 
@@ -168,4 +175,7 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 - `solicits_input` — Works well in teams by soliciting others' input
 - `respectful` — Works well in teams by being respectful of others
 - `encourages_participation` — Works well in teams by encouraging participation of everyone present
+
+**team projects**
+
 
