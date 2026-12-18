@@ -27,11 +27,10 @@
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
 # deployed: relational-fluency-agent:114 carries 522939c, verified 2026-12-18
-#   (describe-services rollout COMPLETED, /health build 522939c; eleven_v4, no
-#   stability setting). It is main with #374 (CS2 and CS3 rewritten per reviewer
-#   feedback; no study scenario changed, nothing under server/ changed). No sim
-#   check was run for this build. Replaced :113 (3964ffe).
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:522939c"
+#   (describe-services rollout COMPLETED; /health build 522939c). The pin below is
+#   main with #378 (practice scenario TP1; no study scenario changed, one role
+#   added in server/identity.py) and is not applied yet.
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:d0ad3e0"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
