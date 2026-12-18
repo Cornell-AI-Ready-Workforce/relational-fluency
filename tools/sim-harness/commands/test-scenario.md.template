@@ -1,0 +1,34 @@
+---
+description: Automated readiness check for an RF scenario (e.g. /test-scenario CS3)
+argument-hint: <ID> [--quick | --full] [--personas strong,weak,...] [--repo PATH]
+allowed-tools: Bash({{HARNESS}}/bin/test-scenario:*), Read({{HARNESS}}/**), Write({{DRAFTS}}/**)
+---
+
+Run the readiness check for the scenario in: $ARGUMENTS
+
+`--quick` is the default: every persona once, three at a time, about 15 minutes. `--full` is for
+before a deploy: strong and weak three times, the other four twice, about 35 minutes. Passing both
+is an error.
+
+1. Check `{{HARNESS}}/specs/<ID>.yaml` exists. If not, say so and stop. Do not write a
+   spec unless I ask.
+2. Run `{{HARNESS}}/bin/test-scenario <ID> --dry-run <options>` and show me the plan:
+   which runs, how many at a time, and the wall time. If I passed `--full`, ask me before
+   continuing. Otherwise carry on.
+3. Run it for real, in the background (it takes many minutes; do not poll, you will be told when it
+   finishes): `{{HARNESS}}/bin/test-scenario <ID> <options>`. It starts local servers
+   only, on ports from 8801, with archiving off and no AWS credentials. Never start anything on
+   port 8765, never call production or AWS, never read a `.env` file.
+4. Read `runs/<set>/report.md` (the path is printed at the end). Show me: the verdict (READY,
+   NOT READY or INCONCLUSIVE), the self-test result, then each failure with its persona, seed, run
+   folder, turn numbers and the transcript excerpt. Then the contested calls and should-level
+   misses in one line each.
+5. If NOT READY: say which text in the scenario the failure points at, and propose a fix as a draft
+   under `{{DRAFTS}}/`, and give me the exact cp command to run, because the scenario
+   folder is mine to change. Never edit scenarios/v3, never commit, never push, in either repo.
+6. If INCONCLUSIVE: say why, and which runs to re-run. Never call an INCONCLUSIVE set READY, and
+   never call a set READY when the judge self-test failed or was skipped.
+7. The harness stops the servers it started, by their own process ids. Do not stop anything else.
+
+Cost is reported as measured tokens and voice characters, not dollars: the gateway's key spend
+counter has not moved in earlier measurements. Say so if I ask what it cost.
