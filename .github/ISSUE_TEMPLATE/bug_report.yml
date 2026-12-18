@@ -58,6 +58,7 @@ body:
         - CS1
         - CS2
         - CS3
+        - TP1
         - Not in a conversation (intro, notices, closing screens)
         - Not sure
     validations:
