@@ -26,10 +26,11 @@
 #      up-to-date main; it refuses to plan from anywhere else
 #   4. tofu -chdir=infra/terraform apply tfplan.bin, then check /health "build"
 #
-# deployed: relational-fluency-agent:114 carries 522939c, verified 2026-12-18
-#   (describe-services rollout COMPLETED; /health build 522939c). The pin below is
-#   main with #378 (practice scenario TP1; no study scenario changed, one role
-#   added in server/identity.py) and is not applied yet.
+# deployed: relational-fluency-agent:115 carries d0ad3e0, verified 2026-12-18
+#   (describe-services rollout COMPLETED, /health build d0ad3e0). It is main
+#   with #378 (practice scenario TP1; no study scenario changed, one role added
+#   in server/identity.py). Sim check passed (tools/sim/reports/d0ad3e0.json).
+#   Replaced :114 (522939c).
 container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:d0ad3e0"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
