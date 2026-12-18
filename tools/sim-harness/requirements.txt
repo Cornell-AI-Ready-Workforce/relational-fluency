@@ -1,0 +1,3 @@
+pyyaml>=6
+websockets>=12
+pytest>=8
