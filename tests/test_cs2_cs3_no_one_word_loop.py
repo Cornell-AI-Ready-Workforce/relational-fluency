@@ -86,8 +86,8 @@ def test_teresa_gets_distinct_questions_for_a_vague_answer_not_the_same_one_agai
 
 def test_teresa_ends_her_beats_on_a_confirmation_not_on_the_close():
     ids = [t["id"] for t in _spec("CS3")["interactions"][0]["triggers"]]
-    assert ids[-1] == "t7_confirm_back"
-    assert "t5_close" in ids and ids.index("t5_close") < ids.index("t7_confirm_back")
+    assert ids[-1] == "t7_say_it_plainly"
+    assert "t5_close" in ids and ids.index("t5_close") < ids.index("t7_say_it_plainly")
 
 
 @pytest.mark.parametrize("sid", sorted(FILES))
@@ -108,13 +108,11 @@ def test_cs2_has_a_beat_for_each_onboarding_stage():
     ids = [t["id"] for t in _spec("CS2")["interactions"][0]["triggers"]]
     stage = {
         "prepare": "t1_pushback",          # asked to repeat what was already sent
-        "align": "t1b_align_launch",
-        "read the dealer": "t1c_read_him",
+        "align + read the dealer": "t1b_align_launch",     # what launch means, and his readiness, time and style
         "navigate blockers": "t2_blocker",
-        "translate": "t2b_review_step",
+        "translate (why an application is held up)": "t2b_why_held_up",
         "update time": "t3_deadline",
-        "enable (try it)": "t5_try_it",
-        "enable (find help)": "t5b_find_help",
+        "enable (try it, find help)": "t5_try_it",
         "reinforce": "t6_close",
     }
     for name, tid in stage.items():
@@ -123,20 +121,22 @@ def test_cs2_has_a_beat_for_each_onboarding_stage():
     for old in ("t1_pushback", "t2_blocker", "t3_deadline", "t4_reluctance_returns",
                 "t5_try_it", "t6_close"):
         assert old in ids
+    assert len(ids) <= 8, "Ray follows the beats one per learner turn: more than eight were too many to keep up with"
     assert ids.index("t1b_align_launch") < ids.index("t2_blocker") < ids.index("t6_close")
 
 
 def test_cs2_ray_does_not_make_the_learner_ask_again_for_what_the_dealer_sent():
-    spec = _spec("CS2")
-    assert any("Already on file" in a for a in spec["assets"])
-    assert any("Already on file" in a for a in spec["intro_card"].get("assets", spec["assets"]))
+    # The card's "What you know" says it once (the sections layout replaced the old assets bullets).
+    know = " ".join(_spec("CS2")["intro_card"]["sections"]["know"])
+    assert "staff list" in know and "last week" in know and "Don't ask Ray for them again" in know
     assert "sent all of that last week" in " ".join(_brief("CS2").split())
 
 
 def test_cs2_no_fix_time_can_be_promised_and_the_owner_is_given():
-    flat = " ".join(" ".join(_spec("CS2")["assets"]).split())
-    assert "cannot say when access will be fixed" in flat
-    assert "Partner Access team" in flat and "two working hours" in flat
+    sec = _spec("CS2")["intro_card"]["sections"]
+    assert any("when access will be fixed" in x for x in sec["cannot"])
+    can = " ".join(sec["can"])
+    assert "Partner Access team" in can and "two working hours" in can
 
 
 @pytest.mark.parametrize("sid", sorted(FILES))
@@ -144,3 +144,195 @@ def test_no_client_name_or_deck_wording_in_the_public_spec(sid):
     text = (SPECS / FILES[sid]).read_text(encoding="utf-8").lower()
     for word in ("quickfi", "quick fi", "intercom", "deck", "slides?"):
         assert not re.search(rf"\b{word}\b", text), (sid, word)
+
+
+def test_ray_has_a_brief_he_can_follow():
+    spec = _spec("CS2")
+    cues = sum(len(t["cue"].split()) for t in spec["interactions"][0]["triggers"])
+    # Brief and beat cues were 1,705 and 750 words, and Ray lost track of which condition applied.
+    assert len(_brief("CS2").split()) <= 1300
+    assert cues <= 400
+
+
+@pytest.mark.parametrize("sid", sorted(FILES))
+def test_a_character_never_ends_the_call_and_a_silence_or_refusal_is_not_goodbye(sid):
+    flat = " ".join(_brief(sid).split())
+    assert "never end the call" in flat and "hanging up" in flat
+    assert "end-conversation tool" in flat
+
+
+def test_cs3_keeps_the_account_digits_and_the_case_reference_apart():
+    flat = " ".join(_brief("CS3").split())
+    assert "last four digits belong to your account" in flat and "never a case number" in flat
+
+
+@pytest.mark.parametrize("sid", sorted(FILES))
+def test_no_beat_cue_starts_a_reply_with_alright(sid):
+    for t in _spec(sid)["interactions"][0]["triggers"]:
+        for field in ("cue", "on_silence"):
+            assert not re.match(r"\W*(alright|all right)\b", t.get(field, ""), re.IGNORECASE), (t["id"], field)
+    assert "alright" in _brief(sid).lower()        # it is on the list of fillers the character may not use
+
+
+@pytest.mark.parametrize("sid", sorted(FILES))
+def test_only_a_real_goodbye_ends_it_and_a_character_never_answers_its_own_question_yes(sid):
+    flat = " ".join(_brief(sid).split())
+    assert "Only a real goodbye" in flat and "someone will get back to you" in flat
+    assert 'never say "yes" or "that is correct" to your own question' in flat
+
+
+def test_cs3_has_enough_different_quiet_lines_that_the_second_cycle_does_not_repeat_the_first():
+    # The server runs this list twice (KEEP_GOING_CYCLES = 2, shared with the study scenarios).
+    after = [a["on_silence"] for a in _spec("CS3")["interactions"][0]["after_beats"]]
+    assert len(after) >= 8 and len(set(after)) == len(after)
+
+
+def test_ray_asks_nothing_when_the_line_is_quiet_so_he_has_nothing_to_answer_himself():
+    # The old first quiet line made Ray ask a question and the next one made him answer it (a role swap in the
+    # harness's second round). These are statements, and there are enough that the server's second cycle differs.
+    after = [a["on_silence"] for a in _spec("CS2")["interactions"][0]["after_beats"]]
+    assert len(after) >= 8 and len(set(after)) == len(after)
+    for line in after:
+        assert "ask no question" in line.lower() and not line.lower().startswith("ask"), line
+        assert "full sentence" in line.lower()
+
+
+@pytest.mark.parametrize("sid", sorted(FILES))
+def test_a_character_says_goodbye_once_and_not_again_while_the_line_stays_open(sid):
+    flat = " ".join(_brief(sid).split())
+    assert "You say goodbye once" in flat and "never say goodbye again" in flat
+
+
+def _flat(sid):
+    return " ".join(_brief(sid).split())
+
+
+def _cue(sid, tid):
+    return " ".join(next(t for t in _spec(sid)["interactions"][0]["triggers"] if t["id"] == tid)["cue"].split())
+
+
+# ---- Dec 18, fourth round: content changes from the client's strategy deck (paraphrased, no names) -------------
+
+def test_cs3_asks_the_learner_to_say_it_plainly_and_never_states_the_plan_herself():
+    flat = _flat("CS3")
+    assert "So who's got it, and by when?" in flat
+    assert "never state the team, the reference or the time yourself" in flat
+    assert "ask for the missing piece" in flat
+    assert "is that right?" not in flat and "say it back to them" not in flat
+    cue = _cue("CS3", "t7_say_it_plainly")
+    assert "So who's got it, and by when?" in cue and "never" in cue
+
+
+def test_cs3_card_has_the_automated_insurance_check_and_teresa_asks_how_they_know():
+    know = " ".join(_spec("CS3")["intro_card"]["sections"]["know"])
+    assert "An automated check flagged an expired certificate on her account last week." in know
+    assert "not confirmed" in know.lower()
+    flat = _flat("CS3")
+    assert "you do not know about the certificate" in flat
+    assert "how they know" in flat and "review team will check" in flat
+
+
+def test_cs3_first_contact_got_only_an_automated_reply_and_she_wants_a_person_who_will_not_make_her_start_again():
+    know = " ".join(_spec("CS3")["intro_card"]["sections"]["know"])
+    assert "automated reply" in know and "No reply was sent" not in know
+    flat = _flat("CS3")
+    assert "automated reply" in flat and "start again" in flat
+
+
+def test_cs2_has_no_human_review_and_the_deals_are_checked_automatically_against_sixteen_categories():
+    spec = _spec("CS2")
+    text = " ".join(str(x) for x in (spec["setup"], spec["intro_card"], spec["actor_setup"], _brief("CS2"))).lower()
+    assert "human review" not in text and "a person checks each" not in text
+    sec = spec["intro_card"]["sections"]
+    card = " ".join(sec["know"] + sec["can"] + sec["cannot"])
+    assert "checked automatically" in card and "human review" not in card
+    for word in ("business", "fraud", "pricing", "insurance", "credit"):       # the card names the kinds of check
+        assert word in card, word
+    assert "human review" not in _brief("CS2").lower()
+
+
+def test_cs2_ray_asks_why_a_buyers_application_is_held_up_and_never_answers_it_himself():
+    flat = _flat("CS2")
+    assert "why a buyer's application can get held up" in flat
+    assert "tells you nothing" in flat and "never answer your own question" in flat
+    cue = _cue("CS2", "t2b_why_held_up")
+    assert "held up" in cue and "the rule" in cue
+
+
+def test_cs2_the_access_problem_has_a_cause_the_learner_can_find_and_ray_does_not_know_it():
+    know = " ".join(_spec("CS2")["intro_card"]["sections"]["know"])
+    assert "Likely cause:" in know and "set up automatically from the staff page" in know and "website" in know
+    assert "Ray and Luis aren't on that page" in know
+    flat = _flat("CS2")
+    assert "staff page" not in _brief("CS2") and "onboarding agent" not in _brief("CS2")   # the cause is the learner's to find
+    assert "you do not know why" in flat and "got no invitation" in flat
+
+
+def test_cs2_being_able_is_not_being_willing_he_commits_when_it_helps_his_own_buyer():
+    flat = _flat("CS2")
+    assert "you could do it" in flat and "still will not" in flat
+    assert "faster yes for your buyer" in flat and "company's goals" in flat
+
+
+@pytest.mark.parametrize("sid", sorted(FILES))
+def test_right_anyway_is_on_the_list_of_openers_a_character_may_not_use(sid):
+    assert '"Right, anyway"' in _flat(sid)
+
+
+def test_cs3_brief_gives_no_closing_sentence_for_teresa_to_parrot():
+    # In the full set every strong run, and one off-topic run, said this exact sentence, the one quoted in her brief,
+    # and the off-topic run said it twice. The brief describes what she does next; it does not hand her the words.
+    flat = _flat("CS3")
+    assert "I will watch for the reply tomorrow and call back if there is nothing" not in flat
+    assert "in different words each time" in flat or "never use the same words twice" in flat
+
+
+def test_cs2_ray_answers_any_it_is_policy_with_that_tells_him_nothing_not_only_after_he_asked_why():
+    # Full set: 3 of 3 weak runs let "it is just policy" and "that is the rule" pass, because the rule sat only in
+    # the bullet that fires after Ray has asked why an application is held up.
+    flat = _flat("CS2")
+    assert 'about anything' in flat.lower() and '"it is policy", "it is the rule" or "compliance"' in flat.lower()
+    assert "that tells you nothing" in flat
+
+
+def test_cs2_ray_goes_quiet_when_lectured_in_one_short_sentence_that_still_says_something():
+    flat = _flat("CS2")
+    assert "If they hurry, lecture or criticise you, answer in one short sentence of under ten words" in flat
+    assert len(_brief("CS2").split()) <= 1300
+
+
+def test_cs2_what_you_know_is_these_five_facts_in_this_order_and_the_last_can_do_names_where_to_get_help():
+    sec = _spec("CS2")["intro_card"]["sections"]
+    assert [k.split(":")[0] for k in sec["know"]] == ["The program", "Already on file", "Access", "Likely cause", "Why deals get held"]
+    assert "Don't ask Ray for them again." in sec["know"][1]
+    assert sec["can"][-1] == "Book a check-in, and tell him where to get help: Partner Support, weekdays 8 to 6"
+
+
+def test_cs3_what_you_know_is_these_four_facts_in_this_order_with_no_address():
+    spec = _spec("CS3")
+    sec = spec["intro_card"]["sections"]
+    assert [k.split(":")[0] for k in sec["know"]] == ["Account", "First contact, four days ago", "Second contact, yesterday", "Insurance flag"]
+    assert "account ending 4417" in sec["know"][0] and "not confirmed as the cause" in sec["know"][3]
+    flat = " ".join(str(x) for x in (spec["setup"], spec["intro_card"], spec["assets"], spec["actor_setup"], _brief("CS3")))
+    assert "Mill Lane" not in flat and "address" not in " ".join(sec["know"]).lower()
+
+
+@pytest.mark.parametrize("sid", ["CS2", "CS3"])       # CS1 keeps its unlabelled facts; the card draws them as plain lines
+def test_every_fact_is_one_line_with_a_label_the_card_can_bold(sid):
+    import re
+    spec = yaml.safe_load(next(SPECS.glob(f"{sid}_*.yaml")).read_text(encoding="utf-8"))
+    for item in spec["intro_card"]["sections"]["know"]:
+        assert re.match(r"^[^:.]{2,28}:\s+\S", item), item
+
+
+def test_cs2_ray_says_that_tells_him_nothing_only_to_a_bare_policy_answer_and_takes_any_plain_reason():
+    # Full set: 3 of 3 strong runs, Ray answered a real explanation of the automatic checks with "That tells me nothing".
+    flat = _flat("CS2")
+    assert 'only when the answer is just "it is policy", "it is the rule" or "compliance", with no reason' in flat
+    assert "any plain reason" in flat and "take it and say it back in your own words" in flat
+    for reason in ("checking the business is real", "preventing fraud", "getting the price and credit right"):
+        assert reason in flat, reason
+    assert "tells you nothing" not in flat.split("Held-up applications:")[1].split("You never answer your own")[0]   # not in the ask-why bullet
+    cue = _cue("CS2", "t2b_why_held_up")
+    assert "any plain reason" in cue.lower() and "say it back" in cue
+    assert "bare" in cue and "compliance" in cue                       # only a bare "it is the rule" or "compliance" tells him nothing

@@ -30,14 +30,13 @@ setup: >-
   cannot refund or waive fees yourself.
 
 goal: >-
-  You want Dale to leave the call knowing what will be done, by when, and what
-  will not be, and you want to stay calm and fair while you do it.
+  On this call, get Dale to leave knowing where things stand. By the end, these should be true.
 
-# Facts the participant holds, shown on the intro card. Not private: Dale does
-# not know the limits of what you can do, but nothing here is a card to play.
+# Facts the participant holds. With `intro_card.sections` the page does not draw this (it draws
+# sections.know); it stays for the tools that read the scenario's facts. Keep it the same as sections.know.
 assets:
-  - "You can reset a login, resend a statement, and open a ticket with a due date."
-  - "You cannot refund a fee or approve an exception yourself. A team lead can, within one business day."
+  - "Dale has a long list of complaints about the app and the account."
+  - "Some of the complaints are fair and some are not."
 
 intro_card:
   situation: >-
@@ -58,14 +57,30 @@ intro_card:
   note: >-
     This scenario is fictional. Please use the names given here and don't share
     real personal or account details.
+  # The card, in one fixed format shared by the practice scenarios (see tests/test_card_sections.py).
+  # The page draws these five parts and nothing from setup, assets or parts. `goal` (above) is the lead under
+  # "Your goal" and `goal_points` are its bullets. Say each thing once, here.
+  sections:
+    role: "You are a {role} at a financial services platform, taking a phone call. The caller is Dale."
+    goal_points:
+      - "Dale leaves knowing what will be done, and by when."
+      - "Dale has heard plainly what will not be done."
+      - "You stayed calm and fair throughout."
+    know:
+      - "Dale has a long list of complaints about the app and the account."
+      - "Some of the complaints are fair and some are not."
+    can:
+      - "Reset a login."
+      - "Resend a statement."
+      - "Open a ticket with a due date."
+    cannot:
+      - "Refund a fee or approve an exception yourself. A team lead can, within one business day."
+      - "Waive a fee yourself."
+    start_line: "Hello, thanks for calling. How can I help you today?"
   start: "I am ready, let's start"
 
 actor_setup: >-
-  The participant is a customer support specialist at a financial services
-  platform. Dale, a customer, has called in with a long list of complaints.
-  The specialist can reset a login, resend a statement and open a ticket with
-  a due date. They cannot refund or waive a fee themselves: a team lead can,
-  within one business day.
+  The participant is a customer support specialist at a financial services platform. Dale, a customer, has called in with a long list of complaints.
 
 agents:
   dale:

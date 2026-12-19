@@ -44,13 +44,11 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 | `CS1` | `i1` | `t5_time_runs_out` |  | probe |
 | `CS2` | `i1` | `t1_pushback` |  | probe |
 | `CS2` | `i1` | `t1b_align_launch` |  | probe |
-| `CS2` | `i1` | `t1c_read_him` |  | probe |
 | `CS2` | `i1` | `t2_blocker` |  | probe |
-| `CS2` | `i1` | `t2b_review_step` |  | probe |
+| `CS2` | `i1` | `t2b_why_held_up` |  | probe |
 | `CS2` | `i1` | `t3_deadline` |  | probe |
 | `CS2` | `i1` | `t4_reluctance_returns` |  | probe |
 | `CS2` | `i1` | `t5_try_it` |  | probe |
-| `CS2` | `i1` | `t5b_find_help` |  | probe |
 | `CS2` | `i1` | `t6_close` |  | probe |
 | `CS3` | `i1` | `t1_third_time` |  | probe |
 | `CS3` | `i1` | `t2_identity` |  | probe |
@@ -58,7 +56,7 @@ produces an empty encounter until the 12:00 stop (docs/OPERATIONS.md). S3's
 | `CS3` | `i1` | `t4_urgency` |  | probe |
 | `CS3` | `i1` | `t5_close` |  | probe |
 | `CS3` | `i1` | `t6_dismissed` |  | probe |
-| `CS3` | `i1` | `t7_confirm_back` |  | probe |
+| `CS3` | `i1` | `t7_say_it_plainly` |  | probe |
 | `S1A` | `i1` | `t1_retaliation_fork` | resolve_not_fester, bring_into_open, fester_r | probe |
 | `S1A` | `i2` | `t2_the_opening` | talk_openly, bring_into_open, fester_r | probe |
 | `S1A` | `i2` | `t3_defensiveness` | de_escalate, talk_openly | probe |
