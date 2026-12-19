@@ -21,3 +21,15 @@ def test_s3a_prompt_gives_the_woman_the_hunched_pose():
     assert "the woman hunches forward" in s3a
     assert "man leans back with arms folded" in s3a
     assert "one hunches forward" not in s3a
+
+
+def test_the_practice_scenes_show_the_call_the_card_describes():
+    scenes = _scenes()
+    cs2, cs3 = scenes["CS2"].lower(), scenes["CS3"].lower()
+    for word in ("salesperson", "phone", "dealership", "buyer"):
+        assert word in cs2, word
+    for word in ("print", "phone", "counter", "invoice"):
+        assert word in cs3, word
+    # the picture shows the situation only; the shared style (faceless, no text) is added to every prompt
+    for text in (cs2, cs3):
+        assert not any(ch.isdigit() for ch in text)

@@ -1,6 +1,6 @@
 """Generate one illustration per v3 scenario with the ElevenLabs image API.
 
-    python tools/gen_scenario_images.py            # all eight, skips files that exist
+    python tools/gen_scenario_images.py            # every scene, skips files that exist
     python tools/gen_scenario_images.py S1A S3A    # only these
     python tools/gen_scenario_images.py --force    # regenerate
 
@@ -94,6 +94,18 @@ SCENES = {
            "a laptop. One is in the foreground, seen from behind. The other three "
            "are two men and one woman. On the wall, a screen shows a presentation "
            "slide made of abstract blocks and bars, no words.",
+    # The practice scenarios (CS2, CS3): one person on the phone, the other side of the call not shown.
+    "CS2": "A car dealership showroom floor in daylight. A salesperson, a man in a "
+           "plain shirt, stands beside a parked car holding a phone to his ear, "
+           "one hand in his pocket, looking at the car. A buyer, simplified like "
+           "the others, stands a few steps behind him by a second car, waiting. "
+           "Large showroom windows, a small desk with a closed laptop.",
+    "CS3": "A small print and sign shop in daylight. The owner, a woman in a "
+           "plain apron, stands behind her shop counter holding a phone to her "
+           "ear with one hand and a single invoice, a sheet of paper with blank "
+           "lines and no writing, in the other. Behind her, a wide-format "
+           "printer and rolls of paper, and on the counter a stack of blank "
+           "sign boards.",
 }
 
 

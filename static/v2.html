@@ -455,6 +455,57 @@
   .situation-card .body.rich .ic-goal { border-left: 3px solid var(--accent); background: #f6f6f4;
     padding: 12px 16px; margin: 0 0 26px; font-size: 15px; line-height: 1.6; }
   .ic-goal b { display: block; font-weight: 600; }
+  /* The sections layout: the goal lead and its bullets sit in the one box. */
+  .goal-strip ul.goal-points { margin: 6px 0 0; padding-left: 18px; }
+  .goal-strip ul.goal-points li { margin: 0 0 3px; }
+  .ic-goal-list p { margin: 0 0 6px; }
+  .ic-goal-list ul { margin: 0; padding-left: 20px; }
+  .ic-goal-list ul li { margin: 0 0 4px; }
+  .brief .body.rich .sit-role { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; }
+
+  /* The sections layout (practice scenarios): the study card's pieces, compact enough for one laptop screen. */
+  .ic-sections .ic-top { gap: 20px; margin: 0 0 4px; }
+  .ic-sections .ic-image { flex-basis: 32%; width: 32%; margin: 2px 0 0; }
+  /* One laptop screen: the sections card drops its eyebrow and sits tighter than the study card. */
+  .situation-card.has-sections #situationEyebrow { display: none; }
+  .consent-card.situation-card.has-sections { max-width: 1040px; padding: 14px 28px 16px; }
+  .situation-card.has-sections .actions { margin-top: 10px; }
+  .situation-card.has-sections.has-card h2 { font-size: 20px; margin: 0 0 4px; }
+  .situation-card.has-sections .fiction-reminder { margin: 4px 0 0; padding-top: 4px; font-size: 12px; }
+  .situation-card .body.rich .ic-sections .ic-lead { font-size: 14px; line-height: 1.5; margin: 0 0 8px; }
+  /* Headings: dark, bold, sentence case; not the study card's small grey caps. */
+  .situation-card .body.rich .ic-sections h4.ic-label, .ic-sections .ic-col h4.ic-label, .brief .body.rich .ic-sections h4 {
+    font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--fg, #2f2f2f); margin: 0 0 3px; }
+  .ic-sections ul.ic-rows { margin: 0 0 4px !important; }
+  .ic-sections .ic-rows li { font-size: 13.5px; line-height: 1.35; margin: 0 0 3px; gap: 10px; }
+  .ic-sections .ic-rows .ic-icon { width: 18px; height: 18px; flex-basis: 18px; }
+  .situation-card .body.rich .ic-sections .ic-goal { padding: 5px 14px; margin: 0 0 3px; font-size: 14px; line-height: 1.35; }
+  .ic-sections .ic-goal p { margin: 0 0 4px; }
+  .ic-sections ul.ic-checks { list-style: none; margin: 3px 0 0 !important; padding: 0 !important; font-size: 13.5px; }
+  .ic-sections .ic-check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 3px !important; }
+  .ic-tick, .ic-yes, .ic-no { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor;
+    stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-tick { color: var(--accent); }
+  .ic-yes { color: #2f7d4f; }
+  .ic-no { color: #b3181b; }
+  .ic-facts { background: #f6f6f4; border-radius: 8px; padding: 1px 14px; margin: 0 0 6px; display: grid;
+    grid-template-columns: 1fr; }
+  .ic-fact { font-size: 12.5px; line-height: 1.3; padding: 3px 0; border-bottom: 1px solid #eceae6; }
+  .ic-fact:last-child { border-bottom: 0; }
+  .ic-fact b { font-weight: 600; margin-right: 2px; }
+  .ic-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4px 22px; margin: 0 0 6px; }
+  .ic-col { min-width: 0; }
+  .ic-col ul { list-style: none; margin: 0 !important; padding: 0 !important; }
+  .ic-col li { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.3; margin: 0 0 1px !important; }
+  .ic-sections .ic-col h4, .brief .body.rich .ic-sections h4 { margin: 0 0 5px; }
+  .brief .body.rich .ic-sections .sit-role { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+  .brief .body.rich .ic-sections .ic-cols { margin-bottom: 4px; }
+  /* The reference panel is a narrow column: one list under the other, whatever the screen. */
+  .brief .ic-cols, .brief .ic-facts, .setup-cols .ic-cols, .setup-cols .ic-facts { grid-template-columns: 1fr; }
+  .brief .ic-fact:nth-last-child(-n+2):nth-child(odd), .setup-cols .ic-fact:nth-last-child(-n+2):nth-child(odd) { border-bottom: 1px solid #eceae6; }
+  .brief .ic-fact:last-child, .setup-cols .ic-fact:last-child { border-bottom: 0; }
+  @media (max-width: 760px) { .ic-cols, .ic-facts { grid-template-columns: 1fr; }
+    .ic-fact:nth-last-child(-n+2):nth-child(odd) { border-bottom: 1px solid #eceae6; } }
   .ic-top { display: flex; gap: 24px; align-items: flex-start; }
   .ic-top-text { flex: 1; min-width: 0; }
   .ic-image { flex: 0 0 46%; width: 46%; min-width: 0; height: auto; aspect-ratio: 16 / 9;
@@ -2250,7 +2301,9 @@
       `<span class="lbl">${partLabelHtml(b.parts, i)}${p.guide ? `<span class="guide">${esc(p.guide)}</span>` : ''}</span>` +
       `<span class="tm"></span></li>`).join('');
     const dur = b.duration ? `${b.duration[0]}–${b.duration[1]} minutes` : '';
-    const situation = `
+    // A scenario with `intro_card.sections` (the practice scenarios) shows the same sections here as on the card
+    // before the call, once each: the goal stays in its strip above and the setup and assets are not drawn again.
+    const situation = (b.card && b.card.sections) ? sectionsPanelHtml(b.card.sections) : `
       <p class="sit-lead">${esc(b.situation || d.intro || '')}</p>
       ${b.goal ? `<p class="sit-goal"><b>Your goal:</b> ${esc(b.goal)}</p>` : ''}
       ${(b.assets || []).length ? `<div class="sit-assets">
@@ -2298,8 +2351,80 @@
     }
     return out;
   }
+  // The opt-in card format: `intro_card.sections` = { role, goal_points, know, can, cannot }. One layout for every
+  // scenario that uses it, five parts in a fixed order, each thing said once. The spec's `goal` is the lead under
+  // "Your goal"; `goal_points` are the bullets under it.
+  // The sections layout is drawn with the study card's own pieces (S1A): the role beside the picture, the goal in its
+  // box (here with a checklist), then the facts, what you can and can't do side by side, how the call runs, and the line
+  // to say first.
+  const IC_TICK = '<svg class="ic-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
+  const IC_YES = '<svg class="ic-yes" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const IC_NO = '<svg class="ic-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+  // "Label: value" facts show the label in bold; a line with no short label is shown as it is.
+  function factHtml(line) {
+    const m = /^([^:.]{2,28}):\s+(.+)$/.exec(String(line || ''));
+    return m ? `<div class="ic-fact"><b>${esc(m[1])}</b> ${esc(m[2])}</div>` : `<div class="ic-fact">${esc(line)}</div>`;
+  }
+  const factsHtml = items => (items || []).length ? `<div class="ic-facts">${items.map(factHtml).join('')}</div>` : '';
+  function canColsHtml(s) {
+    const col = (cls, label, icon, items) => `<div class="ic-col ${cls}"><h4 class="ic-label">${label}</h4><ul>` +
+      (items || []).map(i => `<li>${icon}<span>${esc(i)}</span></li>`).join('') + `</ul></div>`;
+    return `<div class="ic-cols">${col('ic-can', 'What you can do', IC_YES, s.can)}${col('ic-cannot', "What you can't do", IC_NO, s.cannot)}</div>`;
+  }
+  function sectionsPanelHtml(s) {
+    return `<div class="ic-sections"><h4>Your role</h4><p class="sit-role">${esc(s.role || '')}</p>` +
+      `<h4>What you know</h4>${factsHtml(s.know)}${canColsHtml(s)}</div>`;
+  }
+  // Who you speak with and for how long, from the same timeboxes the study card uses: "You speak with <b>Ray</b> for up to 10 minutes."
+  function runSentence(b) {
+    const convs = conversationsOf(b.parts || []);
+    const upTo = n => { const m = Math.max(1, Math.round(n / 60)); return ` for up to ${m} minute${m === 1 ? '' : 's'}`; };
+    let used = 0;
+    return convs.map((v, i) => {
+      const fixed = v.parts.every(p => p.timebox_seconds > 0);
+      const secs = v.parts.reduce((t, p) => t + (p.timebox_seconds || 0), 0);
+      const len = fixed ? upTo(secs) : (i === convs.length - 1 ? upTo(MAX_S - used) : '');
+      used += secs;
+      const who = v.with.map(n => `<b>${esc(n)}</b>`);
+      return who.length ? `You speak with ${listPhrase(who)}${v.group && who.length > 1 ? ' together' : ''}${len}.` : '';
+    }).filter(Boolean).join(' ');
+  }
+  // "How to take part": the study card's three icon rows. The first says you start, who with and for how long, and gives
+  // the opening line (in italics) as an example; the other two are the spec's own rows, or the study card's wording.
+  function takePartHtml(b, c, s) {
+    const h = c.howto || [];
+    const row = (icon, inner) => `<li><svg class="ic-icon ${icon}" viewBox="0 0 24 24" aria-hidden="true">${IC_ICONS[icon]}</svg><div>${inner}</div></li>`;
+    const lead = esc((h[0] && h[0].lead) || 'You start the call.');
+    const example = s.start_line
+      ? ` For example: <i>&ldquo;${esc(s.start_line)}&rdquo;</i>`
+      : (h[0] && h[0].text ? ` ${esc(h[0].text)}` : '');
+    const run = runSentence(b);
+    return `<h4 class="ic-label">How to take part</h4><ul class="ic-rows">` +
+      row('mic', `<b>${lead}</b>${run ? ' ' + run : ''}${example}`) +
+      row('message', esc((h[1] && h[1].text) || 'Speak out loud, as you would at work. The other person hears you and replies.')) +
+      row('bulb', esc((h[2] && h[2].text) || 'There are no right or wrong answers. Say what you would actually say.')) + `</ul>`;
+  }
+  function introSectionsHtml(d) {
+    const b = d.briefing, c = b.card, s = c.sections;
+    const points = (s.goal_points || []).map(x => `<li class="ic-check">${IC_TICK}<span>${esc(x)}</span></li>`).join('');
+    // The study card's top: the text on the left (here the role, then the goal box), the picture on the right.
+    const text = `<h4 class="ic-label">Your role</h4><p class="ic-lead">${esc(s.role || '')}</p>` +
+      `<h4 class="ic-label">Your goal</h4>` +
+      `<div class="ic-goal ic-goal-list">${b.goal ? `<p>${esc(b.goal)}</p>` : ''}${points ? `<ul class="ic-checks">${points}</ul>` : ''}</div>`;
+    const top = c.image
+      ? `<div class="ic-top"><div class="ic-top-text">${text}</div>` +
+        `<img class="ic-image" src="/static/scenarios/${encodeURIComponent(c.image)}" ` +
+        `alt="${esc(c.image_alt || '')}" onerror="this.remove()" /></div>`
+      : `<div class="ic-top"><div class="ic-top-text">${text}</div></div>`;
+    return `<div class="ic-sections">
+      ${top}
+      <h4 class="ic-label">What you know</h4>${factsHtml(s.know)}
+      ${canColsHtml(s)}
+      ${takePartHtml(b, c, s)}</div>`;
+  }
   function introCardHtml(d) {
     const b = d.briefing, c = b.card;
+    if (c.sections) return introSectionsHtml(d);
     const convs = conversationsOf(b.parts || []);
     const upTo = s => { const m = Math.max(1, Math.round(s / 60)); return ` for up to ${m} minute${m === 1 ? '' : 's'}`; };
     let used = 0;
@@ -2339,6 +2464,7 @@
     const card = d.briefing && d.briefing.card;
     startCueText = (card && card.start_cue) || '';
     $('situationOverlay').querySelector('.situation-card').classList.toggle('has-card', !!card);
+    $('situationOverlay').querySelector('.situation-card').classList.toggle('has-sections', !!(card && card.sections));
     $('situationEyebrow').hidden = !card;
     $('situationStart').textContent = (card && card.start) || "I'm ready, let me in";
     $('situationReminder').textContent = (card && card.note) ||
@@ -5927,10 +6053,14 @@
 
   // The goal from the brief, kept for the strip the conversation shows.
   let goalText = '';
+  let goalPoints = [];
   function showGoalStrip() {
     const el = $('goalStrip');
     if (!goalText) { el.style.display = 'none'; return; }
-    el.innerHTML = `<b>Your goal:</b> ${esc(goalText)}`;
+    // The sections layout's goal bullets ride with the goal, so "by the end of the call, these should be true"
+    // is never shown without them.
+    el.innerHTML = `<b>Your goal:</b> ${esc(goalText)}` +
+      (goalPoints.length ? `<ul class="goal-points">${goalPoints.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '');
     el.style.display = 'block';
   }
 
@@ -5939,6 +6069,8 @@
       const d = await fetchBrief();
       showTitle(d);
       goalText = (d.briefing && d.briefing.goal) || '';
+      const sec = d.briefing && d.briefing.card && d.briefing.card.sections;
+      goalPoints = (sec && Array.isArray(sec.goal_points)) ? sec.goal_points : [];
       // In the side column from here on, above the setup card (and again at
       // the start of the conversation, which changes nothing).
       showGoalStrip();
