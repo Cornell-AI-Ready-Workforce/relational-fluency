@@ -17,6 +17,11 @@ The format: `intro_card.sections`, opt-in, five parts in this order:
     cannot       What you can't do limits
 
 S1A to S4B are study material: their cards are pinned below and must not change.
+
+Dec 19 2026 (issues #708 and #709 in the AI-Ready Workforce tracker): the card before the call leads with what the
+learner needs to begin. Optional `title` replaces "About the scenario" and optional `issue` ("The issue") sits beside
+the role; then the goal as numbered points and one highlighted row on how to start. The facts and the can and can't
+lists move into a "Details for the call" section that opens on a click. The panel during the call keeps its layout.
 """
 
 from __future__ import annotations
@@ -33,14 +38,25 @@ import card_render as cr
 PRACTICE = ["CS1", "CS2", "CS3"]       # TP1 moves onto the layout in its own change
 STUDY = ["S1A", "S1B", "S2A", "S2B", "S3A", "S3B", "S4A", "S4B"]
 LABELS = ["Your role", "Your goal", "What you know", "What you can do", "What you can't do"]
-CARD_LABELS = LABELS + ["How to take part"]       # the card before the call; the panel during it has the first five
+# The card before the call: the role is the lead under the title (no heading), "The issue" only where the spec has one.
+CARD_LABELS = ["The issue", "Your goal", "What you know", "What you can do", "What you can't do"]
 KEYS = ["role", "goal_points", "know", "can", "cannot"]
+OPTIONAL = {"start_line", "title", "issue"}
+
+
+def card_labels(sections):
+    return [x for x in CARD_LABELS if x != "The issue" or (sections or {}).get("issue")]
 
 # Words on the screen. The reviewer's own suggested CS2 card is about 225 words of content, and the card before the
 # call adds three "how to take part" lines, so about 290. TP1 has six facts the learner needs (the character's
 # beats lean on them), so the ceilings are 320 and 290; CS2 was 369 and 376 before this change.
 CARD_BUDGET = 320
 CALL_BUDGET = 290
+# Dec 19 2026 (#708/#709): the facts and the can and can't lists sit behind "Details for the call", closed until
+# clicked. What the learner sees first (title aside) has its own, tighter ceiling; the whole card, details included,
+# may run a little over the old one, since the title, the issue and the goal now say what used to take three rows.
+FIRST_VIEW_BUDGET = 200
+CARD_WITH_DETAILS_BUDGET = 340
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +87,9 @@ def test_the_panel_during_the_call_says_nothing_twice(sid, views):
 
 @pytest.mark.parametrize("sid", PRACTICE)
 def test_the_cards_stay_within_the_word_budget(sid, views):
-    assert cr.word_count(views[sid]["card"]) <= CARD_BUDGET
+    card = views[sid]["card"]
+    assert cr.word_count(card[:card.index("<details")]) <= FIRST_VIEW_BUDGET
+    assert cr.word_count(card) <= CARD_WITH_DETAILS_BUDGET
     assert cr.word_count(views[sid]["call_all"]) <= CALL_BUDGET
 
 
@@ -80,17 +98,21 @@ def test_the_cards_stay_within_the_word_budget(sid, views):
 @pytest.mark.parametrize("sid", PRACTICE)
 def test_a_practice_scenario_has_all_five_sections_filled_in(sid, views):
     sec = (views[sid]["briefing"].get("card") or {}).get("sections") or {}
-    assert set(sec) - {"start_line"} == set(KEYS), sorted(sec)       # start_line: the example opening line, shown highlighted
+    assert set(sec) - OPTIONAL == set(KEYS), sorted(sec)       # start_line: the opening line; title, issue: the card's top
     assert isinstance(sec.get("start_line"), str) and sec["start_line"].strip()
     assert isinstance(sec["role"], str) and sec["role"].strip()
     for k in KEYS[1:]:
         assert isinstance(sec[k], list) and sec[k] and all(isinstance(x, str) and x.strip() for x in sec[k]), k
+    if "title" in sec:
+        assert isinstance(sec["title"], str) and sec["title"].strip()
+    if "issue" in sec:
+        assert isinstance(sec["issue"], list) and 1 <= len(sec["issue"]) <= 3 and all(isinstance(x, str) and x.strip() for x in sec["issue"])
 
 
 @pytest.mark.parametrize("sid", PRACTICE)
 def test_the_card_draws_the_five_sections_in_order(sid, views):
     headings = [b for b in cr.blocks(views[sid]["card"]) if b in CARD_LABELS]
-    assert headings == CARD_LABELS
+    assert headings == card_labels(views[sid]["briefing"]["card"]["sections"])
 
 
 @pytest.mark.parametrize("sid", PRACTICE)
@@ -138,7 +160,7 @@ SYNTH = {
 def test_the_sections_layout_draws_the_five_parts_and_none_of_the_old_blocks():
     r = cr.render({"X": SYNTH})["X"]
     blocks = cr.blocks(r["card"])
-    assert [b for b in blocks if b in CARD_LABELS] == CARD_LABELS
+    assert [b for b in blocks if b in CARD_LABELS] == card_labels(SYNTH["card"]["sections"])
     text = " ".join(blocks)
     for expected in ("You are a specialist calling Ray.", "Get Ray ready for tomorrow.", "Know the blockers.",
                      "Name an owner.", "Ray has no access.", "Open a ticket.", "Promise a fix date.", "You start the call."):
@@ -203,6 +225,7 @@ SYNTH_LOOK = json.loads(json.dumps(SYNTH))
 SYNTH_LOOK["card"]["image"] = "X.webp"
 SYNTH_LOOK["card"]["image_alt"] = "A person on the phone."
 SYNTH_LOOK["card"]["sections"].update({
+    "issue": ["Ray can't log in."],
     "know": ["Dealership: Harlan Motors, start date sent last week.", "A long sentence without any label that just keeps going on and on and on."],
     "start_line": "Hi Ray, I'm calling to get you ready.",
 })
@@ -216,44 +239,49 @@ def _positions(markup, *needles):
     return out
 
 
-def test_the_card_before_the_call_is_laid_out_like_the_study_card():
+def test_the_card_before_the_call_leads_with_the_issue_the_goal_and_how_to_start():
     card = cr.render({"X": SYNTH_LOOK})["X"]["card"]
-    # role on the left and the picture on the right: the study card's own ic-top
+    # role and the issue on the left, the picture on the right
     assert 'class="ic-top"' in card and 'class="ic-image"' in card and "/static/scenarios/X.webp" in card
-    # goal box: the lead and the points as a checklist with check icons
-    assert 'class="ic-goal ic-goal-list"' in card and 'class="ic-checks"' in card
-    assert card.count('class="ic-check"') == 2
-    # facts: label and value, the label only when the line has a short one
-    assert '<div class="ic-fact"><b>Dealership</b> Harlan Motors, start date sent last week.</div>' in card
-    assert '<div class="ic-fact">A long sentence without any label' in card
-    # can and can't side by side, with a check and a cross
-    assert 'class="ic-cols"' in card and 'class="ic-col ic-can"' in card and 'class="ic-col ic-cannot"' in card
-    assert 'class="ic-yes"' in card and 'class="ic-no"' in card
-    # How to take part, the study card's three icon rows; the first says who and for how long, with the opening line in italics
-    assert "How to take part" in card and 'class="ic-rows"' in card and card.count("<li><svg class=\"ic-icon") == 3
-    mic = card[card.index('<svg class="ic-icon mic"'):]
-    mic = mic[:mic.index("</li>")]
-    assert "You start the call." in mic and "You speak with" in mic and "Ray" in mic and "up to" in mic
-    assert "For example: <i>&ldquo;Hi Ray, I'm calling to get you ready.&rdquo;</i>" in mic
-    assert "Speak out loud, as you would at work. The other person hears you and replies." in card
-    assert "There are no right or wrong answers. Say what you would actually say." in card
-    assert "transitions automatically" not in card and 'class="ic-start"' not in card and 'class="ic-run"' not in card
-    # in that order
-    pos = _positions(card, 'class="ic-top"', 'ic-goal ic-goal-list', 'class="ic-facts"', 'class="ic-cols"', 'How to take part')
+    assert 'class="ic-issue"' in card and "<li>Ray can't log in.</li>" in card
+    # goal box: the lead, then the points numbered
+    assert 'class="ic-goal ic-goal-list"' in card and 'class="ic-steps"' in card
+    assert card.count('class="ic-step"') == 2 and 'class="ic-step-num"' in card
+    # one highlighted row on how to start: who, how long, the opening line, and the reminders
+    start = card[card.index('class="ic-start"'):]
+    start = start[:start.index("</div></div>")]
+    assert "You start the call." in start and "You speak with" in start and "Ray" in start and "up to" in start
+    assert "Try: <i>&ldquo;Hi Ray, I'm calling to get you ready.&rdquo;</i>" in start
+    assert "Speak out loud, as you would at work." in start and "There are no right or wrong answers." in start
+    assert "How to take part" not in card
+    # the reference part, closed until clicked
+    assert '<details class="ic-details"><summary>Details for the call</summary>' in card and "<details open" not in card
+    details = card[card.index('<details class="ic-details">'):]
+    assert 'class="ic-facts"' in details and 'class="ic-cols"' in details
+    assert '<div class="ic-fact"><b>Dealership</b> Harlan Motors, start date sent last week.</div>' in details
+    assert 'class="ic-col ic-can"' in details and 'class="ic-col ic-cannot"' in details
+    pos = _positions(card, 'class="ic-top"', 'class="ic-issue"', 'ic-goal ic-goal-list', 'class="ic-start"',
+                     '<details class="ic-details">', 'class="ic-facts"', 'class="ic-cols"')
     assert pos == sorted(pos)
 
 
-def test_a_card_without_a_start_line_or_picture_still_draws_and_leaves_those_out():
+def test_a_card_without_a_start_line_picture_or_issue_still_draws_and_leaves_those_out():
     plain = json.loads(json.dumps(SYNTH))
     card = cr.render({"X": plain})["X"]["card"]
-    assert 'class="ic-start"' not in card and 'class="ic-image"' not in card
-    assert 'class="ic-cols"' in card and "How to take part" in card and "Say hello." in card     # the spec's own first-line row stands in
-    assert "For example:" not in card
+    assert 'class="ic-image"' not in card and 'class="ic-issue"' not in card and "The issue" not in card
+    assert 'class="ic-cols"' in card and 'class="ic-start"' in card and "Say hello." in card     # the spec's own first-line row stands in
+    assert "Try:" not in card
+
+
+def test_the_card_title_is_the_scenarios_headline_when_it_has_one():
+    src = open(cr.V2, encoding="utf-8").read()
+    assert "(card.sections && card.sections.title) || 'About the scenario'" in src
 
 
 def test_the_panel_during_the_call_has_the_same_sections_compact():
     call = cr.render({"X": SYNTH_LOOK})["X"]["call"]
     assert 'class="ic-facts"' in call and 'class="ic-cols"' in call and 'class="ic-fact"' in call
+    assert "The issue" in call and call.count("Ray can't log in.") == 1
     assert 'class="ic-start"' not in call and 'class="ic-run"' not in call and "How to take part" not in call
     assert "Your role" in call
 
