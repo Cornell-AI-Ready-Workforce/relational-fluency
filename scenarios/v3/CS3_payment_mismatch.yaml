@@ -99,7 +99,7 @@ intro_card:
   sections:
     # The card's headline, in place of "About the scenario" (#708/#709).
     title: "Handle a third call about the same charge"
-    role: "You answer customer calls for a business payments platform. Teresa, who runs a small print shop, is calling about a payment on her account."
+    role: "You answer customer calls for a company that finances small businesses. Teresa, a borrower who runs a small print shop, is calling about a payment on her account."
     # "The issue": what makes this call hard, in two short lines, beside the role.
     issue:
       - "She was charged $2,240, not the $1,850 she expected, and nobody knows why yet."
