@@ -226,7 +226,7 @@ def test_cs3_asks_the_learner_to_say_it_plainly_and_never_states_the_plan_hersel
 def test_cs3_card_has_the_automated_insurance_check_and_teresa_asks_how_they_know():
     know = " ".join(_spec("CS3")["intro_card"]["sections"]["know"])
     assert "An automated check flagged an expired certificate on her account last week." in know
-    assert "not confirmed" in know.lower()
+    assert "nobody has confirmed" in know.lower()
     flat = _flat("CS3")
     assert "you do not know about the certificate" in flat
     assert "how they know" in flat and "review team will check" in flat
@@ -311,8 +311,8 @@ def test_cs2_what_you_know_is_these_five_facts_in_this_order_and_the_last_can_do
 def test_cs3_what_you_know_is_these_four_facts_in_this_order_with_no_address():
     spec = _spec("CS3")
     sec = spec["intro_card"]["sections"]
-    assert [k.split(":")[0] for k in sec["know"]] == ["Account", "First contact, four days ago", "Second contact, yesterday", "Insurance flag"]
-    assert "account ending 4417" in sec["know"][0] and "not confirmed as the cause" in sec["know"][3]
+    assert [k.split(":")[0] for k in sec["know"]] == ["Account", "First contact, four days ago", "Second contact, yesterday", "A possible lead"]
+    assert "account ending 4417" in sec["know"][0] and "Nobody has confirmed it caused the charge" in sec["know"][3]
     flat = " ".join(str(x) for x in (spec["setup"], spec["intro_card"], spec["assets"], spec["actor_setup"], _brief("CS3")))
     assert "Mill Lane" not in flat and "address" not in " ".join(sec["know"]).lower()
 

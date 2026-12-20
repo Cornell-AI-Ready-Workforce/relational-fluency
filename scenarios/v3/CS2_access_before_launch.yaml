@@ -61,13 +61,13 @@ setup: >-
   will be fixed, and every deal is still checked automatically before a buyer hears yes.
 
 goal: >-
-  On this call, get Ray ready for tomorrow's launch. By the end, these should be true.
+  On this call, get Ray ready for tomorrow's launch.
 
 # Facts the participant holds. With `intro_card.sections` the page does not draw this (it draws
 # sections.know); it stays for the tools that read the scenario's facts. Keep it the same as sections.know.
 assets:
   - "The program: Salespeople send a buyer a link to apply for financing on their phone."
-  - "Already on file: Harlan sent its staff list, contact and start date last week. Don't ask Ray for them again."
+  - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
   - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
   - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
   - "Why deals get held: Every application is checked automatically (business, fraud, pricing, insurance, credit) before the buyer gets an answer."
@@ -97,29 +97,37 @@ intro_card:
     This scenario is fictional. Please use the names given here and don't share
     real personal or account details.
   # The card, in one fixed format shared by the practice scenarios (see tests/test_card_sections.py).
-  # The page draws these five parts and nothing from setup, assets or parts. `goal` (above) is the lead under
-  # "Your goal" and `goal_points` are its bullets. Say each thing once, here.
+  # The page draws these parts and nothing from setup, assets or parts. `goal` (above) is the lead under
+  # "Your goal" and `goal_points` are its numbered points. Say each thing once, here. Since Dec 19 2026 (#708/#709)
+  # the card leads with `title`, the role and `issue`, then the goal and how to start; `know`, `can` and `cannot`
+  # sit in a "Details for the call" section that opens on a click.
   sections:
-    role: "You are a {role} for a car-financing company. Harlan Motors starts offering it tomorrow, and you are calling Ray, a salesperson who is not keen to change how he sells."
+    # The card's headline, in place of "About the scenario" (#708/#709).
+    title: "Get a dealer ready for launch day"
+    role: "You work for a company that offers car financing through dealerships. Tomorrow, Harlan Motors launches your financing to its buyers. You're phoning Ray, a salesperson there, to get him ready."
+    # "The issue": what makes this call hard, in two short lines, beside the role.
+    issue:
+      - "Neither Ray nor Luis has access yet."
+      - "Ray sells his own way and isn't keen to change."
     goal_points:
-      - "You know what is blocking him."
-      - "Every open problem has an owner and a time you will update him."
-      - "He has shown he can send an application link and knows where to get help."
+      - "You know what is really holding Ray back."
+      - "Each open problem has an owner, and Ray knows when you'll update him."
+      - "You've walked him through sending a buyer the link for when he can log in, and he knows where to get help."
     know:
       - "The program: Salespeople send a buyer a link to apply for financing on their phone."
-      - "Already on file: Harlan sent its staff list, contact and start date last week. Don't ask Ray for them again."
+      - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
       - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
       - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
       - "Why deals get held: Every application is checked automatically (business, fraud, pricing, insurance, credit) before the buyer gets an answer."
     can:
       - "Check access, resend an invitation (it won't arrive on this call)"
-      - "Open a ticket with the Partner Access team (update in two working hours)"
+      - "Have the Partner Access team add Ray and Luis (update in two working hours)"
       - "Show Ray how to send an application link"
       - "Book a check-in, and tell him where to get help: Partner Support, weekdays 8 to 6"
     cannot:
       - "Say when access will be fixed"
       - "Skip the automatic checks on a deal"
-    start_line: "Hi Ray, I'm calling to get you ready for tomorrow's start. Have you got a few minutes?"
+    start_line: "Hi Ray, I'm calling to get you ready for tomorrow. Have you got a few minutes?"
   start: "I am ready, let's start"
 
 actor_setup: >-

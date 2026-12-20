@@ -483,6 +483,33 @@
   .ic-sections .ic-goal p { margin: 0 0 4px; }
   .ic-sections ul.ic-checks { list-style: none; margin: 3px 0 0 !important; padding: 0 !important; font-size: 13.5px; }
   .ic-sections .ic-check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 3px !important; }
+  /* Issue first (Dec 19 2026, #708/#709): a readable headline, the issue box, numbered goals, the start row and the
+     details section. Sizes go up because the card now carries less at once. */
+  .situation-card.has-sections.has-card h2 { font-size: 24px; font-weight: 700; line-height: 1.2; margin: 0 0 10px; }
+  .situation-card .body.rich .ic-sections .ic-lead { font-size: 16px; line-height: 1.55; margin: 0 0 12px; }
+  .ic-issue { background: #fdf4e3; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+  .situation-card .body.rich .ic-sections .ic-issue h4.ic-label { color: #7a4800; font-size: 14px; margin: 0 0 4px; }
+  .ic-issue ul { margin: 0 !important; padding-left: 18px !important; font-size: 15px; line-height: 1.45; }
+  .ic-issue li { margin: 0 0 3px; }
+  .situation-card .body.rich .ic-sections .ic-goal { border-left: 0; border-radius: 10px; padding: 10px 14px;
+    margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .ic-sections ol.ic-steps { list-style: none; margin: 6px 0 0 !important; padding: 0 !important; display: grid; gap: 6px; }
+  .ic-sections .ic-step { display: flex; gap: 10px; align-items: flex-start; margin: 0 !important; }
+  .ic-step-num { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .ic-start { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border-radius: 10px;
+    padding: 10px 14px; margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .ic-start p { margin: 0; }
+  .ic-start .ic-start-note { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .ic-start .ic-icon { margin-top: 2px; }
+  .ic-details { border: 1px solid #e4e2dd; border-radius: 10px; padding: 0 14px; }
+  .ic-details > summary { cursor: pointer; padding: 10px 0; font-size: 15px; font-weight: 600; min-height: 24px; }
+  .ic-details > summary span { font-weight: 400; color: var(--muted); }
+  .ic-details[open] { padding-bottom: 8px; }
+  .ic-details .ic-fact, .ic-details .ic-col li { font-size: 14px; line-height: 1.45; }
+  .ic-details .ic-fact { padding: 5px 0; }
+  .ic-details .ic-col li { margin: 0 0 4px !important; }
+  .brief .body.rich .ic-sections ul.sit-issue { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
   .ic-tick, .ic-yes, .ic-no { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor;
     stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .ic-tick { color: var(--accent); }
@@ -2372,7 +2399,8 @@
     return `<div class="ic-cols">${col('ic-can', 'What you can do', IC_YES, s.can)}${col('ic-cannot', "What you can't do", IC_NO, s.cannot)}</div>`;
   }
   function sectionsPanelHtml(s) {
-    return `<div class="ic-sections"><h4>Your role</h4><p class="sit-role">${esc(s.role || '')}</p>` +
+    const issue = (s.issue || []).length ? `<h4>The issue</h4><ul class="sit-issue">${s.issue.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return `<div class="ic-sections"><h4>Your role</h4><p class="sit-role">${esc(s.role || '')}</p>${issue}` +
       `<h4>What you know</h4>${factsHtml(s.know)}${canColsHtml(s)}</div>`;
   }
   // Who you speak with and for how long, from the same timeboxes the study card uses: "You speak with <b>Ray</b> for up to 10 minutes."
@@ -2389,28 +2417,33 @@
       return who.length ? `You speak with ${listPhrase(who)}${v.group && who.length > 1 ? ' together' : ''}${len}.` : '';
     }).filter(Boolean).join(' ');
   }
-  // "How to take part": the study card's three icon rows. The first says you start, who with and for how long, and gives
-  // the opening line (in italics) as an example; the other two are the spec's own rows, or the study card's wording.
-  function takePartHtml(b, c, s) {
+  // How the call starts, in one highlighted row under the goal (Dec 19 2026, issues #708 and #709): you start, who with
+  // and for how long, the opening line to try, and the spec's own reminders. It replaces the three "How to take part"
+  // rows, which sat under the facts and pushed the opening line below the fold.
+  function startRowHtml(b, c, s) {
     const h = c.howto || [];
-    const row = (icon, inner) => `<li><svg class="ic-icon ${icon}" viewBox="0 0 24 24" aria-hidden="true">${IC_ICONS[icon]}</svg><div>${inner}</div></li>`;
     const lead = esc((h[0] && h[0].lead) || 'You start the call.');
     const example = s.start_line
-      ? ` For example: <i>&ldquo;${esc(s.start_line)}&rdquo;</i>`
+      ? ` Try: <i>&ldquo;${esc(s.start_line)}&rdquo;</i>`
       : (h[0] && h[0].text ? ` ${esc(h[0].text)}` : '');
     const run = runSentence(b);
-    return `<h4 class="ic-label">How to take part</h4><ul class="ic-rows">` +
-      row('mic', `<b>${lead}</b>${run ? ' ' + run : ''}${example}`) +
-      row('message', esc((h[1] && h[1].text) || 'Speak out loud, as you would at work. The other person hears you and replies.')) +
-      row('bulb', esc((h[2] && h[2].text) || 'There are no right or wrong answers. Say what you would actually say.')) + `</ul>`;
+    const talk = esc((h[1] && h[1].text) || 'Speak out loud, as you would at work. The other person hears you and replies.');
+    const fair = esc((h[2] && h[2].text) || 'There are no right or wrong answers. Say what you would actually say.');
+    return `<div class="ic-start"><svg class="ic-icon mic" viewBox="0 0 24 24" aria-hidden="true">${IC_ICONS.mic}</svg>` +
+      `<div><p><b>${lead}</b>${run ? ' ' + run : ''}${example}</p><p class="ic-start-note">${talk} ${fair}</p></div></div>`;
   }
+  // The practice card, issue first (Dec 19 2026, issues #708 and #709). What the learner needs to begin sits above the
+  // button: who they are, the issue, the goal and how to start. The facts and the can and can't lists are reference,
+  // so they sit in a "Details for the call" section that opens on a click; the panel beside the call shows them too.
   function introSectionsHtml(d) {
     const b = d.briefing, c = b.card, s = c.sections;
-    const points = (s.goal_points || []).map(x => `<li class="ic-check">${IC_TICK}<span>${esc(x)}</span></li>`).join('');
-    // The study card's top: the text on the left (here the role, then the goal box), the picture on the right.
-    const text = `<h4 class="ic-label">Your role</h4><p class="ic-lead">${esc(s.role || '')}</p>` +
-      `<h4 class="ic-label">Your goal</h4>` +
-      `<div class="ic-goal ic-goal-list">${b.goal ? `<p>${esc(b.goal)}</p>` : ''}${points ? `<ul class="ic-checks">${points}</ul>` : ''}</div>`;
+    const points = (s.goal_points || []).map((x, i) =>
+      `<li class="ic-step"><span class="ic-step-num" aria-hidden="true">${i + 1}</span><span>${esc(x)}</span></li>`).join('');
+    const issue = (s.issue || []).length
+      ? `<div class="ic-issue"><h4 class="ic-label">The issue</h4><ul>` +
+        s.issue.map(x => `<li>${esc(x)}</li>`).join('') + `</ul></div>`
+      : '';
+    const text = `<p class="ic-lead">${esc(s.role || '')}</p>${issue}`;
     const top = c.image
       ? `<div class="ic-top"><div class="ic-top-text">${text}</div>` +
         `<img class="ic-image" src="/static/scenarios/${encodeURIComponent(c.image)}" ` +
@@ -2418,9 +2451,12 @@
       : `<div class="ic-top"><div class="ic-top-text">${text}</div></div>`;
     return `<div class="ic-sections">
       ${top}
+      <h4 class="ic-label">Your goal</h4>
+      <div class="ic-goal ic-goal-list">${b.goal ? `<p>${esc(b.goal)}</p>` : ''}${points ? `<ol class="ic-steps">${points}</ol>` : ''}</div>
+      ${startRowHtml(b, c, s)}
+      <details class="ic-details"><summary>Details for the call</summary>
       <h4 class="ic-label">What you know</h4>${factsHtml(s.know)}
-      ${canColsHtml(s)}
-      ${takePartHtml(b, c, s)}</div>`;
+      ${canColsHtml(s)}</details></div>`;
   }
   function introCardHtml(d) {
     const b = d.briefing, c = b.card;
@@ -2470,7 +2506,8 @@
     $('situationReminder').textContent = (card && card.note) ||
       'Reminder: this is a fictional scenario. Please use the names provided and avoid real personal details.';
     if (card) {
-      $('situationTitle').textContent = 'About the scenario';
+      // A practice card leads with what the call is for (sections.title), not "About the scenario".
+      $('situationTitle').textContent = (card.sections && card.sections.title) || 'About the scenario';
       $('situationBody').classList.add('rich');
       $('situationBody').innerHTML = introCardHtml(d);
       $('situationImg').style.display = 'none';
