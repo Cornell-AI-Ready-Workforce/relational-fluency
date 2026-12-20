@@ -30,7 +30,7 @@
 #   (describe-services rollout COMPLETED, /health build 896e74a, 0 active
 #   sessions). It is main with #385 (practice cards). No sim check report for
 #   that tag. Replaced :116 (22701d7).
-container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:896e74a"
+container_image = "540586745717.dkr.ecr.us-east-1.amazonaws.com/relational-fluency/platform:213697c"
 
 # Live voice model. gpt-realtime-2.1 since 2026-09-18: the Gemini live routes
 # are being deprecated and the native-audio one is losing sessions to a gateway-side Vertex credentials error.
