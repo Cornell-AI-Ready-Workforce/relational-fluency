@@ -66,7 +66,7 @@ assets:
   - "Account: Teresa Alvarez, Alvarez Print and Sign, account ending 4417."
   - "First contact, four days ago: She asked why. She got only an automated reply."
   - "Second contact, yesterday: She asked again. The note says review pending, cause unknown."
-  - "Insurance flag: An automated check flagged an expired certificate on her account last week. It is not confirmed as the cause, so don't give it as the reason."
+  - "A possible lead: An automated check flagged an expired certificate on her account last week. Nobody has confirmed it caused the charge, so don't give it as the reason."
 
 intro_card:
   # The picture beside your role (static/scenarios/, made with tools/gen_scenario_images.py; the card still works without it).
@@ -112,7 +112,7 @@ intro_card:
       - "Account: Teresa Alvarez, Alvarez Print and Sign, account ending 4417."
       - "First contact, four days ago: She asked why. She got only an automated reply."
       - "Second contact, yesterday: She asked again. The note says review pending, cause unknown."
-      - "Insurance flag: An automated check flagged an expired certificate on her account last week. It is not confirmed as the cause, so don't give it as the reason."
+      - "A possible lead: An automated check flagged an expired certificate on her account last week. Nobody has confirmed it caused the charge, so don't give it as the reason."
     can:
       - "Confirm who she is"
       - "See both earlier contacts"

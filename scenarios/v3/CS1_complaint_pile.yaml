@@ -61,6 +61,7 @@ intro_card:
   # The page draws these five parts and nothing from setup, assets or parts. `goal` (above) is the lead under
   # "Your goal" and `goal_points` are its bullets. Say each thing once, here.
   sections:
+    title: "Handle a call with a long list of complaints"
     role: "You are a {role} at a financial services platform, taking a phone call. The caller is Dale."
     goal_points:
       - "Dale leaves knowing what will be done, and by when."

@@ -67,7 +67,7 @@ goal: >-
 # sections.know); it stays for the tools that read the scenario's facts. Keep it the same as sections.know.
 assets:
   - "The program: Salespeople send a buyer a link to apply for financing on their phone."
-  - "Already on file: Harlan sent its staff list, contact and start date last week. Don't ask Ray for them again."
+  - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
   - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
   - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
   - "Why deals get held: Every application is checked automatically (business, fraud, pricing, insurance, credit) before the buyer gets an answer."
@@ -104,10 +104,10 @@ intro_card:
   sections:
     # The card's headline, in place of "About the scenario" (#708/#709).
     title: "Get a dealer ready for launch day"
-    role: "You work for a company that offers car financing through dealerships. Tomorrow, Harlan Motors starts offering your financing. You're phoning Ray, one of its salespeople, to get him ready."
+    role: "You work for a company that offers car financing through dealerships. Tomorrow, Harlan Motors launches your financing to its buyers. You're phoning Ray, a salesperson there, to get him ready."
     # "The issue": what makes this call hard, in two short lines, beside the role.
     issue:
-      - "Ray has no access to the program yet."
+      - "Neither Ray nor Luis has access yet."
       - "Ray sells his own way and isn't keen to change."
     goal_points:
       - "You know what is really holding Ray back."
@@ -115,13 +115,13 @@ intro_card:
       - "You've walked him through sending a buyer the link for when he can log in, and he knows where to get help."
     know:
       - "The program: Salespeople send a buyer a link to apply for financing on their phone."
-      - "Already on file: Harlan sent its staff list, contact and start date last week. Don't ask Ray for them again."
+      - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
       - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
       - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
       - "Why deals get held: Every application is checked automatically (business, fraud, pricing, insurance, credit) before the buyer gets an answer."
     can:
       - "Check access, resend an invitation (it won't arrive on this call)"
-      - "Open a ticket with the Partner Access team (update in two working hours)"
+      - "Have the Partner Access team add Ray and Luis (update in two working hours)"
       - "Show Ray how to send an application link"
       - "Book a check-in, and tell him where to get help: Partner Support, weekdays 8 to 6"
     cannot:
