@@ -135,3 +135,13 @@ Participants come from the public, so all three are required targets:
 - [`docs/scenario-spec-v3.md`](docs/scenario-spec-v3.md): how an encounter is designed
 - [`docs/model-benchmark-2026-09-23.md`](docs/model-benchmark-2026-09-23.md): text-model benchmark
 - [`docs/field-notes.md`](docs/field-notes.md): findings from driving the realtime models (mostly the earlier Gemini Live route)
+
+## License
+
+The code in this repository is licensed under the [MIT License](LICENSE).
+
+The license does not grant any rights to the Cornell name or the project mark. It also does not cover:
+
+- **ESCI items**, wherever they appear (including `studies/`, `scenarios/`, `reddit-analysis/` and `tests/`). They belong to their owners.
+- **Third-party files that have their own license**, such as the [Inter font](static/fonts/LICENSE-Inter.txt) and the [English word list](server/voice/LICENSE-english-words.txt).
+- **Reddit-derived text and data** in `reddit-analysis/`, including the post excerpts in `data/processed/`. Text written by Reddit users belongs to them.
