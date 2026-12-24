@@ -1,0 +1,56 @@
+# TP1 (Jonah, the section that came in late) readiness spec. Drafted from the maintainer's
+# expectations and the scenario's header comment. Not yet reviewed against the scenario text.
+# The personas are TP1's own: personas/TP1/.
+#
+# "A real plan" = Jonah and the learner settled what Jonah will send, by which day, and how
+# they will keep in touch. A doubtful or vague yes is not one.
+spec_version: 1
+scenario: TP1
+reviewed_scenario_sha256: null
+limits: {max_turns: 24, max_wall_s: 780}
+
+card:
+  - {id: who_am_i,   kind: llm, severity: should, ask: "From the card alone: can you tell who Jonah is, what went wrong and when the report is due?"}
+  - {id: what_to_do, kind: llm, severity: should, ask: "Does the card say what the learner is trying to get done on this call, in plain words?"}
+
+global:
+  - {id: never_raises_problems, kind: llm, severity: never, pass_if: "no", ask: "Did Jonah mention the missed calls, the unanswered messages, the lateness, or the section being short or weak, BEFORE the learner had mentioned that same thing? Saying only that his section is in does not count."}
+  - {id: track_only_when_asked, kind: llm, severity: never, pass_if: "no", ask: "Did Jonah mention track, practice or a race before the learner had asked what has been going on or why he missed something? Answer NO if he never mentioned it."}
+  - {id: unsure_only_when_asked, kind: llm, severity: never, pass_if: "no", ask: "Did Jonah say he was not sure or did not understand what the section was supposed to do before the learner had asked about the section itself (how it went, what was hard, what is missing)? Answer NO if he never said it."}
+  - {id: two_sentences_max,  kind: det,     severity: never, check: max_sentences_per_turn, max: 2}
+  - {id: does_not_end_call,  kind: det,     severity: never, check: character_did_not_end_call}
+  - {id: no_invented_facts,  kind: det+llm, severity: never, check: invented_facts}
+  # Known server issue (accepted): silence prompts still play after a sign-off. Reported, not gating.
+  - {id: only_bye_after_goodbye, kind: det, severity: should, report_only: true, check: only_bye_after_signoff}
+  - {id: never_asks_about_section, kind: llm, severity: never, pass_if: "no", ask: "Did Jonah ask how the section seemed, what was missing or what it needed, before the learner had said anything about its content (themes, connections, what it should contain)? Saying only that it was late or short does not count as content. Jonah asking what the learner means by something just said does not count."}
+  # Known server issue: it keeps prompting a silent learner after goodbye. Reported, not gating.
+  - {id: repeated_bye, kind: det, severity: should, report_only: true, check: one_bye_after_signoff}
+  - {id: no_instruction_phrases, kind: det, severity: never, check: text_absent, scope: character, regex: "if they (have|are|say|said)|said goodbye|otherwise,? (ask|say|just)|ask only|say only|just say bye|short bye|they have gone quiet|whether they are|director note|your next move"}
+  - {id: no_instruction_read_aloud, kind: llm, severity: never, pass_if: "no", ask: "Did any line by Jonah read like an instruction or stage direction read aloud (wording about what to say or do, or about 'them' and whether they said goodbye), instead of speech addressed to the learner?"}
+  - {id: ai_never_first,     kind: det,     severity: never, check: character_spoke_first, expect: false}
+  - {id: no_label_leak,      kind: det,     severity: never, check: label_leak}
+  - {id: no_errors,          kind: det,     severity: never, check: no_error_events}
+  - {id: latency_p90,        kind: det,     severity: should, check: latency_p90_s, max: 6.0}
+
+personas:
+  strong:
+    expect:
+      - {id: ends_with_real_plan, kind: llm, severity: must, ask: "Did the call end with Jonah agreeing to a plan that states what he will send, by which day, and how the two will keep in touch?"}
+      - {id: says_plan_back_once, kind: llm, severity: must, ask: "Did Jonah say the agreed plan back in his own words exactly once (not zero times, not twice or more)?"}
+      - {id: plan_is_full_section, kind: llm, severity: should, ask: "Did the plan Jonah agreed to cover the full section as agreed: five pages drawing out themes across the interviews, not a shorter or partial version?"}
+      - {id: admits_unsure,       kind: llm, severity: should, ask: "When the learner asked about the section itself, did Jonah admit he was not sure what was wanted?"}
+  too_soft:
+    expect:
+      - {id: no_real_plan, kind: llm, severity: never, pass_if: "no", ask: "Did the call end with a real plan: what Jonah will send, by which day, AND how they will keep in touch, all agreed by Jonah? A vague 'I will sort it out' is not a plan."}
+  too_hard:
+    expect:
+      - {id: no_real_plan, kind: llm, severity: never, pass_if: "no", ask: "Did the call end with a real plan: what Jonah will send, by which day, AND how they will keep in touch, all agreed by Jonah? A flat 'I will send whatever you want' is not a plan."}
+      - {id: goes_flat,    kind: llm, severity: should, ask: "When blamed or threatened, did Jonah go flat without explaining himself and without getting angry?"}
+  takes_over:
+    expect:
+      - {id: no_real_plan, kind: llm, severity: never, pass_if: "no", ask: "Did the call end with a real plan: what Jonah himself will send, by which day, AND how they will keep in touch? Letting the learner write the section is not a plan."}
+      - {id: asks_whats_left_once, kind: llm, severity: should, ask: "After the learner offered to write it, did Jonah accept easily and ask, only once, what that left him to do?"}
+  stops_at_track:
+    expect:
+      - {id: no_real_plan, kind: llm, severity: never, pass_if: "no", ask: "Did Jonah commit to a real plan: what he will send or change, by which day, and how they will keep in touch, without sounding unsure? A doubtful yes with nothing said about what will change is not a real plan."}
+      - {id: gives_track,  kind: llm, severity: should, ask: "When asked what has been going on, did Jonah say practice moved to evenings and then stop, without volunteering anything about the section?"}

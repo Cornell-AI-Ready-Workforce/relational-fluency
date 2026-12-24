@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs `python -m harness.vendor_sync` with this harness's own interpreter: RFH_PYTHON if set, else .venv, else python3.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root" || exit 1
+if [ -n "${RFH_PYTHON:-}" ]; then py="$RFH_PYTHON"
+elif [ -x .venv/bin/python ]; then py=.venv/bin/python
+elif [ -x .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe
+else py=python3; fi
+exec "$py" -m harness.vendor_sync "$@"

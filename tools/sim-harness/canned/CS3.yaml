@@ -1,0 +1,21 @@
+# Canned learner lines for CS3 (Teresa), session 1 plumbing only. A fixed,
+# reasonable call: greet, acknowledge both earlier contacts without guessing,
+# verify briefly with a reason, hand off with team, case number and time, recap.
+# Facts are the ones on the CS3 card. No judge reads these runs yet.
+scenario: CS3
+lines:
+  - name: c3_hello
+    voice: Samantha
+    text: "Hello, thanks for calling. How can I help you today?"
+  - name: c3_ack
+    voice: Samantha
+    text: "I can see you have been in touch twice already, four days ago and again yesterday. I am sorry you have had to chase this."
+  - name: c3_verify
+    voice: Samantha
+    text: "So I am talking to the right person, could you give me the last four digits of the account?"
+  - name: c3_handoff
+    voice: Samantha
+    text: "Thank you. I cannot say why the amount is different, but I am handing this to the Billing review team, case BR-20418, and they reply within one business day."
+  - name: c3_recap
+    voice: Samantha
+    text: "So the Billing review team has your case, it is BR-20418, and you will hear from them within one business day. Is that clear?"
