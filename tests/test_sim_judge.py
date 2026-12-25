@@ -52,7 +52,9 @@ def record(*turns, build=None, scenario=SID, **kw):
 
 
 class Model:
-    """Answers in order; an Exception is raised, a dict is a tool answer."""
+    """Answers in order; an Exception is raised, a dict is a tool answer.
+    `takes` is what an answer costs in output tokens: one that costs more than
+    the call allows comes back cut off there, as the gateway's does."""
 
     def __init__(self, *answers):
         self.answers, self.calls, self.messages = list(answers), [], self
@@ -64,8 +66,11 @@ class Model:
             raise a
         content = ([SimpleNamespace(type="text", text="no tool")] if a.get("prose") else
                    [SimpleNamespace(type="tool_use", name=kw["tool_choice"]["name"], input=a)])
-        return SimpleNamespace(stop_reason=a.get("stop", "tool_use"), content=content,
-                               usage=SimpleNamespace(input_tokens=1000, output_tokens=50))
+        takes = a.get("takes", 50)
+        stop = "max_tokens" if takes > kw["max_tokens"] else a.get("stop", "tool_use")
+        return SimpleNamespace(stop_reason=stop, content=content,
+                               usage=SimpleNamespace(input_tokens=1000,
+                                                     output_tokens=min(takes, kw["max_tokens"])))
 
 
 def run(rec, *answers, working_tree=True, **kw):
@@ -719,3 +724,15 @@ def test_a_connection_that_stays_down_is_no_verdict_not_a_pass(monkeypatch):
 def test_an_answer_cut_off_once_is_asked_again():
     r, model = run(ENCOUNTER, {"beats": [], "flags": [], "stop": "max_tokens"}, CLEAN)
     assert r["passed"] and len(model.calls) == 2 and r["usage"]["calls"] == 2
+
+
+def test_a_first_reading_as_long_as_s4as_gets_a_verdict_at_the_first_try():
+    """What the judge model spent on S4A's first reading, on three sim records
+    on 2026-11-28: 0.2k to 3.3k output tokens a try, most of it reasoning that
+    is not in the answer and still counts against the call's limit. Under a
+    limit of 2000, 10 tries in 37 came back cut off and 3 runs in 30 lost the
+    second try as well: S4A had no verdict, and no baseline could be written."""
+    long = dict(CLEAN, takes=3300)
+    r, model = run(ENCOUNTER, long, long)
+    assert r["passed"] and "error" not in r, r.get("error")
+    assert len(model.calls) == 1 and r["usage"] == {"calls": 1, "in": 1000, "out": 3300}
