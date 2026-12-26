@@ -19,7 +19,7 @@ docker run -d --name rf-analysis-db -p 5433:5432 -e POSTGRES_PASSWORD=rf -e POST
 docker exec -i rf-analysis-db psql -q -U postgres -d rf -f - < docs/db-schema.sql
 
 # 2. The archive, records only (no audio/video needed)
-aws s3 sync s3://relational-fluency-study-data/encounters/ ~/Desktop/RF_archive/encounters/ \
+aws s3 sync --exclude "pilot/*" --exclude "demo/*" s3://relational-fluency-study-data/encounters/ ~/Desktop/RF_archive/encounters/ \
     --exclude "*" --include "*.json" --include "*.jsonl" --include "*.md" --include "*.csv"
 
 # 3. Optional: the run documents (fills order row, arm, Qualtrics id, withdrawals)
