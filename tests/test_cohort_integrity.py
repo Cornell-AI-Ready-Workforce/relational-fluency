@@ -320,7 +320,7 @@ def test_a_cohort_nobody_defined_is_refused_rather_than_stored(runs_mod):
     an unknown arm and an unknown variant letter."""
     with pytest.raises(ValueError):
         runs_mod.create("RF_COH_BAD", cohort="banana")
-    assert runs_mod.known_cohorts() == ("study", "internal", "unattributed")
+    assert runs_mod.known_cohorts() == ("study", "internal", "unattributed", "pilot", "demo")
 
 
 def test_an_operator_mistyping_a_cohort_is_told_rather_than_ignored(guarded):
