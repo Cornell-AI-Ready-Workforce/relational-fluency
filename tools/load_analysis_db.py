@@ -22,7 +22,7 @@ routes, trigger firings, stage directions, cast, media, transcript versions)
 are replaced wholesale; turns past the end of a shorter transcript are
 removed. Requires psycopg 3 and pyyaml.
 
-  aws s3 sync s3://relational-fluency-study-data/encounters/ ~/Desktop/RF_archive/encounters/ \
+  aws s3 sync --exclude "pilot/*" --exclude "demo/*" s3://relational-fluency-study-data/encounters/ ~/Desktop/RF_archive/encounters/ \
       --exclude "*" --include "*.json" --include "*.jsonl" --include "*.md"
   python tools/load_analysis_db.py --dsn postgresql://postgres:rf@localhost:5433/rf \
       --archive ~/Desktop/RF_archive/encounters --scenarios scenarios/v3
@@ -287,7 +287,7 @@ def load_encounter(cur, d: Path, s3_prefix: str) -> Optional[str]:
         return None
     construct = row[0]
 
-    cohort = m.get("cohort") or record.get("cohort") or "study"
+    cohort = m.get("cohort") or record.get("cohort") or "unattributed"
     pid = m.get("participant_id") or record.get("participant_id")
     run_id = m.get("run_id") or record.get("run_id")
     pkey = m.get("participant_key") or record.get("participant_key")
@@ -525,13 +525,13 @@ def load_recovered(cur, index_csv: Path, archive: Path, s3_prefix: str) -> int:
         except (IndexError, ValueError):
             started = 0.0
         secs = float(r.get("audio_seconds") or 0) or None
-        upsert_participant(cur, pid, "study", None, None, None)
+        upsert_participant(cur, pid, "unattributed", None, None, None)
         for table in ("media", "transcript_version"):
             cur.execute(f"DELETE FROM {table} WHERE encounter_id = %s", (sid,))
         cur.execute(
             """INSERT INTO encounter (encounter_id, participant_id, scenario_id, cohort, started_at,
                    ended_at, duration_s, status, gateway, realtime_model, archive_uri)
-               VALUES (%s,%s,%s,'study',%s,%s,%s,'recovered','unknown','unknown',%s)
+               VALUES (%s,%s,%s,'unattributed',%s,%s,%s,'recovered','unknown','unknown',%s)
                ON CONFLICT (encounter_id) DO UPDATE SET
                    participant_id = EXCLUDED.participant_id, scenario_id = EXCLUDED.scenario_id,
                    started_at = EXCLUDED.started_at, ended_at = EXCLUDED.ended_at,
@@ -629,7 +629,7 @@ def load_runs(cur, runs: Iterable[dict]) -> int:
                    order_row = EXCLUDED.order_row, form_exclusions = EXCLUDED.form_exclusions,
                    variants = EXCLUDED.variants, survey1_response_id = EXCLUDED.survey1_response_id,
                    completion_code = EXCLUDED.completion_code, other_arm_runs = EXCLUDED.other_arm_runs""",
-            (rid, r.get("participant_id"), r.get("cohort") or "study", ts(r.get("created_at")) or ts(0),
+            (rid, r.get("participant_id"), r.get("cohort") or "unattributed", ts(r.get("created_at")) or ts(0),
              pool.get("arm") or "full", Jsonb(pool) if pool else None,
              order.get("scheme") or ("williams_4x4" if order.get("row") is not None else "unknown"),
              order.get("row"), Jsonb(r.get("form_exclusions") or []),
@@ -637,7 +637,7 @@ def load_runs(cur, runs: Iterable[dict]) -> int:
              r.get("qualtrics_id"), r.get("completion_code"),
              Jsonb(r.get("other_arm_runs")) if r.get("other_arm_runs") else None))
         if r.get("participant_id"):
-            upsert_participant(cur, r["participant_id"], r.get("cohort") or "study",
+            upsert_participant(cur, r["participant_id"], r.get("cohort") or "unattributed",
                                r.get("participant_key") or r.get("raw_participant_key"),
                                r.get("created_at"), rid)
             cur.execute(
