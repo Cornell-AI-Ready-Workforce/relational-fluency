@@ -274,7 +274,28 @@ def video_key(session_id: str) -> str:
     """
     if not _SESSION_ID_RE.fullmatch(session_id or ""):
         raise ValueError("bad session_id")
-    return f"encounters/{session_id}/webcam.webm"
+    return f"{storage_prefix(SESSIONS_DIR / session_id)}webcam.webm"
+
+
+#: Cohorts kept in a folder of their own under encounters/, so a study script
+#: reading the bucket does not meet them. Still under encounters/, so the task
+#: role and the retention rule cover them unchanged.
+_OWN_FOLDER = ("pilot", "demo")
+
+
+def storage_prefix(session_dir) -> str:
+    """Where one session's objects go: encounters/[<cohort>/]<session_id>/.
+
+    Read off the session's own manifest, written when the encounter starts. No
+    manifest, or any other cohort, is the usual place.
+    """
+    session_dir = Path(session_dir)
+    try:
+        cohort = json.loads((session_dir / "manifest.json").read_text(encoding="utf-8")).get("cohort")
+    except (OSError, ValueError, AttributeError):
+        cohort = None
+    folder = f"{cohort}/" if cohort in _OWN_FOLDER else ""
+    return f"encounters/{folder}{session_dir.name}/"
 
 
 # Where the boot check writes its marker. Under encounters/ deliberately: the

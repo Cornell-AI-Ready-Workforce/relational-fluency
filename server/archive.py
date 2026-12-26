@@ -63,7 +63,7 @@ def archive_session(session_dir: Path, *, client=None, bucket: Optional[str] = N
 
     session_dir = Path(session_dir)
     bucket = bucket or video.BUCKET
-    prefix = prefix if prefix is not None else f"encounters/{session_dir.name}/"
+    prefix = prefix if prefix is not None else video.storage_prefix(session_dir)
     result = {"at": time.time(), "bucket": bucket, "prefix": prefix,
               "uploaded": [], "failed": [], "ok": False}
     with _session_lock(session_dir):
@@ -123,7 +123,7 @@ def refresh_record(session_dir: Path, *, client=None, bucket: Optional[str] = No
 
     session_dir = Path(session_dir)
     bucket = bucket or video.BUCKET
-    prefix = prefix if prefix is not None else f"encounters/{session_dir.name}/"
+    prefix = prefix if prefix is not None else video.storage_prefix(session_dir)
     result = {"at": time.time(), "uploaded": [], "failed": [], "ok": False}
     with _session_lock(session_dir):
         try:
