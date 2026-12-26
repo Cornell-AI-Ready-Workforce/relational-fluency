@@ -74,6 +74,7 @@ class Session:
         self.cohort: Optional[str] = rc.get("cohort")
         self.participant_key: Optional[str] = rc.get("participant_key")
         self.encounter_index: Optional[int] = rc.get("encounter_index")
+        self.no_minimum: bool = bool(rc.get("no_minimum"))
         # The participant plays an assigned character; passing their key means
         # the same name is used in the brief, by the actors, and across all four
         # of their encounters.

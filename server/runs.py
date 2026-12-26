@@ -50,12 +50,12 @@ class RunScanIncomplete(RuntimeError):
 
 # The cohorts a run may be in. Every consumer — ?cohort= on /api/runs and
 # /api/sessions, the rating split, the analysis set — compares with ==, so a
-# cohort that is not one of these three is not "a different group", it is a run
+# cohort that is not one of these is not "a different group", it is a run
 # that no filter can name: it falls out of ?cohort=study AND ?cohort=internal at
 # once, so it is neither excluded from the dataset nor present in it. Round two
 # gated who may set the parameter and left the string alone, and 'Internal',
 # 'INTERNAL', ' internal ' and a newline-bearing one all landed on runs.
-COHORTS: Tuple[str, ...] = ("study", "internal", "unattributed")
+COHORTS: Tuple[str, ...] = ("study", "internal", "unattributed", "pilot", "demo")
 
 
 def known_cohorts() -> Tuple[str, ...]:
@@ -946,6 +946,43 @@ def create(
     return run
 
 
+#: The arm of a run opened by an invite code (/join, server/entry_codes.py):
+#: one named scenario rather than a draw, no minimum length, and its own way
+#: back to a survey. The study's links never build one.
+CODED_ARM = "coded"
+
+
+def create_coded(code: str, scenario_id: str, *, cohort: str,
+                 qualtrics_id: Optional[str] = None) -> dict:
+    """One scenario, one encounter, for the person holding `code`."""
+    spec = load_spec(scenario_id)
+    run = {
+        "run_id": uuid.uuid4().hex[:12],
+        "participant_id": code,
+        "qualtrics_id": qualtrics_id,
+        "cohort": normalize_cohort(cohort),
+        "participant_key_status": "ok",
+        "raw_participant_key": None,
+        "created_at": time.time(),
+        "scenarios": [{"id": scenario_id, "construct": spec["construct"],
+                       "variant": spec["variant"], "title": spec["title"],
+                       "parallel_form": spec.get("parallel_form")}],
+        "index": 0,
+        "completed": [],
+        "variants": {spec["construct"]: scenario_id},
+        "form_exclusions": [],
+        "construct_pool": {"arm": CODED_ARM},
+        "order": {"scheme": "single", "row": None},
+    }
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    _write_atomic(_path(run["run_id"]), json.dumps(run, indent=2))
+    return run
+
+
+def is_coded(run: Optional[dict]) -> bool:
+    return bool(run) and run_arm(run) == CODED_ARM
+
+
 def run_arm(run: dict) -> str:
     """Which arm's link built this run. "full" for the unrestricted study run.
 
@@ -1252,7 +1289,9 @@ def survey_code(run: dict) -> str:
     before. Exports keep completion_code, which stays verifiable per run.
     """
     fixed = (os.environ.get("SURVEY_COMPLETION_CODE") or "").strip()
-    if fixed and run["index"] >= len(run["scenarios"]):
+    # The study-wide code is what the study survey accepts as proof. A code
+    # link is not the study, so it never shows it.
+    if fixed and not is_coded(run) and run["index"] >= len(run["scenarios"]):
         return fixed
     return completion_code(run)
 
@@ -1467,7 +1506,7 @@ def view(run: dict) -> dict:
     i, total = run["index"], len(run["scenarios"])
     current = run["scenarios"][i] if i < total else None
     nxt = run["scenarios"][i + 1] if i + 1 < total else None
-    return {
+    out = {
         "run_id": run["run_id"],
         "participant_id": run.get("participant_id"),
         "qualtrics_id": run.get("qualtrics_id"),
@@ -1497,6 +1536,14 @@ def view(run: dict) -> dict:
         # so the ring that fills at 7:00 and the 409 from /advance agree.
         "timing": encounter_timing(),
     }
+    if is_coded(run):
+        from . import entry_codes
+
+        # Added only here, so a study run's view is what it always was.
+        out["coded"] = True
+        out["return_url"] = entry_codes.return_url(out["cohort"])
+        out["timing"] = {**out["timing"], "min_seconds": 0, "no_minimum": True}
+    return out
 
 
 def sibling_run(run_id: str, participant_id: Optional[str] = None) -> Optional[dict]:
