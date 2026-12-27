@@ -13,6 +13,7 @@ the link can.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import secrets
@@ -28,9 +29,15 @@ PATH = DATA_DIR / "entry_codes.json"
 LABELS = ("pilot", "internal")
 DEFAULT_SCENARIO = "CS2"
 
+#: Every code starts with one of these, listed or not, so a removed or mistyped
+#: code is still recognised as one and never taken for a study participant key.
+PREFIXES = {"pilot": "PLT", "internal": "INT"}
+_STARTS = tuple(f"{p}-" for p in PREFIXES.values())
+
 # Inside runs.normalize_participant_key's shape, and long enough not to be
 # guessed. Stored and compared in upper case.
-_CODE_RE = re.compile(r"[A-Z0-9_-]{8,64}")
+_CODE_RE = re.compile(rf"(?:{'|'.join(PREFIXES.values())})-[A-Z0-9_-]{{4,60}}")
+_IN_TEXT_RE = re.compile(rf"\b({'|'.join(PREFIXES.values())})-[A-Za-z0-9_-]+", re.IGNORECASE)
 # No 0/O, 1/I/L: people retype these.
 _ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
@@ -45,6 +52,33 @@ def new_code(prefix: str = "PLT") -> str:
 
 def normalize(raw: Optional[str]) -> str:
     return (raw or "").strip().upper()
+
+
+def is_invite(raw: Optional[str]) -> bool:
+    """Shaped like an invite code, whether or not it is on the list."""
+    return normalize(raw).startswith(_STARTS)
+
+
+def redact(text: object) -> str:
+    """`text` with any code cut down to its prefix, for a log line."""
+    return _IN_TEXT_RE.sub(lambda m: f"{m.group(1).upper()}-***", str(text))
+
+
+class _RedactCodes(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(redact(a) if isinstance(a, str) else a for a in record.args)
+        if isinstance(record.msg, str):
+            record.msg = redact(record.msg)
+        return True
+
+
+def hide_codes_in_logs() -> None:
+    """The request log prints each URL, and an invite link carries its code."""
+    for name in ("uvicorn.access", "uvicorn.error"):
+        logger = logging.getLogger(name)
+        if not any(isinstance(f, _RedactCodes) for f in logger.filters):
+            logger.addFilter(_RedactCodes())
 
 
 def empty() -> dict:
@@ -80,7 +114,7 @@ def validate(doc: object) -> dict:
     for raw, label in raw_codes.items():
         code = normalize(raw)
         if not _CODE_RE.fullmatch(code):
-            raise ValueError(f"bad code {raw!r}: 8 to 64 of A-Z, 0-9, - and _")
+            raise ValueError(f"bad code {raw!r}: PLT- or INT- then 4 or more of A-Z, 0-9, - and _")
         if label not in LABELS:
             raise ValueError(f"code {raw!r}: label must be one of {', '.join(LABELS)}")
         if code in codes:

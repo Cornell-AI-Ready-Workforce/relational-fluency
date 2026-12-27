@@ -1992,8 +1992,12 @@ Locally, set `SURVEY_COMPLETION_CODE` in `.env`.
 One person, one link: `/join?code=<code>`. The code opens one call of one
 scenario (CS2 unless the list says otherwise), and the list decides its cohort,
 `pilot` or `internal`; nothing in the link can. Reopening or refreshing resumes
-the same call. A finished call stays finished: for a second try, issue a new
-code. There is no minimum length; the 10:00 stop still applies.
+the same call. There is no minimum length; the 10:00 stop still applies.
+
+A `pilot` code is single use: a finished call stays finished. An `internal` code
+starts a new call once the last one has ended. Codes start `PLT-` or `INT-`; one
+that is not on the list, on `/join` or `/start`, gets "This link isn't active"
+and never becomes a study run. The server's request log shows codes as `PLT-***`.
 
 The list is on the server's data disk, never in this repository. Manage it with
 `tools/entry_codes.py`, with the researcher key in `RF_KEY`; changes take effect
@@ -2001,7 +2005,7 @@ at once, with no deploy:
 
 ```bash
 python tools/entry_codes.py add pilot 5          # new codes, links printed
-python tools/entry_codes.py add internal 3 --prefix INT
+python tools/entry_codes.py add internal 3
 python tools/entry_codes.py return-url pilot 'https://…'   # "Return to the survey"
 python tools/entry_codes.py list
 python tools/entry_codes.py remove <code>        # the link stops working

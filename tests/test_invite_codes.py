@@ -403,3 +403,182 @@ def test_the_page_drops_the_minimum_only_for_a_code_link(tmp_path):
                           text=True, encoding="utf-8", timeout=180)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "INVITE PAGE OK" in proc.stdout
+
+
+# ---------------------------------------------------------------------------
+# team codes can be used again
+# ---------------------------------------------------------------------------
+
+def _finish(client, root, run_id, pid, sid):
+    _encounter(root, run_id, pid, sid)
+    assert client.post(f"/api/run/{run_id}/advance", params={"session_id": sid}).status_code == 200
+
+
+def test_an_internal_code_starts_a_new_call_after_the_last_one_ended(client, listed, runs_mod, root):
+    first = _ids(_join(client, INTERNAL))
+    assert _ids(_join(client, INTERNAL)) == first, "an unfinished call is resumed"
+    _finish(client, root, *first, "s_1772460300_d00001")
+    second = _ids(_join(client, INTERNAL))
+    assert second[0] != first[0]
+    assert runs_mod.get(second[0])["cohort"] == "internal" and runs_mod.get(second[0])["index"] == 0
+    assert _ids(_join(client, INTERNAL)) == second
+    assert runs_mod.get(first[0])["index"] == 1, "the earlier call is kept"
+
+
+def test_an_internal_code_that_withdrew_is_not_started_again(client, listed):
+    run_id, pid = _ids(_join(client, INTERNAL))
+    assert client.post(f"/api/run/{run_id}/withdraw", json={"participant_id": pid}).status_code == 200
+    assert _ids(_join(client, INTERNAL))[0] == run_id
+
+
+# ---------------------------------------------------------------------------
+# a code that is not on the list
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("path,params", [
+    ("/join", {"code": "PLT-NOTLISTED"}),
+    ("/start", {"pid": "PLT-NOTLISTED"}),
+    ("/start", {"participantId": "int-gone99"}),
+    ("/start", {"PROLIFIC_PID": "PLT-GONE99", "cohort": "study"}),
+    ("/start", {"pid": "STUDYKEY01", "participant_id": "PLT-GONE99"}),
+    ("/start", {"pid": "PLT-has a space"}),
+    ("/", {"pid": "PLT-NOTLISTED"}),
+])
+def test_an_unlisted_code_never_becomes_a_study_run(client, listed, runs_mod, path, params):
+    for send in (client.get, client.post) if path == "/start" else (client.get,):
+        r = send(path, params=params, follow_redirects=True)
+        assert r.status_code == 404 and "This link isn’t active" in r.text, r.text[:300]
+    assert not list(runs_mod.RUNS_DIR.glob("*.json"))
+
+
+def test_a_removed_code_is_not_active_on_either_link(client, listed, runs_mod):
+    _ids(_join(client))
+    run_id = next(runs_mod.RUNS_DIR.glob("*.json")).stem
+    assert client.get("/v2", params={"run": run_id}).status_code == 200
+    entry_codes.save({"codes": {}})
+    for path, params in (("/join", {"code": PILOT}), ("/start", {"pid": PILOT}),
+                         ("/v2", {"run": run_id})):
+        r = client.get(path, params=params, follow_redirects=False)
+        assert r.status_code == 404 and "isn’t active" in r.text
+    assert len(list(runs_mod.RUNS_DIR.glob("*.json"))) == 1
+
+
+def test_the_record_left_in_the_address_bar_is_still_the_code(client, listed, runs_mod):
+    run_id, pid = _ids(_join(client))
+    r = client.get("/start", params={"participant_id": pid}, follow_redirects=False)
+    assert _ids(r)[0] == run_id
+
+
+def test_an_unreadable_list_does_not_turn_a_code_into_study_data(client, listed, runs_mod):
+    entry_codes.PATH.write_text("{not json", encoding="utf-8")
+    assert client.get("/start", params={"pid": PILOT}, follow_redirects=False).status_code == 503
+    assert not list(runs_mod.RUNS_DIR.glob("*.json"))
+    assert client.get("/start", params={"pid": "STUDYKEY01"}, follow_redirects=False).status_code == 307
+
+
+def test_the_researcher_run_route_refuses_a_code(client, listed, runs_mod):
+    assert client.post("/api/run", json={"participant_id": PILOT}).status_code == 400
+    assert not list(runs_mod.RUNS_DIR.glob("*.json"))
+
+
+# ---------------------------------------------------------------------------
+# codes and the request log
+# ---------------------------------------------------------------------------
+
+def test_the_request_log_does_not_carry_codes(caplog):
+    import logging
+
+    log = logging.getLogger("uvicorn.access")
+    with caplog.at_level(logging.INFO, logger="uvicorn.access"):
+        log.addHandler(caplog.handler)
+        try:
+            log.info('%s - "%s %s HTTP/%s" %d', "10.0.0.1:1", "GET",
+                     f"/join?code={PILOT}&qid=R_1", "1.1", 303)
+            log.info('%s - "%s %s HTTP/%s" %d', "10.0.0.1:1", "GET",
+                     f"/start?pid={INTERNAL.lower()}", "1.1", 303)
+        finally:
+            log.removeHandler(caplog.handler)
+    said = " ".join(r.getMessage() for r in caplog.records)
+    assert "code=PLT-***&qid=R_1" in said and "pid=INT-***" in said
+    assert "TESTAAA" not in said and "testbbb" not in said.lower()
+
+
+# ---------------------------------------------------------------------------
+# the page's words
+# ---------------------------------------------------------------------------
+
+def _study_sentences():
+    """Every literal the page's script could show that mentions the study."""
+    import ast
+    import re
+
+    js = re.search(r"<script>([\s\S]*)</script>",
+                   (ROOT / "static" / "v2.html").read_text(encoding="utf-8")).group(1)
+    js = re.sub(r"/\*[\s\S]*?\*/", "", js)
+    js = re.sub(r"(?m)^\s*//.*$", "", js)
+    js = js[:js.index("const PLAIN_WORDS")] + js[js.index("function plain(text)"):]
+    piece = r"""(?:'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)"""
+    out = []
+    for chain in re.findall(rf"{piece}(?:\s*\+\s*{piece})*", js):
+        parts = [p[1:-1] if p[0] == "`" else ast.literal_eval(p) for p in re.findall(piece, chain)]
+        text = "".join(parts)
+        if "coded ?" in text:
+            continue  # showRunComplete chooses its own words for a code link
+        if " " in text and re.search(r"\bstudy\b", text, re.IGNORECASE):
+            out.append(text)
+    return out
+
+
+WORDS_HARNESS = r"""'use strict';
+const path = require('path');
+const assert = require('assert');
+const fs = require('fs');
+const { bootV2, vm } = require(path.join(__dirname, 'stub.js'));
+const said = JSON.parse(fs.readFileSync(path.join(__dirname, 'sentences.json'), 'utf8'));
+const boot = (q) => {
+  const b = bootV2(process.argv[2], q);
+  return { b, run: (code) => vm.runInContext(code, b.ctx) };
+};
+(async () => {
+  const invite = boot('?run=r_1&participant_id=P1&invite=1');
+  invite.b.sandbox.__said = said;
+  const out = invite.run('__said.map(plain)');
+  const left = out.filter(s => /\bstudy\b/i.test(s));
+  assert.strictEqual(left.length, 0, 'still says study:\n' + left.join('\n'));
+  // Through the screens themselves.
+  invite.run("showBlockingError('This study link could not be loaded, please reopen the link from the survey.')");
+  invite.run("appendNotice('please tell the study team')");
+  await invite.run("showClosing('You have stopped the study', '<p>Tell the study team.</p>', '')");
+  const $ = invite.b.dom.$;
+  const shown = [$('nextTitle').textContent, $('nextBody').innerHTML,
+                 ...$('transcript').children.map(c => c.textContent),
+                 invite.run('contactPhrase({})')].join(' | ');
+  assert(!/\bstudy\b/i.test(shown), shown);
+
+  const study = boot('?run=r_1&participant_id=P1');
+  study.b.sandbox.__said = said;
+  assert.deepStrictEqual(Array.from(study.run('__said.map(plain)')), said, 'study wording changed');
+  console.log('INVITE WORDS OK');
+})().catch(e => { console.error('FAIL: ' + ((e && e.stack) || e)); process.exit(1); });
+"""
+
+
+def test_an_invited_page_never_says_the_study(tmp_path):
+    import shutil
+    import subprocess
+
+    from test_client_blockers import DOM_STUB
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed; the page harness needs it")
+    sentences = _study_sentences()
+    assert len(sentences) > 15, sentences
+    (tmp_path / "sentences.json").write_text(json.dumps(sentences), encoding="utf-8")
+    (tmp_path / "stub.js").write_text(DOM_STUB, encoding="utf-8")
+    h = tmp_path / "harness.js"
+    h.write_text(WORDS_HARNESS, encoding="utf-8")
+    proc = subprocess.run([node, str(h), str(ROOT / "static" / "v2.html")], capture_output=True,
+                          text=True, encoding="utf-8", timeout=180)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "INVITE WORDS OK" in proc.stdout

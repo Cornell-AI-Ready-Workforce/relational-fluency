@@ -1203,6 +1203,36 @@
   // encounter the participant is on, so a refresh or a rejoin lands correctly.
   const runId = params.get('run');
   let run = null;
+  // An invite link (/join) is not the study, so its screens do not call it one.
+  // Every study page gets its words back unchanged.
+  const PLAIN_WORDS = [
+    ['This study link could not be loaded, please reopen the link from the survey.',
+     'This link could not be loaded, please open the link you were sent again.'],
+    ['Stop the study here', 'Stop here'],
+    ['You have stopped the study', 'You have stopped'],
+    ['stopping the study', 'stopping altogether'],
+    ['Your study moved on', 'This has moved on'],
+    ['your study had already moved on', 'it had already moved on'],
+    ['Finish the study without this conversation', 'Finish without this conversation'],
+    ['the study team, using the contact details in the survey that sent you here',
+     'the person who sent you this link'],
+    ['the researcher for this study', 'who sent you this link'],
+    ['the research team', 'the team'],
+    ['The study team', 'The team'],
+    ['the study team', 'the team'],
+    [' about the study,', ','],
+    ['lost your place in the study or', 'lost your place or'],
+    ['lost your place in the study.', 'lost your place.'],
+    ['This study records video', 'This conversation records video'],
+    ['this study needs', 'this page needs'],
+    ['the same study link', 'the same link'],
+    ['the study link', 'your link'],
+    ['your study record', 'you'],
+  ];
+  function plain(text) {
+    if (params.get('invite') !== '1' && !(run && run.coded)) return text;
+    return PLAIN_WORDS.reduce((s, [study, invite]) => s.split(study).join(invite), String(text));
+  }
   // A bare /v2 (no ?scenario and no ?run) opens the first study scenario. The
   // old default named a legacy scenario that no longer exists and 404ed.
   let scenario = params.get('scenario') || 'S1A';
@@ -1453,8 +1483,8 @@
     // network call that may not answer.
     closing = true;   // this surface owns the overlay now; nothing may repaint over it
     hideOverlay($('situationOverlay'));
-    $('nextTitle').textContent = title;
-    $('nextBody').innerHTML = bodyHtml +
+    $('nextTitle').textContent = plain(title);
+    $('nextBody').innerHTML = plain(bodyHtml) +
       (code ? `<p>Your code so far is <b class="code">${esc(code)}</b>. Take it back to ` +
               `the survey if you are asked for one.</p>` : '');
     $('nextAlt').style.display = 'none';
@@ -1512,8 +1542,8 @@
     // address. Appended after the return link rather than painted with the
     // title, so a slow /api/run/config delays this line and nothing else.
     $('nextBody').innerHTML +=
-      '<p>If you have questions about the study, or would like anything ' +
-      'recorded about you removed, contact ' + (await contactWho()) + '.</p>';
+      plain('<p>If you have questions about the study, or would like anything ' +
+      'recorded about you removed, contact ' + (await contactWho()) + '.</p>');
   }
 
   let advancing = false;   // guards the ws-complete / End-button double-advance
@@ -1561,7 +1591,7 @@
   function takeVideoNotice() {
     const html = videoNotice;
     videoNotice = '';
-    return html;
+    return plain(html);
   }
 
   // `stoppedEarly`: the encounter is being left through the drop card's door
@@ -1651,10 +1681,9 @@
       // run is fine: offer its real next step instead of the exit with no
       // code that every other 409 gets.
       if (r && r.status === 409 && /does not match current encounter/.test(detail)) {
-        $('nextTitle').textContent = 'Your study moved on in another window';
-        $('nextBody').innerHTML =
-          '<p>This conversation was not counted, because your study had already moved on ' +
-          'in another tab or browser. Please keep to one window from here.</p>';
+        $('nextTitle').textContent = plain('Your study moved on in another window');
+        $('nextBody').innerHTML = plain('<p>This conversation was not counted, because your study had already moved on ' +
+          'in another tab or browser. Please keep to one window from here.</p>');
         $('nextBtn').textContent = 'Continue';
         $('nextBtn').style.display = 'inline-block';
         // Reloading kills a recording upload still in flight, and this
@@ -1750,10 +1779,10 @@
       // past).
       if (run.done) $('nextAlt').style.display = 'none';
       else {
-        $('nextAlt').textContent = 'Stop the study here';
+        $('nextAlt').textContent = plain('Stop the study here');
         $('nextAlt').style.display = 'inline-block';
         $('nextAlt').onclick = () => stopTheStudy(
-          'Stop the study here? You will not go on to the remaining conversations.', $('nextAlt'));
+          plain('Stop the study here? You will not go on to the remaining conversations.'), $('nextAlt'));
       }
       showOverlay($('nextOverlay'));
       let outcome = await Promise.race([
@@ -1807,12 +1836,11 @@
       $('nextTitle').textContent = stoppedEarly
         ? `Conversation ${run.position - 1} of ${run.total} stopped early`
         : `Conversation ${run.position - 1} of ${run.total} complete`;
-      $('nextBody').innerHTML =
-        (stoppedEarly
+      $('nextBody').innerHTML = plain((stoppedEarly
           ? '<p>That conversation could not be finished. What was recorded of it is ' +
             'kept, and the study team can see that it stopped early.</p>'
           : '<p>That conversation is finished.</p>') +
-        takeVideoNotice() + PRESS_NEXT;
+        takeVideoNotice() + PRESS_NEXT);
       $('nextBtn').style.display = 'none';
       showOverlay($('nextOverlay'));
       tellSurvey('conversation_complete', {
@@ -1822,14 +1850,13 @@
     $('nextTitle').textContent = stoppedEarly
       ? `Conversation ${run.position - 1} of ${run.total} stopped early`
       : `Conversation ${run.position - 1} of ${run.total} complete`;
-    $('nextBody').innerHTML =
-      (stoppedEarly
+    $('nextBody').innerHTML = plain((stoppedEarly
         ? '<p>That conversation could not be finished. What was recorded of it is ' +
           'kept, and the study team can see that it stopped early. Ready for the ' +
           'next one?</p>'
         : '<p>That conversation is finished. Ready for the next one?</p>') +
       takeVideoNotice() +
-      runStepsHtml(0);
+      runStepsHtml(0));
     $('nextBtn').textContent = `Start conversation ${run.position} of ${run.total}`;
     $('nextBtn').style.display = 'inline-block';
     $('nextBtn').onclick = () => {
@@ -2064,6 +2091,7 @@
     else if (mail) who = `the research team at ${mail}`;
     else if (name) who = `${esc(name)}, the researcher for this study`;
     if (!who) who = 'the study team, using the contact details in the survey that sent you here';
+    who = plain(who);
     return who;
   }
 
@@ -2305,7 +2333,7 @@
         '<div class="actions"><button id="errRetry">Retry</button></div></div>';
       document.body.appendChild(ov);
     }
-    ov.querySelector('#errBody').textContent = msg;
+    ov.querySelector('#errBody').textContent = plain(msg);
     const btn = ov.querySelector('#errRetry');
     btn.style.display = retryFn ? 'inline-block' : 'none';
     btn.onclick = async () => { hideOverlay(ov); if (retryFn) await retryFn(); };
@@ -3158,6 +3186,7 @@
   }
   let gateNoteTimer = null, gateNoteClose = null, gateNoteCopy = null;
   function showGateNote(text) {
+    text = plain(text);
     const n = $('gateNote');
     n.textContent = text;
     // Setting the text took the close control away; put it back.
@@ -3338,6 +3367,7 @@
   // the same lines: a system message wearing the participant's name is a
   // falsified turn, which is worse than an ugly one.
   function appendNotice(text) {
+    text = plain(text);
     const el = document.createElement('div');
     el.className = 'system-note';
     el.textContent = text;
@@ -3397,7 +3427,7 @@
     captureNote.kind = kind;
     // The message is the element's own text, so the note reads as one
     // sentence wherever it is read back from.
-    captureNote.el.textContent = CAPTURE_MESSAGES[kind] || CAPTURE_MESSAGES.denied;
+    captureNote.el.textContent = plain(CAPTURE_MESSAGES[kind] || CAPTURE_MESSAGES.denied);
     // And the way out, which is not a withdrawal (issue #41): the only other
     // control on this screen was Start, and on a run link "Stop and leave the
     // study" — so somebody whose headset would not work had to withdraw to get
@@ -3444,8 +3474,7 @@
     const camera = kind === 'camera';
     const what = camera ? 'camera' : 'microphone';
     $('micHelpTitle').textContent = `If your ${what} will not work`;
-    $('micHelpBody').innerHTML =
-      (camera
+    $('micHelpBody').innerHTML = plain((camera
         ? '<p>Every conversation is recorded on video, so they cannot go ahead without a ' +
           'working camera. This is not something you did wrong.</p>'
         : '<p>The conversations are spoken out loud, so they cannot go ahead without a ' +
@@ -3459,7 +3488,7 @@
         ? ' Finishing this way is not the same as stopping the study: we note that your ' +
           `${what} did not work, not that you chose to stop.`
         : '') +
-      '</p>';
+      '</p>');
     $('micHelpContact').textContent = '';
     $('micHelpLeave').disabled = false;
     $('micHelpBack').onclick = () => { hideOverlay($('micHelpOverlay')); };
@@ -5669,12 +5698,11 @@
     // Each card says which door it is offering and why, because a participant
     // reading it has just lost a conversation and is deciding what to press.
     if (exhausted && canSkip) {
-      $('dropText').innerHTML =
-        '<b>This is not working at the moment.</b> It stopped twice before the '
+      $('dropText').innerHTML = plain('<b>This is not working at the moment.</b> It stopped twice before the '
         + 'conversation could get going, so it will not be tried a third time. '
         + 'This is not something you did, and you have not lost your place in the '
         + 'study or anything you have already done. You can go on without this '
-        + 'conversation; the study team can see that it did not run.';
+        + 'conversation; the study team can see that it did not run.');
       $('dropReconnect').style.display = 'none';
       showFailureExit(true);
     } else if (exhausted) {
@@ -5685,22 +5713,20 @@
       // sealing the participant on a card with nothing to press, and the card
       // says to tell the study team. A retry that cannot work yet is still a
       // door; a card with none is the failure this function exists to prevent.
-      $('dropText').innerHTML =
-        '<b>This is not working at the moment.</b> It stopped twice before the '
+      $('dropText').innerHTML = plain('<b>This is not working at the moment.</b> It stopped twice before the '
         + 'conversation could get going. This is not something you did, and you '
         + 'have not lost your place in the study or anything you have already done. '
         + 'Please tell the study team using the contact below. You can try again '
-        + 'in a few minutes.';
+        + 'in a few minutes.');
       $('dropReconnect').style.display = '';
       $('dropReconnect').textContent = 'Try again';
       showFailureExit(true);
     } else if (fatal) {
-      $('dropText').innerHTML =
-        '<b>This conversation could not continue.</b> Something on our side stopped it '
+      $('dropText').innerHTML = plain('<b>This conversation could not continue.</b> Something on our side stopped it '
         + 'before the conversation got going. It is not something you did, and you '
         + 'have not lost your place in the study. You can try once more; if it stops '
         + 'again, you will be able to go on without it'
-        + (canSkip ? ', or you can go on now' : '') + '.';
+        + (canSkip ? ', or you can go on now' : '') + '.');
       $('dropReconnect').style.display = '';
       $('dropReconnect').textContent = 'Try once more';
       showFailureExit(false);
@@ -5732,8 +5758,7 @@
       // Reconnect stays first, because a wifi blip twice is still a wifi blip,
       // but somebody whose conversation keeps dropping is told they may go on
       // without it rather than being handed the same button a fourth time.
-      $('dropText').innerHTML =
-        (why ? why.lead
+      $('dropText').innerHTML = plain((why ? why.lead
              : '<b>Connection lost.</b> Your conversation was interrupted. Press Reconnect '
                + 'to carry on: ')
         + 'this conversation will start again from the beginning, and you '
@@ -5748,7 +5773,7 @@
                   ? 'you can go on without it, what was recorded of it '
                     + 'is kept and the study team can see it stopped early.'
                   : 'please tell the study team using the contact below.')
-            : '');
+            : ''));
       $('dropReconnect').textContent = 'Reconnect';
       if (repeated) showFailureExit(false);
     }
@@ -5773,12 +5798,13 @@
     return !!(runId && run && !run.done && sessionId);
   }
 
-  function skipDoorLabel() {
+  function skipDoorWords() {
     if (!run) return 'Go on without this conversation';
     return run.position < run.total
       ? `Go on to conversation ${run.position + 1} of ${run.total} without this one`
       : 'Finish the study without this conversation';
   }
+  function skipDoorLabel() { return plain(skipDoorWords()); }
 
   // The door from the drop card to the rest of the run. The dropped session
   // is what the run advances on — the same call a finished encounter makes,
@@ -6219,7 +6245,7 @@
       $(btn).textContent = label;
     });
     ['micHelp', 'spkHelp', 'camHelp'].forEach(id => $(id).classList.remove('show'));
-    $('micHelp').textContent = MIC_CHECK_HELP.quiet;
+    $('micHelp').textContent = plain(MIC_CHECK_HELP.quiet);
     $('micMeter').style.width = '0%';
     $('camPreview').style.display = 'none';
     $('audioCheckContinue').disabled = true;
@@ -6281,7 +6307,7 @@
           if (!canRecord) {
             stopCamera();
             $('camStatus').textContent = 'Cannot record video'; $('camStatus').className = 'status';
-            $('camHelp').textContent = 'This browser cannot record video. Please open the study link in an up-to-date Google Chrome.';
+            $('camHelp').textContent = plain('This browser cannot record video. Please open the study link in an up-to-date Google Chrome.');
             $('camHelp').classList.add('show');
             return;
           }
@@ -6358,7 +6384,7 @@
               // Put the markup's own help back: an earlier attempt that failed
               // for a different reason left its own explanation here, and the
               // one thing worse than no help is the previous attempt's.
-              $('micHelp').textContent = MIC_CHECK_HELP.quiet;
+              $('micHelp').textContent = plain(MIC_CHECK_HELP.quiet);
               $('micHelp').classList.add('show');
               // Stop on this branch too. Eight seconds of silence is an answer,
               // and leaving the microphone open after delivering it is the same
@@ -6388,7 +6414,7 @@
           // rather than guessing a second time.
           const kind = captureKindFor(e);
           $('micStatus').textContent = MIC_CHECK_STATUS[kind] || MIC_CHECK_STATUS.denied;
-          $('micHelp').textContent = MIC_CHECK_HELP[kind] || MIC_CHECK_HELP.denied;
+          $('micHelp').textContent = plain(MIC_CHECK_HELP[kind] || MIC_CHECK_HELP.denied);
           $('micHelp').classList.add('show');
           // getUserMedia can reject after granting some tracks, and a rejection
           // does not unwind whatever was already assigned above it.

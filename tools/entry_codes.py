@@ -3,7 +3,7 @@
 
     export RF_KEY=...   # the researcher key; sent as a header, never in a URL
     python tools/entry_codes.py add pilot 5        # five new codes, links printed
-    python tools/entry_codes.py add internal 3 --prefix INT
+    python tools/entry_codes.py add internal 3      # INT- codes, reusable
     python tools/entry_codes.py return-url pilot 'https://...'
     python tools/entry_codes.py list
     python tools/entry_codes.py remove PLT-XXXXXX
@@ -49,7 +49,6 @@ def main(argv=None) -> int:
     add = sub.add_parser("add")
     add.add_argument("label", choices=entry_codes.LABELS)
     add.add_argument("count", type=int, nargs="?", default=1)
-    add.add_argument("--prefix", default="PLT")
     sub.add_parser("list")
     rm = sub.add_parser("remove")
     rm.add_argument("code")
@@ -73,7 +72,7 @@ def main(argv=None) -> int:
     if args.cmd == "add":
         made = []
         while len(made) < args.count:
-            code = entry_codes.new_code(args.prefix.upper())
+            code = entry_codes.new_code(entry_codes.PREFIXES[args.label])
             if code not in doc["codes"]:
                 doc["codes"][code] = args.label
                 made.append(code)

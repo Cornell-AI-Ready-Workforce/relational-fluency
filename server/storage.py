@@ -1103,9 +1103,10 @@ def _withdrawal_for_code(code: Optional[str]) -> Optional[Dict[str, Any]]:
 
         return runs.participant_withdrawal(code)
     except Exception as e:  # noqa: BLE001, the mint must still happen
+        from .entry_codes import redact
         log.warning("could not check whether participant key %r has withdrawn "
                     "(%s: %s); the capture gate asks again at socket open",
-                    code, type(e).__name__, e)
+                    redact(code), type(e).__name__, e)
         return None
 
 
@@ -1134,10 +1135,11 @@ def create_participant(code: str, *, run_id: Optional[str] = None,
     prior = _withdrawal_for_code(code)
     if prior:
         rec["withdrawn"] = dict(prior)
+        from .entry_codes import redact
         log.warning(
             "minted participant record %s for a participant key (%r) that has "
             "already withdrawn; the record carries the withdrawal, so the "
-            "capture socket refuses it.", pid, code)
+            "capture socket refuses it.", pid, redact(code))
     dest = PARTICIPANTS_DIR / f"{pid}.json"
     tmp = PARTICIPANTS_DIR / f"{pid}.json.tmp"
     tmp.write_text(json.dumps(rec, indent=2), encoding="utf-8")

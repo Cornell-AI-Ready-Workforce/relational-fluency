@@ -36,6 +36,7 @@ from .build_info import build_sha
 from .engine import DEFAULT_MODEL
 from .scenarios import list_scenarios, load_scenario
 from .session import registry
+from . import entry_codes
 from .storage import (
     create_participant, get_participant, init_storage, missing_required_env,
     participant_withdrawal, record_withdrawal,
@@ -75,6 +76,8 @@ ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", _DEFAULT_ALLOWED)
 # hostnames, so calls from the participant page are cross-origin.
 _DEFAULT_ORIGINS = f"https://{APP_HOST},http://localhost:{os.getenv('PORT', '8765')},http://127.0.0.1:{os.getenv('PORT', '8765')}"
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", _DEFAULT_ORIGINS).split(",") if o.strip()]
+
+entry_codes.hide_codes_in_logs()
 
 app = FastAPI(title="Relational Fluency Platform")
 
@@ -1244,11 +1247,12 @@ async def _enter_study(arm: Optional[str], p: dict):
 
     from . import runs
 
-    # A listed invite code on a study link is still that code: it goes through
-    # /join's door and gets the list's label, never "study".
-    listed = _listed_code(pid or participant_id or participantId or PROLIFIC_PID)
-    if listed:
-        return await _enter_coded(listed, p)
+    # An invite code on a study link is still that code: it goes through
+    # /join's door, which gives it the list's label or says the link is not
+    # active. It is never "study".
+    invite = _invite_code_in(participant_id, pid, participantId, PROLIFIC_PID)
+    if invite:
+        return await _enter_coded(invite, p)
 
     arm_name = (arm or "full")
 
@@ -1732,19 +1736,23 @@ def _cross_link_arms(prior: dict, current: dict, arm_name: str, runs) -> None:
 
 # --- Invite links (server/entry_codes.py) ---
 
-def _listed_code(raw: Optional[str]) -> Optional[str]:
-    """`raw` as a listed invite code, or None. An unreadable list answers None
-    so the study's own links carry on; /join refuses in that case."""
+def _invite_code_in(participant_id: Optional[str], *keys: Optional[str]) -> Optional[str]:
+    """The invite code a study link is carrying, or None.
+
+    Asked by shape, not by the list, so a removed or mistyped code is stopped
+    too. Also looks behind a participant record id, which is what is left in
+    the address bar of an invited person's page.
+    """
     from . import entry_codes
 
-    code = entry_codes.normalize(raw)
-    if not code:
-        return None
-    try:
-        return code if code in entry_codes.load()["codes"] else None
-    except entry_codes.ListUnreadable as e:
-        print(f"  WARNING: the invite code list is unreadable: {e}")
-        return None
+    for raw in (*keys, participant_id):
+        if entry_codes.is_invite(raw):
+            return raw
+    if participant_id:
+        code = (get_participant(participant_id) or {}).get("code")
+        if entry_codes.is_invite(code):
+            return code
+    return None
 
 
 def _plain_page(heading: str, text: str, status: int) -> HTMLResponse:
@@ -1755,6 +1763,26 @@ def _plain_page(heading: str, text: str, status: int) -> HTMLResponse:
         '</head><body style="font:16px/1.5 system-ui,sans-serif;max-width:34rem;'
         f'margin:12vh auto;padding:0 1.25rem"><h1>{heading}</h1><p>{text}</p></body></html>',
         status_code=status)
+
+
+def _inactive_link():
+    return _plain_page("This link isn’t active",
+                       "Check that you opened the whole link you were sent, or ask "
+                       "the person who sent it for a new one.", 404)
+
+
+def _code_was_removed(run_id: str) -> bool:
+    """Is this an invite run whose code has since been taken off the list?"""
+    from . import entry_codes, runs
+
+    doc = runs.get(run_id)
+    if not doc or not runs.is_coded(doc):
+        return False
+    try:
+        listed = entry_codes.load()
+    except entry_codes.ListUnreadable:
+        return False  # do not end a call in progress over a damaged file
+    return str(doc.get("participant_id")) not in listed["codes"]
 
 
 async def _enter_coded(raw: Optional[str], p: dict):
@@ -1785,13 +1813,17 @@ async def _enter_coded(raw: Optional[str], p: dict):
     code = entry_codes.normalize(raw)
     label = listed["codes"].get(code)
     if label is None:
-        return _plain_page("This link is not recognised",
-                           "Check that you opened the whole link you were sent.", 404)
+        return _inactive_link()
     if not runs.is_joinable_survey_response(qid):
         qid = None
 
     # No await between looking and creating, so two quick opens make one run.
     run = runs.find_for_participant(code, arm=runs.CODED_ARM)
+    # A team code can be used again once its call is over; a pilot code cannot,
+    # and somebody who withdrew is not started again.
+    if (run is not None and label == "internal" and run.get("cohort") == "internal"
+            and run["index"] >= len(run["scenarios"]) and not run.get("withdrawn")):
+        run = None
     if run is None:
         run = runs.create_coded(code, listed["scenario"], cohort=label, qualtrics_id=qid)
     elif qid and run.get("qualtrics_id") != qid:
@@ -1808,7 +1840,9 @@ async def _enter_coded(raw: Optional[str], p: dict):
             code=code, run_id=run["run_id"], cohort=run["cohort"])
         runs.save(run)
 
-    q = f"?run={run['run_id']}&participant_id={run['participant_record_id']}"
+    # invite=1 only picks the page's wording, for the screens drawn before the
+    # run has loaded. The label is the run's.
+    q = f"?run={run['run_id']}&participant_id={run['participant_record_id']}&invite=1"
     if key and PARTICIPANT_KEY_REQUIRED:
         q += f"&key={key}"
     return RedirectResponse(url=f"/v2{q}", status_code=303)
@@ -1885,10 +1919,14 @@ async def start_run_confirmed(p: dict = Depends(entry_params)):
 
 
 @app.get("/v2", response_class=HTMLResponse)
-async def v2_page(scenario: Optional[str] = None, key: Optional[str] = None):
+async def v2_page(scenario: Optional[str] = None, key: Optional[str] = None,
+                  run: Optional[str] = None):
     """Zoom-like multi-agent voice UI. Works for both single-agent and group
     scenarios (single-agent just shows one tile)."""
     check_participant(key)
+    # A refreshed tab keeps /v2?run=..., so removing a code closes that too.
+    if run and _code_was_removed(run):
+        return _inactive_link()
     return (STATIC_DIR / "v2.html").read_text(encoding="utf-8")
 
 
@@ -2254,8 +2292,8 @@ def _record_is_this_arrival(record_id: str, pkey: Optional[str],
     if run is not None and run.get("participant_record_id") == record_id:
         return True
     print(f"  WARNING: entry link presented participant record {record_id} "
-          f"(minted under key {rec.get('code')!r}) beside participant key "
-          f"{pkey!r}. Ignoring the record: it belongs to someone else, and "
+          f"(minted under key {entry_codes.redact(rec.get('code'))!r}) beside participant key "
+          f"{entry_codes.redact(pkey)!r}. Ignoring the record: it belongs to someone else, and "
           f"acting on it would apply that person's state to this arrival.")
     return False
 
@@ -2493,7 +2531,7 @@ def _records_for_participant_key(pkey: Optional[str]) -> set:
         files = sorted(PARTICIPANTS_DIR.glob("*.json"))
     except OSError as e:
         print(f"  WARNING: could not list participant records while stopping "
-              f"the encounters of participant key {pkey!r}: "
+              f"the encounters of participant key {entry_codes.redact(pkey)!r}: "
               f"{type(e).__name__}: {e}")
         return out
     for f in files:
@@ -2703,6 +2741,9 @@ async def api_run_create(request: Request, key: Optional[str] = None):
     # Anything else is treated as absent rather than handed to the validator.
     raw = body.get("participant_id")
     raw_key = raw if isinstance(raw, str) else None
+    from . import entry_codes
+    if entry_codes.is_invite(raw_key):
+        raise HTTPException(400, "that is an invite code; it opens through /join")
     pkey, key_status = runs.normalize_participant_key(raw_key)
     if pkey is None:
         # Same trade as /start: the caller is not turned away, but the run is
@@ -3380,7 +3421,7 @@ async def api_run_withdraw(run_id: str, payload: Optional[dict] = None,
     if not _may_stop_run(existing, pid, key):
         print(
             f"  WARNING: a stop was POSTed for run {run_id} (participant key "
-            f"{existing.get('participant_id')!r}, record "
+            f"{entry_codes.redact(existing.get('participant_id'))!r}, record "
             f"{existing.get('participant_record_id') or 'none'}) by a caller "
             f"presenting participant record {pid or 'none'}, which does not "
             f"belong to that run. The run is left alone: ending it would end "
