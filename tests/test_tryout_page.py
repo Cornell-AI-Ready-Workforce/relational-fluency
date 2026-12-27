@@ -20,7 +20,9 @@ def test_the_page_is_off_unless_switched_on(monkeypatch):
 
 def test_every_picture_the_page_names_is_there():
     page = (ROOT / "server" / "tryout.html").read_text(encoding="utf-8")
-    named = set(re.findall(r"/static/[\w/.-]+\.(?:webp|png)", page))
-    named |= {f"/static/scenarios/{s}.webp" for s in ("S1A", "S2A", "S4A")}
-    assert len(named) > 8
-    assert not [n for n in named if not (ROOT / n.lstrip("/")).is_file()]
+    named = {f"tryout/{n}" for n in re.findall(r"img\('([\w-]+\.(?:webp|png))'", page)}
+    named |= {f"tryout/{n}.webp" for n in re.findall(r"over\('([\w-]+)'\)", page)}
+    named |= {f"tryout/{n}-back.webp" for n in re.findall(r"back\('(\w+)'\)", page)}
+    named |= set(re.findall(r'href="/static/(tryout/[\w-]+\.png)"', page))
+    assert len(named) > 24, sorted(named)
+    assert not [n for n in named if not (ROOT / "static" / n).is_file()]
