@@ -234,6 +234,13 @@ def s3a() -> None:
     back = read_out("s3a-back")
     for y in range(386, 410):  # the cabinet's top edge, straight across behind the woman
         back[y, 424:560] = rgb[y, 610]
+    # The framed picture hangs 270 px further left than in the source, so the
+    # card's arrow in the top right corner does not cover it.
+    frame = rgb[66:392, 1533:1858].copy()
+    frame[:, -14:] = frame[:, :14][:, ::-1]  # a leaf crosses its right side
+    wall = rgb[66:392, 1263:1533]
+    back[66:392, 1588:1858] = wall
+    back[66:392, 1263:1588] = frame
     save(back, "s3a-back")
 
     # Sky between the window frames: pale and cool. Buildings are darker.
