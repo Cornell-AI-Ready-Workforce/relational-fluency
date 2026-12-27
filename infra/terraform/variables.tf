@@ -129,3 +129,21 @@ variable "survey_return_url" {
   type        = string
   default     = ""
 }
+
+variable "tryout_enabled" {
+  description = "Serve the public practice page at /tryout. Its calls keep nothing."
+  type        = bool
+  default     = false
+}
+
+variable "tryout_max_calls" {
+  description = "Practice calls allowed at the same time."
+  type        = number
+  default     = 2
+}
+
+variable "tryout_daily_calls" {
+  description = "Practice calls allowed to start per UTC day."
+  type        = number
+  default     = 10
+}

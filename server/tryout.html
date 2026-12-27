@@ -75,8 +75,7 @@ dialog::backdrop { background:#1f3448b8 }
 .av { font-style:normal; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; font-size:13px; font-weight:700 }
 .note { font-size:14px; color:var(--body) }
 .x { position:absolute; top:14px; right:14px; z-index:3; width:36px; height:36px; border:0; border-radius:50%; background:var(--card); cursor:pointer; font-size:19px }
-.begin { border:0; border-radius:10px; padding:13px 30px; background:var(--accent); color:#fff; font:inherit; font-weight:650; line-height:1; cursor:pointer }
-.begin:disabled { opacity:.45; cursor:default }
+.begin { display:inline-block; text-decoration:none; border:0; border-radius:10px; padding:13px 30px; background:var(--accent); color:#fff; font:inherit; font-weight:650; line-height:1; cursor:pointer }
 
 /* Scenes are drawn in the illustration's own 2000 x 1125. Three depths shift with the mouse. */
 @property --mx { syntax:"<number>"; inherits:false; initial-value:0 }
@@ -369,8 +368,8 @@ function openSheet(s, from) {
       + `<div class="sbody">${lab(s)}<h2 id="sheet-title">${s.title}</h2><p class="sdesc">${s.desc}</p>`
       + `<div class="meta">${time}${chips(s)}</div>`
       + `<div class="who">${s.who.map(n => `<span><i class="av" aria-hidden="true">${n[0]}</i>${n}</span>`).join('')}</div>`
-      + `<p class="note">${s.note ? s.note + ' ' : ''}Nothing is recorded: no video, audio or transcript is saved. Voice and AI providers process your speech to run the call.</p>`
-      + '<button class="begin" type="button" disabled>Begin</button><p class="note">Calls are not connected yet.</p></div>';
+      + `<p class="note">${s.note ? s.note + ' ' : ''}This is a practice demo with AI characters. Nothing is saved: no video, audio or transcript. Voice and AI services process the audio during the call.</p>`
+      + `<a class="begin" href="/tryout/call?s=${s.id}">Begin</a></div>`;
     dialog.querySelector('.x').addEventListener('click', closeSheet);
     dialog.showModal();
   }, () => dialog.querySelector('.spic'));

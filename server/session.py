@@ -24,7 +24,7 @@ from .engine import AgentEngine, DEFAULT_MODEL
 from .persona import KNOB_NAMES, Persona
 from .scenarios import Branch, Scenario, load_scenario
 from .steering import SteeringController, band_label
-from .storage import SessionStore
+from .storage import NullStore, SessionStore
 
 if TYPE_CHECKING:
     from fastapi import WebSocket
@@ -63,6 +63,7 @@ class Session:
         participant_id: Optional[str] = None,
         capture_audio: bool = False,
         run_context: Optional[dict] = None,
+        keep_nothing: bool = False,
     ):
         self.id = new_session_id()
         # Which run (and therefore which cohort) this encounter belongs to,
@@ -129,7 +130,10 @@ class Session:
         # on session_start as `text_model`, and realtime_session_started
         # still records the voice model per encounter as before.
         self.realtime_model: str = _realtime_model_name() if capture_audio else ""
-        self.store = SessionStore(
+        # A public tryout call keeps nothing at all.
+        if keep_nothing and self.director:
+            self.director.log_detail = False
+        self.store = NullStore() if keep_nothing else SessionStore(
             self.id,
             scenario=self.scenario.id,
             model=self.realtime_model or self.model,

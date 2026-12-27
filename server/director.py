@@ -458,7 +458,9 @@ class Director:
         detail = redact_key(detail)
         log.warning(
             "director %s, falling back to %s (model=%s): %s",
-            reason, agent_id, self.model, detail,
+            reason, agent_id, self.model,
+            # A tryout call's words stay out of the server log.
+            detail if getattr(self, "log_detail", True) else "(hidden)",
         )
         if self._on_event is not None:
             try:

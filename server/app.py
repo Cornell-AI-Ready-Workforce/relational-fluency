@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import functools
 import json
 import mimetypes
@@ -15,6 +16,7 @@ import secrets
 import time
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlsplit
 
 import zipfile
 
@@ -35,8 +37,8 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from .build_info import build_sha
 from .engine import DEFAULT_MODEL
 from .scenarios import list_scenarios, load_scenario
-from .session import registry
-from . import entry_codes
+from .session import Session, registry
+from . import entry_codes, tryout
 from .storage import (
     create_participant, get_participant, init_storage, missing_required_env,
     participant_withdrawal, record_withdrawal,
@@ -3621,17 +3623,28 @@ async def evidence_page(key: Optional[str] = None):
     return (STATIC_DIR / "evidence.html").read_text(encoding="utf-8")
 
 
-def _tryout_enabled() -> bool:
-    """The public tryout page is off unless this deployment switches it on."""
-    return os.getenv("TRYOUT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+def _tryout_html(name: str) -> str:
+    # Kept out of static/, which is served whether or not the tryout is on.
+    if not tryout.enabled():
+        raise HTTPException(404, "Not Found")
+    return (ROOT_DIR / "server" / name).read_text(encoding="utf-8")
 
 
 @app.get("/tryout", response_class=HTMLResponse)
 async def tryout_page():
-    # Kept out of static/, which is served whether or not this is on.
-    if not _tryout_enabled():
+    return _tryout_html("tryout.html")
+
+
+@app.get("/tryout/call", response_class=HTMLResponse)
+async def tryout_call_page():
+    return _tryout_html("tryout_call.html")
+
+
+@app.get("/tryout/api/brief/{scenario_id}")
+async def tryout_brief(scenario_id: str):
+    if not tryout.enabled() or scenario_id not in tryout.SCENARIOS:
         raise HTTPException(404, "Not Found")
-    return (ROOT_DIR / "server" / "tryout.html").read_text(encoding="utf-8")
+    return tryout.brief(load_scenario(scenario_id, ""))
 
 
 @app.get("/demo", response_class=HTMLResponse)
@@ -4453,6 +4466,54 @@ async def ws_participant_voice(
             pass
     finally:
         registry.drop(session.id)
+
+
+@app.websocket("/ws/tryout")
+async def ws_tryout(ws: WebSocket, scenario: str = Query(...)):
+    """A public practice call. No participant, run or saved session: it is
+    never in the registry, so no researcher view or export can reach it."""
+    origin = urlsplit(ws.headers.get("origin", "")).netloc
+    if (not tryout.enabled() or scenario not in tryout.SCENARIOS
+            or not origin or origin != ws.headers.get("host")):
+        await ws.close(code=4403)
+        return
+    await ws.accept()
+    full = tryout.claim()
+    if full:
+        await ws.send_json({"type": "busy", "reason": full})
+        await ws.close(code=4429)
+        return
+    session = None
+    try:
+        session = Session(scenario, capture_audio=True, keep_nothing=True,
+                          run_context={"cohort": "demo", "no_minimum": True})
+        session.participant_ws = ws
+        await ws.send_json({
+            "type": "session",
+            "cohort": session.cohort,
+            "cast": [{"id": a.id, "name": a.name} for a in session.scenario.cast],
+        })
+        runner = RealtimeVoiceSessionRunner(session, ws)
+        try:
+            await asyncio.wait_for(runner.run(), timeout=tryout.MAX_SECONDS)
+        except asyncio.TimeoutError:
+            await ws.send_json({"type": "encounter_complete", "reason": "ceiling"})
+        await ws.close()
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:  # noqa: BLE001
+        # The type only: a message can carry a key, or words that were said.
+        print(f"  WARNING: a tryout call failed ({type(e).__name__})")
+        try:
+            await ws.send_json({"type": "error"})
+            await ws.close()
+        except Exception:  # noqa: BLE001 - the visitor has already gone
+            pass
+    finally:
+        if session is not None:
+            session._closed = True
+            session.cancel_auto_steer()
+        tryout.release()
 
 
 # --- Researcher ---
