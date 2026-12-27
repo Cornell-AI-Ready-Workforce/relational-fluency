@@ -987,7 +987,7 @@
         <li><b>Stay in the scenario.</b> If the conversation drifts toward your
         real situation, steer it back to the fictional one.</li>
       </ul>
-      <p>If something personal slips out by accident, that's okay, just keep
+      <p id="fictionData">If something personal slips out by accident, that's okay, just keep
       going. We remove personal details from transcripts before we analyze or
       share anything, and the AI partner is instructed not to ask follow-up
       questions about personal disclosures.</p>
@@ -1060,7 +1060,7 @@
         <div class="status" id="spkStatus" role="status">Not tested</div>
       </div>
       <div class="check-row">
-        <div class="what"><b>3. Your camera</b><span>Every conversation is recorded on video. Turn the camera on and check you can see yourself.</span>
+        <div class="what"><b id="camName">3. Your camera</b><span id="camWhy">Every conversation is recorded on video. Turn the camera on and check you can see yourself.</span>
           <video id="camPreview" autoplay muted playsinline style="display:none;width:160px;height:120px;border-radius:8px;background:#000;margin-top:8px"></video>
           <div class="check-help" id="camHelp">We couldn’t start your camera. Check that no other app is using it, that it is plugged in, and try again.</div>
         </div>
@@ -1198,7 +1198,13 @@
 <footer class="build-tag" id="buildTag" style="display:none"></footer>
 
 <script>
-  const params = new URLSearchParams(location.search);
+  // The public tryout serves this same page at /tryout/call. A demo call is this
+  // page with nothing kept, so only the scenario is read from that address: no
+  // run, participant record, key or launch. Everything marked DEMO below is
+  // inert on every other address.
+  const DEMO = location.pathname === '/tryout/call';
+  const asked = new URLSearchParams(location.search);
+  const params = DEMO ? new URLSearchParams({ scenario: asked.get('scenario') || 'S1A' }) : asked;
   // A run serves four encounters from one URL: ?run=<id> resolves to whichever
   // encounter the participant is on, so a refresh or a rejoin lands correctly.
   const runId = params.get('run');
@@ -1230,7 +1236,7 @@
     ['your study record', 'you'],
   ];
   function plain(text) {
-    if (params.get('invite') !== '1' && !(run && run.coded)) return text;
+    if (!DEMO && params.get('invite') !== '1' && !(run && run.coded)) return text;
     return PLAIN_WORDS.reduce((s, [study, invite]) => s.split(study).join(invite), String(text));
   }
   // A bare /v2 (no ?scenario and no ?run) opens the first study scenario. The
@@ -1483,6 +1489,7 @@
     // network call that may not answer.
     closing = true;   // this surface owns the overlay now; nothing may repaint over it
     hideOverlay($('situationOverlay'));
+    if (DEMO) { showDemoEnd(); return; }
     $('nextTitle').textContent = plain(title);
     $('nextBody').innerHTML = plain(bodyHtml) +
       (code ? `<p>Your code so far is <b class="code">${esc(code)}</b>. Take it back to ` +
@@ -1606,7 +1613,21 @@
   // ended (#183), so a tester carried on talking to a room that had gone
   // (#181). This card covers the page the moment the conversation ends, by
   // the button or by the hard stop, and says what happened.
+  // The demo's only closing screen: thank you, and back to the tryout page.
+  function showDemoEnd(title = 'Thank you',
+                       words = 'Your practice conversation has ended. Nothing from it was saved.') {
+    closing = true;
+    $('nextTitle').textContent = title;
+    $('nextBody').innerHTML = `<p>${words}</p>`;
+    $('nextAlt').style.display = 'none';
+    $('nextBtn').textContent = 'Back to the tryout page';
+    $('nextBtn').style.display = 'inline-block';
+    $('nextBtn').onclick = () => { location.href = '/tryout'; };
+    showOverlay($('nextOverlay'));
+  }
+
   function showDirectEndCard() {
+    if (DEMO) { showDemoEnd(); return; }
     $('nextTitle').textContent = 'Conversation ended';
     $('nextBody').innerHTML =
       '<p>This conversation has ended. The characters can no longer hear you, ' +
@@ -2074,6 +2095,8 @@
       const res = await fetch('/api/run/config' + keyParamFirst);
       if (res.ok) runCfg = await res.json();
     } catch (e) { /* contactPhrase has a wording for carrying no contact at all */ }
+    // A demo has no survey and no study contact.
+    if (DEMO) return { ...(runCfg || {}), return_url: '', contact_name: '', contact_email: '' };
     // An invite link has its own way back, or none; never the study's.
     if (run && run.coded) {
       return { ...(runCfg || {}), return_url: run.return_url || '', return_label: 'Return to the survey' };
@@ -2082,6 +2105,7 @@
   }
 
   function contactPhrase(cfg) {
+    if (DEMO) return 'whoever shared this demo with you';
     const c = cfg || {};
     const name = String(c.contact_name || '').trim();
     const email = String(c.contact_email || '').trim();
@@ -2153,7 +2177,8 @@
     // after the fictional-scenario acknowledgement, and the minted id goes
     // into the address bar (rememberParticipant), where a refresh reads it
     // back as `participantId` and skips this entirely.
-    if (participantId) return true;
+    // A demo visitor gets no record at all.
+    if (participantId || DEMO) return true;
     if (participantGate) return participantGate;
     participantGate = (async () => {
       try {
@@ -3896,12 +3921,15 @@
       // with. The confirm beacon and the participant's notice are both built
       // from this string, and "they never answered" is a different fact about a
       // wave from "there is no camera".
-      cameraFailReason = (e && (e.captureKind || e.name)) || 'unknown';
-      try { mediaStream.getTracks().forEach(t => t.stop()); } catch (e2) {}
-      mediaStream = null;
-      throw captureError('camera', 'camera required: ' + cameraFailReason);
+      // A demo records nothing, so it carries on without a camera.
+      if (!DEMO) {
+        cameraFailReason = (e && (e.captureKind || e.name)) || 'unknown';
+        try { mediaStream.getTracks().forEach(t => t.stop()); } catch (e2) {}
+        mediaStream = null;
+        throw captureError('camera', 'camera required: ' + cameraFailReason);
+      }
     }
-    if (mediaStream.getVideoTracks().length === 0) {
+    if (!DEMO && mediaStream.getVideoTracks().length === 0) {
       try { mediaStream.getTracks().forEach(t => t.stop()); } catch (e2) {}
       mediaStream = null;
       cameraFailReason = cameraFailReason || 'no_video_track';
@@ -4004,6 +4032,7 @@
       track.addEventListener('ended', () => {
         if (!started) return;   // ordinary teardown stops every track
         if (track.kind === 'video') {
+          if (DEMO) return;   // nothing was being captured
           if (!cameraFailReason) cameraFailReason = 'track_ended';
           noteNoCamera('The camera stopped part way through, so the rest of this conversation ' +
                        'was not captured on camera.');
@@ -4450,6 +4479,7 @@
 
   function startVideoRecording() {
     videoChunks = []; videoRecorder = null; noCameraNoted = false;
+    if (DEMO) return;   // nothing is recorded, so nothing can be uploaded
     if (!mediaStream || mediaStream.getVideoTracks().length === 0) {
       // A bare return here was the silence: the encounter ran perfectly, the
       // transcript filled, the characters answered, and the participant — who
@@ -5127,6 +5157,11 @@
           if (participantId) qs.set('participant_id', participantId);
           history.replaceState({}, '', '?' + qs);
         } catch {}
+      } else if (m.type === 'busy') {
+        endSession();
+        showDemoEnd('Please try again later', m.reason === 'daily'
+          ? 'The practice demo has reached its limit for today. Please come back tomorrow.'
+          : 'Someone else is trying it right now. Please try again in a few minutes.');
       } else if (m.type === 'awaiting_participant') {
         // The participant opens every conversation, 1:1 and rooms alike, and
         // again when they are moved on to somebody new (the researchers' rule
@@ -5565,7 +5600,9 @@
     // (it only honours a run that is this participant's own; see _run_context).
     const runParam = runId ? `&run=${encodeURIComponent(runId)}` : '';
     const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/participant/voice?scenario=${encodeURIComponent(scenario)}${pidParam}${runParam}${modelParam}${launchParam}${keyParam}`;
-    ws = new WebSocket(wsUrl);
+    ws = new WebSocket(DEMO
+      ? wsUrl.replace('/ws/participant/voice?', '/ws/tryout?')
+      : wsUrl);
     ws.binaryType = 'arraybuffer';
     ws.addEventListener('open', () => setMicMuted(false));
     ws.addEventListener('open', reportClientAudio);
@@ -5872,6 +5909,14 @@
     // on; when there is not, onConnectionDropped keeps the retry on the card,
     // so it is never left with nothing to press.
     $('dropDoors').appendChild(doors);
+    if (DEMO) {
+      const back = document.createElement('button');
+      back.className = 'secondary';
+      back.textContent = 'Back to the tryout page';
+      back.onclick = () => { location.href = '/tryout'; };
+      doors.appendChild(back);
+      return;
+    }
 
     contactWho().then(who => {
       const p = document.createElement('div');
@@ -6178,7 +6223,7 @@
       }
       $('brief').style.display = 'block';
       // A direct link has no run to number, so the chip names the scenario.
-      if (!run && d.id && $('runChip').style.display === 'none') {
+      if (!run && !DEMO && d.id && $('runChip').style.display === 'none') {
         $('runChip').textContent = d.id; $('runChip').style.display = 'inline-block';
       }
       // Render preview tiles so the user sees who they'll meet before pressing Start.
@@ -6211,6 +6256,7 @@
   // reminder on the situation card instead.
   const ACK_KEY = 'rf_fiction_ack';
   function needsFictionAck() {
+    if (DEMO) return true;   // "nothing is saved" is said before every demo call
     const scope = runId || scenario;
     try { return sessionStorage.getItem(ACK_KEY) !== scope; } catch { return true; }
   }
@@ -6260,7 +6306,7 @@
       const micOk = { v: false }, spkOk = { v: false }, camOk = { v: false };
       let spkPlays = 0;
       let testStream = null, testCtx = null, meterInt = null, micTimer = null, camStream = null;
-      const update = () => { $('audioCheckContinue').disabled = !(micOk.v && spkOk.v && camOk.v); };
+      const update = () => { $('audioCheckContinue').disabled = !(micOk.v && spkOk.v && (camOk.v || DEMO)); };
       // Release the microphone the moment the test has its answer.
       //
       // This used to happen only when the participant pressed Continue or Skip,
@@ -6304,7 +6350,7 @@
           });
           const canRecord = window.MediaRecorder && ['video/webm;codecs=vp8,opus', 'video/webm',
             'video/mp4;codecs=h264,aac', 'video/mp4'].some(t => MediaRecorder.isTypeSupported(t));
-          if (!canRecord) {
+          if (!canRecord && !DEMO) {
             stopCamera();
             $('camStatus').textContent = 'Cannot record video'; $('camStatus').className = 'status';
             $('camHelp').textContent = plain('This browser cannot record video. Please open the study link in an up-to-date Google Chrome.');
@@ -6493,7 +6539,21 @@
     });
   }
 
+  // No minimum, ten minutes, and the words on the two cards before a call that
+  // would otherwise say something is kept.
+  function setUpDemo() {
+    applyTiming({ no_minimum: true, max_seconds: 600 });
+    $('fictionData').textContent =
+      'This is a practice demo with AI characters. Nothing is saved: no video, audio or ' +
+      'transcript. Voice and AI services process the audio during the call.';
+    $('camName').textContent = '3. Your camera (optional)';
+    $('camWhy').textContent =
+      'Your camera is only shown on your own screen. Nothing is recorded.';
+    $('checkNote').textContent = 'Continue unlocks when your microphone and speakers have passed.';
+  }
+
   (async () => {
+    if (DEMO) setUpDemo();
     // Not awaited, and first: the build tag belongs on every screen this page
     // can end up on, a blocking error included, since that is the screen a
     // bug report is most often a picture of.

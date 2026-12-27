@@ -3623,28 +3623,25 @@ async def evidence_page(key: Optional[str] = None):
     return (STATIC_DIR / "evidence.html").read_text(encoding="utf-8")
 
 
-def _tryout_html(name: str) -> str:
-    # Kept out of static/, which is served whether or not the tryout is on.
+def _tryout_on() -> None:
     if not tryout.enabled():
         raise HTTPException(404, "Not Found")
-    return (ROOT_DIR / "server" / name).read_text(encoding="utf-8")
 
 
 @app.get("/tryout", response_class=HTMLResponse)
 async def tryout_page():
-    return _tryout_html("tryout.html")
+    # Kept out of static/, which is served whether or not the tryout is on.
+    _tryout_on()
+    return (ROOT_DIR / "server" / "tryout.html").read_text(encoding="utf-8")
 
 
 @app.get("/tryout/call", response_class=HTMLResponse)
-async def tryout_call_page():
-    return _tryout_html("tryout_call.html")
-
-
-@app.get("/tryout/api/brief/{scenario_id}")
-async def tryout_brief(scenario_id: str):
-    if not tryout.enabled() or scenario_id not in tryout.SCENARIOS:
+async def tryout_call_page(scenario: str = Query(...)):
+    """The participant's own page. It reads this address as a demo call."""
+    _tryout_on()
+    if scenario not in tryout.SCENARIOS:
         raise HTTPException(404, "Not Found")
-    return tryout.brief(load_scenario(scenario_id, ""))
+    return (STATIC_DIR / "v2.html").read_text(encoding="utf-8")
 
 
 @app.get("/demo", response_class=HTMLResponse)
@@ -4356,6 +4353,25 @@ async def _report_encounter_failure(session, kind: str, detail: str, *,
 
 # --- Participant: voice path ---
 
+def _session_frame(session: Session) -> dict:
+    """What the call page is told first, on a participant call and a demo call."""
+    return {
+        "type": "session",
+        "session_id": session.id,
+        "scenario": {
+            "id": session.scenario.id,
+            "title": session.scenario.title,
+            "intro": session.scenario.intro,
+            "mode": session.scenario.mode,
+        },
+        "cast": [
+            {"id": a.id, "name": a.name, "role": a.role, "photo": a.photo}
+            for a in session.scenario.cast
+        ],
+        "audio": {"sample_rate": 16000, "channels": 1, "encoding": "pcm_s16le"},
+    }
+
+
 @app.websocket("/ws/participant/voice")
 async def ws_participant_voice(
     ws: WebSocket,
@@ -4423,21 +4439,7 @@ async def ws_participant_voice(
             await _apply_launch_config(session, launch_cfg)
 
         session.participant_ws = ws
-        await ws.send_json({
-            "type": "session",
-            "session_id": session.id,
-            "scenario": {
-                "id": session.scenario.id,
-                "title": session.scenario.title,
-                "intro": session.scenario.intro,
-                "mode": session.scenario.mode,
-            },
-            "cast": [
-                {"id": a.id, "name": a.name, "role": a.role, "photo": a.photo}
-                for a in session.scenario.cast
-            ],
-            "audio": {"sample_rate": 16000, "channels": 1, "encoding": "pcm_s16le"},
-        })
+        await ws.send_json(_session_frame(session))
 
         # Every scenario runs as consecutive 1:1 conversations on Gemini Live,
         # the cast is played one character at a time, in order.
@@ -4488,11 +4490,8 @@ async def ws_tryout(ws: WebSocket, scenario: str = Query(...)):
         session = Session(scenario, capture_audio=True, keep_nothing=True,
                           run_context={"cohort": "demo", "no_minimum": True})
         session.participant_ws = ws
-        await ws.send_json({
-            "type": "session",
-            "cohort": session.cohort,
-            "cast": [{"id": a.id, "name": a.name} for a in session.scenario.cast],
-        })
+        # The id is never registered, so no route can find it.
+        await ws.send_json(_session_frame(session))
         runner = RealtimeVoiceSessionRunner(session, ws)
         try:
             await asyncio.wait_for(runner.run(), timeout=tryout.MAX_SECONDS)
@@ -4505,7 +4504,8 @@ async def ws_tryout(ws: WebSocket, scenario: str = Query(...)):
         # The type only: a message can carry a key, or words that were said.
         print(f"  WARNING: a tryout call failed ({type(e).__name__})")
         try:
-            await ws.send_json({"type": "error"})
+            await ws.send_json({"type": "error",
+                                "message": "The conversation could not continue."})
             await ws.close()
         except Exception:  # noqa: BLE001 - the visitor has already gone
             pass

@@ -86,11 +86,11 @@ def call(client, scenario="S3A", headers=HOST):
             return got
 
 
-def test_off_means_no_page_no_brief_and_no_call(client, monkeypatch):
+def test_off_means_no_page_and_no_call(client, monkeypatch):
     for value in (None, "0"):
         monkeypatch.delenv("TRYOUT_ENABLED", raising=False) if value is None \
             else monkeypatch.setenv("TRYOUT_ENABLED", value)
-        for path in ("/tryout", "/tryout/call?s=S3A", "/tryout/api/brief/S3A"):
+        for path in ("/tryout", "/tryout/call?scenario=S3A"):
             assert client.get(path).status_code == 404, path
         with pytest.raises(WebSocketDisconnect):
             call(client)
@@ -103,29 +103,37 @@ def test_only_the_four_scenarios_from_this_site(client):
                               ({"host": "127.0.0.1", "origin": "https://elsewhere.example"}, "S3A")):
         with pytest.raises(WebSocketDisconnect):
             call(client, scenario, headers)
-    assert client.get("/tryout/api/brief/CS2").status_code == 404
+    assert client.get("/tryout/call?scenario=CS2").status_code == 404
     assert Runner.seen == []
 
 
-def test_no_demo_screen_says_study(client):
-    for path in ("/tryout", "/tryout/call?s=S1A",
-                 *(f"/tryout/api/brief/{s}" for s in tryout.SCENARIOS)):
-        response = client.get(path)
-        assert response.status_code == 200, path
-        assert "study" not in response.text.lower(), path
+def test_the_demo_call_is_the_participant_page_itself(client):
+    """One file, so a change to the app reaches the demo."""
+    for scenario in tryout.SCENARIOS:
+        demo = client.get(f"/tryout/call?scenario={scenario}")
+        assert demo.status_code == 200
+        assert demo.text == client.get(f"/v2?scenario={scenario}").text
+
+
+def test_the_tryout_page_never_says_study(client):
+    assert "study" not in client.get("/tryout").text.lower()
 
 
 def test_the_server_labels_it_demo_and_keeps_nothing(client, data):
     got = call(client, "S1A")
     assert [m["type"] for m in got] == ["session", "ran"]
-    assert got[0]["cohort"] == "demo"
     session = Runner.seen[0]
+    # The page is told exactly what a participant call is told.
+    assert got[0] == app_module._session_frame(session)
+    assert [a["photo"] for a in got[0]["cast"]] == [a.photo for a in session.scenario.cast]
     assert session.cohort == "demo" and session.no_minimum
     assert type(session.store).__name__ == "NullStore"   # tests reload storage
     # The day's count is the only thing written: no session, audio or database.
     assert files(data) == ["tryout_calls.json"]
     assert set(json.loads((data / "tryout_calls.json").read_text(encoding="utf-8"))) == {"day", "calls"}
     assert session.id not in registry.list_ids()
+    assert client.post(f"/api/sessions/{session.id}/video/presign").status_code >= 400
+    assert files(data) == ["tryout_calls.json"]
 
 
 def test_every_other_session_is_still_saved(data):

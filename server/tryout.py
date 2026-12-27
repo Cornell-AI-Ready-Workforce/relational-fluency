@@ -1,4 +1,4 @@
-"""The public tryout: its switch, its two limits, and what a visitor is shown.
+"""The public tryout: its switch and its two limits.
 
 A tryout call is labelled "demo" by the server and keeps nothing (see
 storage.NullStore). The only thing written anywhere is how many calls have been
@@ -74,20 +74,3 @@ def claim() -> Optional[str]:
 def release() -> None:
     global _active
     _active = max(0, _active - 1)
-
-
-def brief(scenario) -> dict:
-    """What the call page shows before a call: the situation card only."""
-    briefing = getattr(scenario, "briefing", None) or {}
-    card = briefing.get("card") or {}
-    identity = briefing.get("identity") or {}
-    return {
-        "title": scenario.title,
-        "you": {"name": identity.get("name", ""), "role": identity.get("role", "")},
-        "situation": card.get("situation") or briefing.get("situation", ""),
-        "goal": briefing.get("goal", ""),
-        "assets": card.get("assets") or [],
-        "parts": card.get("parts") or [],
-        "note": card.get("note", ""),
-        "cast": [{"id": a.id, "name": a.name} for a in scenario.cast],
-    }
