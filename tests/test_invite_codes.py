@@ -512,8 +512,8 @@ def _study_sentences():
     import ast
     import re
 
-    js = re.search(r"<script>([\s\S]*)</script>",
-                   (ROOT / "static" / "v2.html").read_text(encoding="utf-8")).group(1)
+    page = (ROOT / "static" / "v2.html").read_text(encoding="utf-8")
+    js = page[page.index("<script>") + len("<script>"):page.rindex("</script>")]
     js = re.sub(r"/\*[\s\S]*?\*/", "", js)
     js = re.sub(r"(?m)^\s*//.*$", "", js)
     js = js[:js.index("const PLAIN_WORDS")] + js[js.index("function plain(text)"):]
