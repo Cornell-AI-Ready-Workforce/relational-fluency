@@ -139,7 +139,7 @@ variable "tryout_enabled" {
 variable "tryout_max_calls" {
   description = "Practice calls allowed at the same time."
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "tryout_daily_calls" {

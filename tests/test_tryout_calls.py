@@ -138,11 +138,11 @@ def test_every_other_session_is_still_saved(data):
         session.store.close()
 
 
-def test_two_calls_at_once(data, monkeypatch):
-    assert [tryout.claim(), tryout.claim(), tryout.claim()] == [None, None, "active"]
+def test_one_call_at_once(data, monkeypatch):
+    assert [tryout.claim(), tryout.claim()] == [None, "active"]
     tryout.release()
     assert tryout.claim() is None
-    monkeypatch.setenv("TRYOUT_MAX_CALLS", "3")
+    monkeypatch.setenv("TRYOUT_MAX_CALLS", "2")
     assert tryout.claim() is None
 
 
@@ -155,6 +155,7 @@ def test_ten_a_day_and_a_restart_does_not_reset_it(data, monkeypatch):
     assert tryout.claim() == "daily"
     monkeypatch.setenv("TRYOUT_DAILY_CALLS", "11")
     assert tryout.claim() is None
+    tryout.release()
     (data / "tryout_calls.json").write_text(json.dumps({"day": "2000-01-01", "calls": 99}), encoding="utf-8")
     monkeypatch.setattr(tryout, "_day", "")          # a new day
     assert tryout.claim() is None

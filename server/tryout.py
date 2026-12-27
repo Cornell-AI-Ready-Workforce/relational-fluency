@@ -6,7 +6,7 @@ started today, so that a restart does not reset the daily limit.
 
 Settings, read on every call:
   TRYOUT_ENABLED      off unless set to 1/true/yes/on
-  TRYOUT_MAX_CALLS    calls at once (default 2)
+  TRYOUT_MAX_CALLS    calls at once (default 1)
   TRYOUT_DAILY_CALLS  calls started per UTC day (default 10)
 """
 from __future__ import annotations
@@ -60,7 +60,7 @@ def claim() -> Optional[str]:
     used = _calls_today(day)
     if used >= _setting("TRYOUT_DAILY_CALLS", 10):
         return "daily"
-    if _active >= _setting("TRYOUT_MAX_CALLS", 2):
+    if _active >= _setting("TRYOUT_MAX_CALLS", 1):
         return "active"
     _active, _day, _today = _active + 1, day, used + 1
     try:
