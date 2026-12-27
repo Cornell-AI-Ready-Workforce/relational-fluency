@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
+from . import switch_check
 from .scenarios import Agent, Scenario
 
 V3_DIR = Path(__file__).parent.parent / "scenarios" / "v3"
@@ -744,6 +745,19 @@ def _render_prompt(spec: dict, key: str, agent: dict) -> str:
     return "\n".join(parts)
 
 
+def _switch_check(spec: dict) -> Optional[str]:
+    """The rule in server/switch_check.py this scenario turns on, or None. A
+    spec is hand-written, so a typo leaves it off and never costs the call.
+    One-to-one scenarios only: a room does not take it."""
+    rule = spec.get("switch_check")
+    if rule is None:
+        return None
+    if rule != switch_check.RULE or any(i.get("mode") == "group" for i in spec.get("interactions", [])):
+        log.warning("%s: switch_check ignored, unknown value or a group scenario", spec.get("id"))
+        return None
+    return rule
+
+
 def compile_scenario(scenario_id: str, participant_key: str = "") -> Scenario:
     spec = load_spec(scenario_id)
     # The participant plays an assigned character; the brief and the actors both
@@ -808,6 +822,7 @@ def compile_scenario(scenario_id: str, participant_key: str = "") -> Scenario:
     scenario.variant = spec["variant"]               # type: ignore[attr-defined]
     scenario.parallel_form = spec.get("parallel_form")  # type: ignore[attr-defined]
     scenario.briefing = _briefing(spec)                 # type: ignore[attr-defined]
+    scenario.switch_check = _switch_check(spec)         # type: ignore[attr-defined]
     return scenario
 
 

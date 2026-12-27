@@ -53,6 +53,7 @@ from typing import Optional
 import httpx
 import websockets
 
+from .. import switch_check
 from ..llm import gateway_api_key, gateway_base_url, setting
 from ..reply_trace import observe
 
@@ -411,10 +412,14 @@ class CascadeSocket:
 
     def __init__(self, *, voice: str = "", api_key: str = "",
                  http: Optional[httpx.AsyncClient] = None,
-                 session_id: Optional[str] = None) -> None:
+                 session_id: Optional[str] = None,
+                 switches=None) -> None:
         self.api_key = api_key or gateway_api_key()
         self.voice = voice
         self.session_id = session_id
+        # A scenario's switches (server/switch_check.py), or None for every
+        # scenario without them.
+        self.switches = switches
         self.instructions = ""
         self.tools: list = []
         # The process's shared gateway client (_shared_http) unless one is
@@ -671,6 +676,11 @@ class CascadeSocket:
                 it.pop("audio", None)
         self._emit({"type": "conversation.item.input_audio_transcription.completed",
                     "item_id": iid, "transcript": text})
+        if self.switches is not None and text != "[no speech]":
+            # Beside the reply, never in front of it.
+            self._spawn(self.switches.check(
+                self._http, f"{gateway_base_url().rstrip('/')}/v1/chat/completions",
+                self.api_key, [dict(i) for i in self.items]))
 
     async def _hear(self, pcm: bytes) -> str:
         from ..speech_check import _prompt as hear_prompt
@@ -756,6 +766,9 @@ class CascadeSocket:
             elif it["text"].strip():
                 role = it["role"] if it["role"] in ("user", "assistant", "system") else "user"
                 msgs.append({"role": role, "content": it["text"]})
+        if self.switches is not None:
+            line = switch_check.LINES[self.switches.state(self.items)]
+            msgs[0] = {"role": "system", "content": msgs[0]["content"] + "\n\n" + line}
         return msgs
 
     def _ensure_done(self, rid: str) -> None:

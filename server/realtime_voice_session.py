@@ -803,6 +803,7 @@ from .voice import turn_audio
 # A participant line that may be the transcriber's invention, heard again
 # (pipeline 2026-09-30a; gpt route). See _speech_check.
 from . import speech_check as _speech_check
+from . import switch_check
 
 if TYPE_CHECKING:
     from fastapi import WebSocket
@@ -1677,6 +1678,16 @@ class RealtimeVoiceSessionRunner:
             instructions=instructions, voice=voice, tools=[END_SEGMENT_TOOL],
         )
         rt.session_id = getattr(self.session, "id", None)
+        # The scenario's switches, if it has them. Held here, not on the
+        # session, so a reconnect does not turn them off again.
+        rt.switches = None
+        if (getattr(self.session.scenario, "switch_check", None)
+                and rt.capabilities.family == "cascade"):
+            if getattr(self, "_switches", None) is None:
+                self._switches = switch_check.Switches()
+                self.session.store.event("switch_check", rule=switch_check.RULE,
+                                         model=switch_check.CHECK_MODEL)
+            rt.switches = self._switches
         # From the first frame, not only once its pump starts (see
         # _pump_events): the transcript gate counts voiced audio per commit.
         rt.voiced_bar = self.vad.effective_threshold
