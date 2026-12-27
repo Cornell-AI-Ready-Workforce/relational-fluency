@@ -8128,7 +8128,15 @@ class RealtimeVoiceSessionRunner:
             return False
         return self.segment + 1 >= len(self.interactions)
 
+    def _no_minimum(self) -> bool:
+        """An invite-link call (server/entry_codes.py): no floor, and no
+        notice that one has passed. The automatic exits are still held to the
+        ceiling, so a character cannot end it early."""
+        return bool(getattr(self.session, "no_minimum", False))
+
     def _floor_open(self) -> bool:
+        if self._no_minimum():
+            return True
         from .storage import encounter_timing
         return self._floor_elapsed() >= encounter_timing()["min_seconds"]
 
@@ -8354,7 +8362,10 @@ class RealtimeVoiceSessionRunner:
         connect earlier than this clock, so End could unlock a second or two
         before the server's floor. `elapsed_s` lets it line its timer up."""
         from .storage import encounter_timing
-        await self._send({"type": "encounter_clock", **encounter_timing(),
+        timing = encounter_timing()
+        if self._no_minimum():
+            timing.update(min_seconds=0, no_minimum=True)
+        await self._send({"type": "encounter_clock", **timing,
                           "elapsed_s": round(self._encounter_elapsed(), 3)})
 
     async def _encounter_clock_tick(self) -> bool:
@@ -8369,7 +8380,7 @@ class RealtimeVoiceSessionRunner:
         if self._closed:
             return False
         elapsed = self._encounter_elapsed()
-        if not self._move_on_noted and self._floor_open():
+        if not self._move_on_noted and not self._no_minimum() and self._floor_open():
             self._move_on_noted = True
             self.session.store.event(
                 "move_on_open", elapsed_s=round(elapsed, 1),

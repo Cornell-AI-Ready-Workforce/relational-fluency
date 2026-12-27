@@ -60,7 +60,7 @@ flowchart LR
 - **Webcam video** goes to the same bucket, normally uploaded straight from the browser. It is never sent to a model.
 - **Better transcripts:** after a session, participant audio is transcribed again offline with `nto.gemini-3.8-flash`, which is more accurate than the live captions.
 - **Analysis database:** RDS Postgres, loaded from S3 by `tools/load_analysis_db.py`. S3 remains the record. The schema is in [`docs/db-schema.md`](docs/db-schema.md).
-- **Cohorts:** each run is tagged `study` (real participants), `internal` (team tests) or `unattributed` (real participants whose Qualtrics ID was missing). Check for `unattributed` runs early in every wave, because filtering to `study` alone hides them.
+- **Cohorts:** each run is tagged `study` (real participants), `internal` (team tests), `unattributed` (real participants whose Qualtrics ID was missing), `pilot` (invite links) or `demo` (reserved for an unrecorded tryout). Check for `unattributed` runs early in every wave, because filtering to `study` alone hides them.
 - **Retention:** recordings are kept until someone deletes them by hand (PI decision, 2026-09-17). Withdrawal requests are also handled by hand. See [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 - **Access:** the researcher key is the Secrets Manager secret `relational-fluency/agent-api-key`.
 

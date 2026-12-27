@@ -1670,13 +1670,16 @@ One row per run: `participant_id` (CloudResearch key), `qualtrics_id`,
 the `session_id` of every encounter it produced, which is the key into the
 encounter records, audio, and transcripts.
 
-There are **three** cohorts, not two:
+There are **five** cohorts:
 
 | `cohort` | What it holds |
 |---|---|
 | `study` | A real arrival whose participant key validated. This is the dataset. |
 | `internal` | Your own `/test` runs. Never participant data. |
 | `unattributed` | A **real participant** whose key did not arrive usably — the Qualtrics field was empty, still an unreplaced `${e://Field/…}` placeholder, or otherwise malformed. `/start` refuses to turn them away mid-study, so the run proceeds under a synthetic `unattributed_<hex>` id (`server/app.py`), with the reason in `participant_key_status` and what actually arrived kept on the run document as `raw_participant_key`. |
+
+| `pilot` | A person on an [invite link](#invite-links) labelled `pilot`. Recorded under `encounters/pilot/`. Never study data. |
+| `demo` | Reserved for an unrecorded public tryout. Nothing creates it yet. |
 
 So `?cohort=study` is the right filter for analysis, but it is the **wrong**
 filter for checking that a wave is going well: an `unattributed` run is a paid
@@ -1984,6 +1987,37 @@ The task reads the secret when it starts, so a later change to the value needs
 a new deployment (`aws ecs update-service ... --force-new-deployment`).
 Locally, set `SURVEY_COMPLETION_CODE` in `.env`.
 
+## Invite links
+
+One person, one link: `/join?code=<code>`. The code opens one call of one
+scenario (CS2 unless the list says otherwise), and the list decides its cohort,
+`pilot` or `internal`; nothing in the link can. Reopening or refreshing resumes
+the same call. There is no minimum length; the 10:00 stop still applies.
+
+A `pilot` code is single use: a finished call stays finished. An `internal` code
+starts a new call once the last one has ended. Codes start `PLT-` or `INT-`; one
+that is not on the list, on `/join` or `/start`, gets "This link isn't active"
+and never becomes a study run. The server's request log shows codes as `PLT-***`.
+
+The list is on the server's data disk, never in this repository. Manage it with
+`tools/entry_codes.py`, with the researcher key in `RF_KEY`; changes take effect
+at once, with no deploy:
+
+```bash
+python tools/entry_codes.py add pilot 5          # new codes, links printed
+python tools/entry_codes.py add internal 3
+python tools/entry_codes.py return-url pilot 'https://…'   # "Return to the survey"
+python tools/entry_codes.py list
+python tools/entry_codes.py remove <code>        # the link stops working
+```
+
+In a survey, pipe each person's code and the response id:
+`…/join?code=${e://Field/code}&qid=${e://Field/ResponseID}`. The return button
+adds `run`, `pid` (their code), `code` (a per-run completion code) and `qid`.
+
+Pilot transcripts for scoring, one file per call, named by code:
+`python tools/export_pilot_transcripts.py` (read-only; writes `data/pilot-export/`).
+
 ## Analysis database
 
 The schema in [`db-schema.sql`](db-schema.sql) runs as **RDS Postgres 16**,
@@ -2027,8 +2061,12 @@ step 3's plan should change only the security group.
 
 ### Loading (whoever runs the refresh)
 
+A database built before the `pilot` and `demo` cohorts needs
+[`db-migrations/2026-12-pilot-demo-cohorts.sql`](db-migrations/2026-12-pilot-demo-cohorts.sql)
+once, as `rf_admin`. Exclude `pilot/*` and `demo/*` when copying `encounters/`.
+
 ```bash
-aws s3 sync s3://relational-fluency-study-data/encounters/ ~/RF_archive/encounters/ \
+aws s3 sync --exclude "pilot/*" --exclude "demo/*" s3://relational-fluency-study-data/encounters/ ~/RF_archive/encounters/ \
     --exclude "*" --include "*.json" --include "*.jsonl" --include "*.md" --include "*.csv"
 KEY=$(aws secretsmanager get-secret-value --secret-id relational-fluency/agent-api-key --region us-east-1 --query SecretString --output text)
 curl -s "https://rf.ai-ready-workforce.ai.cornell.edu/api/runs?key=$KEY" > ~/RF_archive/runs.json

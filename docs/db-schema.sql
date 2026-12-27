@@ -101,7 +101,7 @@ CREATE TABLE planted_trigger (
 -- analytical joins on participant_id. Consent is taken outside the platform.
 CREATE TABLE participant (
     participant_id      text PRIMARY KEY,           -- p_<epoch>_<hex>
-    cohort              text NOT NULL CHECK (cohort IN ('study','internal','unattributed')),
+    cohort              text NOT NULL CHECK (cohort IN ('study','internal','unattributed','pilot','demo')),
     created_at          timestamptz NOT NULL,
     minted_for_run_id   text,                       -- run_id on the record, if bound at mint
     withdrawn_at        timestamptz                 -- copied from the withdrawal stamp
@@ -487,7 +487,8 @@ GROUP BY r.run_id, w.withdrawn_at;
 CREATE VIEW v_esci_coverage AS
 SELECT e.encounter_id, e.scenario_id, s.construct,
        array_agg(DISTINCT item) FILTER (WHERE item IS NOT NULL) AS items_exercised,
-       (SELECT count(*) FROM esci_item i WHERE i.construct = s.construct) AS items_in_construct
+       (SELECT count(*) FROM esci_item i WHERE i.construct = s.construct) AS items_in_construct,
+       e.cohort
 FROM encounter e
 LEFT JOIN scenario s USING (scenario_id)
 LEFT JOIN stage_direction d ON d.encounter_id = e.encounter_id
