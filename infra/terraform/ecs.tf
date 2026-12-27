@@ -301,6 +301,11 @@ resource "aws_ecs_task_definition" "agent" {
       { name = "CASCADE_LLM_MODEL", value = var.cascade_llm_model },
       { name = "CASCADE_STT_MODEL", value = var.cascade_stt_model },
       { name = "ELEVENLABS_TTS_ID", value = var.elevenlabs_tts_id },
+      # The public practice page (server/tryout.py). Off unless switched on;
+      # the two limits protect the voice credit.
+      { name = "TRYOUT_ENABLED", value = var.tryout_enabled ? "1" : "0" },
+      { name = "TRYOUT_MAX_CALLS", value = tostring(var.tryout_max_calls) },
+      { name = "TRYOUT_DAILY_CALLS", value = tostring(var.tryout_daily_calls) },
       { name = "DIRECTOR_ROUTE", value = var.director_route },
       # CLAUDE_MODEL is NOT a provenance-only label. Three readers take it:
       # server/engine.py:26 and server/claude_engine.py:20 as DEFAULT_MODEL (the

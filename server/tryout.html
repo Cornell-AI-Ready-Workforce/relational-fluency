@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try a conversation · Relational Fluency</title>
+<link rel="icon" href="/static/favicon.png">
+<style>
+/* Layout and motion follow the shared tryout library (AI-Ready-Workforce,
+   apps/app/components/tryout-library); the colours are this app's. */
+:root { --fg:#1a1a1a; --body:#5e5e5b; --accent:#b3181b; --accent-deep:#8e1316; --soft:#f7e9e9;
+        --canvas:#f9f7f1; --card:#fffdf8; --line:#e6e1d5; --navy:#1f3448; --cream:#f5f0e6;
+        --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --ease:cubic-bezier(.2,.7,.2,1); }
+* { box-sizing:border-box; margin:0; padding:0 }
+body { background:var(--canvas); color:var(--fg); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased }
+svg { display:block }
+.wrap { width:min(1180px,92%); margin:auto }
+header { border-bottom:1px solid var(--line); background:var(--canvas) }
+.bar { height:68px; display:flex; align-items:center; gap:12px; font-weight:700; font-size:18px; letter-spacing:-.02em }
+.bar img { height:30px; width:auto }
+main { padding-bottom:64px }
+h1 { margin:clamp(24px,4.2vh,46px) 0 clamp(18px,3vh,26px); font:400 clamp(40px,4.4vw,62px)/1.04 var(--serif); letter-spacing:-.035em }
+
+.card { display:block; position:relative; border:0; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; border-radius:18px; overflow:hidden }
+.card:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.pic, .spic { display:block; position:relative; overflow:hidden; background:#e8ded6 }
+.pic > svg, .spic > svg { position:absolute; inset:0; width:100%; height:100%; transition:filter .4s }
+.card:is(:hover,:focus-visible) .pic > svg { filter:brightness(1.07) }
+.ttl, .desc { display:block }
+.lab { display:inline-flex; align-items:center; height:24px; padding:0 10px; border-radius:99px; font-size:12.5px; font-weight:650; border:1px solid var(--accent); color:var(--accent); white-space:nowrap }
+.time { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:560; color:var(--body); white-space:nowrap }
+.time svg { width:16px; height:16px }
+.chips { display:flex; flex-wrap:wrap; gap:6px }
+.chip { font-size:13px; font-weight:620; line-height:1; padding:6px 9px; border-radius:6px; background:var(--soft); color:var(--accent-deep) }
+.row { display:flex; justify-content:space-between; align-items:center; align-self:stretch; gap:10px }
+.arrow { position:absolute; top:12px; right:12px; z-index:2; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#fff; color:var(--fg); box-shadow:0 2px 10px #0000002e; transition:background .25s, color .25s, transform .35s var(--ease) }
+.arrow svg { width:17px; height:17px }
+.card:is(:hover,:focus-visible) .arrow { background:var(--navy); color:#fff; transform:rotate(45deg) }
+
+/* Banner: a navy panel that ends in leaves over the picture. */
+.feature { width:100%; aspect-ratio:2.75; background:var(--navy); color:var(--cream); transition:transform .35s var(--ease), box-shadow .35s }
+.feature:is(:hover,:focus-visible) { transform:translateY(-4px); box-shadow:0 22px 40px -22px #1f3448aa }
+.feature .pic { position:absolute; top:0; bottom:0; right:0; left:38% }
+.feature .txt { position:absolute; z-index:2; inset:0 auto 0 0; width:38.2%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:12px; padding:20px 4px 20px clamp(24px,3.4%,42px); background:var(--navy) }
+.feature .lab { background:var(--cream); border-color:var(--cream); color:var(--navy) }
+.feature .ttl { font:400 clamp(30px,3.55vw,48px)/1.04 var(--serif); letter-spacing:-.035em }
+.feature .desc { font-size:clamp(14px,1.3vw,16px); color:#d9dbd8; max-width:33ch }
+.feature .time { color:#d9dbd8 }
+.feature .chip { background:#f5f0e622; color:var(--cream) }
+.edge { position:absolute; pointer-events:none; overflow:visible }
+.edge.side { left:100%; top:0; width:90px; height:100%; margin-left:-1px }
+.edge.top { display:none }
+
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:20px }
+.tile { display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 0 0 1px var(--line); transition:transform .35s var(--ease), box-shadow .35s }
+.tile:is(:hover,:focus-visible) { transform:translateY(-5px); box-shadow:0 0 0 1px var(--line), 0 18px 34px -18px #33312c55 }
+.tile .pic { aspect-ratio:1.5 }
+.tile .txt { display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:16px 20px 18px; flex:1 }
+.tile .ttl { font-size:clamp(20px,1.7vw,23px); font-weight:670; line-height:1.14; letter-spacing:-.03em }
+.tile .desc { font-size:15px; color:var(--body) }
+.tile .foot { margin-top:auto; padding-top:4px }
+
+/* Detail sheet */
+:root:has(dialog[open]) { overflow:hidden }
+dialog { border:0; margin:auto; width:min(780px,94vw); max-height:92dvh; border-radius:20px; overflow:auto; background:var(--card); color:var(--fg); box-shadow:0 30px 90px #0006 }
+dialog::backdrop { background:#1f3448b8 }
+.spic { aspect-ratio:2 }
+.sbody { padding:26px 34px 28px; display:flex; flex-direction:column; align-items:flex-start; gap:13px }
+.sbody h2 { font:400 38px/1.06 var(--serif); letter-spacing:-.035em }
+.sdesc { font-size:17px; color:var(--body) }
+.meta { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center }
+.who { display:flex; flex-wrap:wrap; gap:8px 18px }
+.who span { display:inline-flex; align-items:center; gap:9px; font-weight:600; font-size:15px }
+.av { font-style:normal; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; font-size:13px; font-weight:700 }
+.note { font-size:14px; color:var(--body) }
+.x { position:absolute; top:14px; right:14px; z-index:3; width:36px; height:36px; border:0; border-radius:50%; background:var(--card); cursor:pointer; font-size:19px }
+.begin { display:inline-block; text-decoration:none; border:0; border-radius:10px; padding:13px 30px; background:var(--accent); color:#fff; font:inherit; font-weight:650; line-height:1; cursor:pointer }
+
+/* Scenes are drawn in the illustration's own 2000 x 1125. Three depths shift with the mouse. */
+@property --mx { syntax:"<number>"; inherits:false; initial-value:0 }
+@property --my { syntax:"<number>"; inherits:false; initial-value:0 }
+.L { transform:translate(calc(var(--mx,0) * var(--d) * -26px), calc(var(--my,0) * var(--d) * -15px)); transition:transform .5s var(--ease) }
+.bleed { transform:scale(1.04); transform-origin:1000px 562px }
+.fall, .cell, .digit, .steam { opacity:0 }
+.digit.d1 { opacity:1 }
+
+@media (prefers-reduced-motion:no-preference) {
+  h1, .card { animation:in .8s var(--ease) backwards; animation-delay:var(--at,0s) }
+  /* The layers come up one after another. Movement only: a fade would show what is behind. */
+  .card .rise-back { animation:rise 1.1s var(--ease) backwards; animation-delay:calc(var(--at,0s) + .1s); --from:10px }
+  .card .rise-mid { animation:rise 1.2s var(--ease) backwards; animation-delay:calc(var(--at,0s) + .28s); --from:26px }
+  .card .rise-front { animation:rise 1.3s var(--ease) backwards; animation-delay:calc(var(--at,0s) + .46s); --from:44px }
+  .card .txt > * { animation:in .7s var(--ease) backwards; animation-delay:calc(var(--at,0s) + .25s) }
+  .card .txt > :nth-child(2) { animation-delay:calc(var(--at,0s) + .32s) }
+  .card .txt > :nth-child(3) { animation-delay:calc(var(--at,0s) + .39s) }
+  .card .txt > :nth-child(4) { animation-delay:calc(var(--at,0s) + .46s) }
+  .sbody > * { animation:in .55s var(--ease) backwards; animation-delay:.1s }
+
+  .sway { animation:sway var(--t,3.6s) ease-in-out var(--dl,0s) infinite alternate }
+  .leaf { animation:sway var(--t,3s) ease-in-out var(--dl,0s) infinite alternate }
+  .cloud { animation:cross var(--t,16s) linear var(--dl,0s) infinite }
+  .flock { animation:flock 7s linear -1s infinite }
+  .wing { animation:flap .42s ease-in-out infinite alternate }
+  .sunlight { animation:slide var(--t,8s) ease-in-out var(--dl,0s) infinite alternate }
+  .sheet { animation:flutter var(--t,2.8s) ease-in-out var(--dl,0s) infinite }
+  .fall { animation:fall 6s cubic-bezier(.4,.1,.6,1) 1s infinite }
+  .doorline { animation:doorline 3.2s linear infinite }
+  .digit { animation:digit 3.6s steps(1) var(--dl,0s) infinite }
+  .digit.d1 { opacity:0 }
+  .pulse { animation:pulse var(--t,2.4s) ease-in-out var(--dl,0s) infinite alternate }
+  .foliage { animation:breeze var(--t,3.2s) ease-in-out var(--dl,0s) infinite alternate }
+  .lamp { animation:swing 2.6s ease-in-out infinite alternate }
+  .cell { animation:cell 9s linear var(--dl,0s) infinite }
+  .steam { animation:steam 3.6s ease-out var(--dl,0s) infinite }
+
+  ::view-transition-group(tl-pic) { animation-duration:.55s; animation-timing-function:cubic-bezier(.3,.7,.2,1); overflow:clip }
+  ::view-transition-old(tl-pic), ::view-transition-new(tl-pic) { width:100%; height:100%; object-fit:cover; animation:none }
+  ::view-transition-old(tl-pic) { opacity:0 }
+}
+@keyframes in { from { opacity:0; transform:translateY(22px) } }
+@keyframes rise { from { transform:translateY(var(--from)) } }
+@keyframes sway { from { transform:rotate(calc(var(--a,3deg) * -1)) } to { transform:rotate(var(--a,3deg)) } }
+@keyframes cross { from { transform:translateX(-300px) } to { transform:translateX(360px) } }
+@keyframes flock { from { transform:translate(380px,30px) } 75%,to { transform:translate(-220px,-40px) } }
+@keyframes flap { to { transform:scaleY(-.35) } }
+@keyframes slide { from { transform:translate(0,0); opacity:.75 } to { transform:translate(var(--x,400px),var(--y,0px)); opacity:1 } }
+@keyframes flutter { 0%,30%,100% { transform:none } 45% { transform:translateY(-12px) rotate(7deg) } 58% { transform:translateY(-3px) rotate(2deg) } 72% { transform:translateY(-9px) rotate(5deg) } 88% { transform:none } }
+@keyframes fall { 0% { opacity:0; transform:translate(0,0) rotate(-8deg) } 6% { opacity:1 } 20% { transform:translate(55px,90px) rotate(22deg) } 34% { transform:translate(-35px,180px) rotate(-20deg) } 48% { transform:translate(30px,270px) rotate(16deg) } 60% { transform:translate(0,345px) rotate(-3deg); opacity:1 } 78% { transform:translate(0,345px) rotate(-3deg); opacity:1 } 90%,100% { transform:translate(0,345px) rotate(-3deg); opacity:0 } }
+@keyframes doorline { from { transform:translateY(-60px) } to { transform:translateY(1000px) } }
+@keyframes digit { 0% { opacity:1 } 33.4%,100% { opacity:0 } }
+@keyframes pulse { from { opacity:.15 } to { opacity:1 } }
+@keyframes breeze { from { transform:translate(-13px,3px) rotate(-1.2deg) } to { transform:translate(16px,-4px) rotate(1.6deg) } }
+@keyframes swing { from { transform:rotate(-4deg) } to { transform:rotate(4deg) } }
+@keyframes cell { 0% { opacity:0 } 3%,76% { opacity:.9 } 80%,100% { opacity:0 } }
+@keyframes steam { 0% { opacity:0; transform:translate(0,20px) } 25% { opacity:1 } 100% { opacity:0; transform:translate(22px,-150px) } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important } .L { transform:none } }
+
+@media (max-width:900px) {
+  .feature { aspect-ratio:auto }
+  .feature .pic { position:relative; left:auto; aspect-ratio:1.6 }
+  .feature .txt { position:relative; width:auto; padding:18px 22px 24px }
+  .edge.side { display:none }
+  .edge.top { display:block; left:0; bottom:100%; width:100%; height:44px; margin-bottom:-1px }
+  .tiles { grid-template-columns:1fr }
+  .sbody { padding:22px }
+  .spic { aspect-ratio:1.6 }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><img src="/static/logo.png" alt=""><span>Relational Fluency</span></div></header>
+<main class="wrap">
+  <h1>Try a conversation</h1>
+  <div id="feature"></div>
+  <div class="tiles" id="tiles"></div>
+</main>
+<dialog aria-labelledby="sheet-title"></dialog>
+
+<!-- Shared by every copy of a scene. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <mask id="s3a-sky" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="330">
+    <image href="/static/tryout/s3a-sky.png" width="340" height="330"/>
+  </mask>
+  <mask id="s2a-glass" maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="620">
+    <image href="/static/tryout/s2a-glass.png" width="470" height="620"/>
+  </mask>
+  <clipPath id="s1a-door"><path d="M1708 243 1903 132V993L1708 880Z"/></clipPath>
+  <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="glow">
+    <stop offset="0" stop-color="#ffe9ae" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9ae" stop-opacity="0"/>
+  </radialGradient>
+</svg>
+
+<script>
+'use strict';
+// Titles, skills and descriptions as published on ai-ready-workforce.ai.cornell.edu.
+const SCENARIOS = [
+  { id:'S3A', title:'After resignations', skill:'Inspirational leadership', format:'Group meeting',
+    desc:'You are the interim lead of a team after two colleagues quit. One challenges you openly, one says he is fine, and one is overloaded.',
+    who:['Alex','Jordan','Casey'] },
+  { id:'S1A', title:'Taken credit', skill:'Conflict management', format:'One-on-one',
+    desc:'A peer has again presented your analysis to leadership as his own. A colleague urges you to hit back, and then you run into him by the elevators.',
+    who:['Riley','Sam'], note:'Two conversations in a row.' },
+  { id:'S2A', title:'Promised raise', skill:'Influence', format:'One-on-one',
+    desc:'The raise you were promised never came, and your workload has grown. Your manager answers with one objection after another.',
+    who:['Morgan'] },
+  { id:'S4A', title:'Internal rollout', skill:'Teamwork', format:'Group meeting',
+    desc:'In a planning session, one colleague talks over the person with the key insight and relabels another’s idea as his own.',
+    who:['Dan','Priya','Chris'] },
+];
+
+const img = (name, x, y, w, h, extra = '') => `<image href="/static/tryout/${name}" x="${x}" y="${y}" width="${w}" height="${h}"${extra}/>`;
+const back = (id) => img(`${id}-back.webp`, 0, 0, 2000, 1125);
+// mid and front run past the picture, so a shift shows no edge.
+const over = (name) => img(`${name}.webp`, -60, 0, 2120, 1205);
+// A moving part: `vars` set its size and timing, `origin` is what it turns about.
+const move = (cls, body, vars = '', origin = '') =>
+  `<g class="${cls}" style="${origin ? `transform-origin:${origin};` : ''}${vars}">${body}</g>`;
+const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" fill="#fff" d="M0 40C-4 24 14 16 28 20C32 2 66-4 80 14C96 4 122 10 122 28C142 26 150 40 140 46H8C3 46 1 44 0 40Z"/>`;
+const bird = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="wing"><path fill="none" stroke="#3f5468" stroke-width="5" stroke-linecap="round" d="M-22 4Q-11-10 0 2Q11-10 22 4"/></g></g>`;
+
+const CELLS_X = [891, 973, 1055, 1137, 1218, 1300, 1383, 1463], CELLS_Y = [233, 293, 357, 421, 485, 549];
+const calendar = () => CELLS_Y.slice(1).map((y1, row) => CELLS_X.slice(1).map((x1, col) => {
+  const k = row * 7 + col, x = CELLS_X[col], y = CELLS_Y[row];
+  return `<rect class="cell" style="--dl:${(k * .17 - 4).toFixed(2)}s" x="${x + 7}" y="${y + 7}" width="${x1 - x - 14}" height="${y1 - y - 14}" rx="7" fill="${k % 9 === 4 ? '#c0674a' : k % 5 === 2 ? '#8a9b7c' : '#7593b0'}"/>`;
+}).join('')).join('');
+
+const steam = (x, dl) => `<path class="steam" style="--dl:${dl}s" d="M${x} 905c-22-28 20-44 0-74s14-42 2-66" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>`;
+const tuft = (x, y, k, fill) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${fill}"><circle r="22"/><circle cx="30" cy="8" r="18"/><circle cx="10" cy="28" r="17"/><circle cx="-24" cy="18" r="15"/><circle cx="6" cy="-24" r="15"/></g>`;
+
+// Each scene is [wall and window, people and table, the person in front].
+// Anything classed `main` is what speeds up on hover.
+const SCENES = {
+  S3A: () => [
+    back('s3a')
+      + `<g mask="url(#s3a-sky)" class="main">${move('cloud', cloud(30, 34, 1.7), '--t:15s;--dl:-6s')}${move('cloud', cloud(10, 165, 1.2), '--t:11s;--dl:-2s')}`
+      + `${move('flock', bird(0, 120, 1.5) + bird(58, 96, 1.2) + bird(96, 142, 1.1))}</g>`
+      + move('sunlight', img('sun.webp', 520, 20, 500, 615), '--x:520px;--y:30px;--t:7s')
+      + move('sway', img('s3a-plant2.webp', 330, 255, 200, 275), '--a:4.5deg;--t:2.9s', '420px 340px')
+      + move('sway', img('s3a-plant.webp', 1720, 215, 280, 357), '--a:3.2deg;--t:3.4s;--dl:-1s', '1930px 571px'),
+    over('s3a-mid')
+      + `<g class="main">${move('sheet', img('s3a-paper1.webp', 385, 574, 132, 57), '--t:2.6s', '505px 612px')}`
+      + `${move('sheet', img('s3a-paper2.webp', 789, 567, 205, 54), '--t:3.1s;--dl:-1.2s', '975px 600px')}`
+      + `${move('sheet', img('s3a-paper3.webp', 1430, 560, 199, 50), '--t:2.3s;--dl:-.6s', '1605px 594px')}`
+      + `${move('fall', img('s3a-paper2.webp', 1110, 385, 160, 42), '', '1190px 406px')}</g>`,
+    over('s3a-front'),
+  ],
+  S1A: () => [
+    back('s1a')
+      + move('sunlight', img('sun.webp', 960, 520, 330, 520), '--x:200px;--y:-60px;--t:5s')
+      + move('sway', img('s1a-plant.webp', 1002, 395, 120, 275), '--a:3.5deg;--t:3.1s', '1040px 668px')
+      + move('sway', img('s1a-plant2.webp', 1132, 450, 68, 82), '--a:7deg;--t:2.4s;--dl:-1s', '1165px 528px')
+      + `<g class="main"><g clip-path="url(#s1a-door)">${move('doorline', '<rect x="1700" y="0" width="210" height="150" fill="url(#shine)"/>')}</g>`
+      + '<g transform="translate(1700 170) rotate(-27)"><rect x="-70" y="-30" width="140" height="58" rx="10" fill="#4a5360"/>'
+      + [['1', 0], ['2', -2.4], ['3', -1.2]].map(([n, dl]) => `<text class="digit d${n}" style="--dl:${dl}s" x="16" y="17" text-anchor="middle" font-size="48" font-weight="700" font-family="system-ui,sans-serif" fill="#ffc766">${n}</text>`).join('')
+      + '<path class="pulse" style="--t:.6s" d="M-48 12-32-16-16 12Z" fill="#ffc766"/></g>'
+      + '<circle class="pulse" style="--t:1.2s" cx="1958" cy="612" r="30" fill="url(#glow)"/></g>',
+    over('s1a-mid'),
+    over('s1a-front'),
+  ],
+  S2A: () => [
+    back('s2a')
+      + `<g mask="url(#s2a-glass)" class="main">${move('foliage', img('s2a-trees.webp', 0, 0, 470, 620), '--t:2.7s')}`
+      + move('foliage', tuft(60, 70, 1.5, '#9fad72') + tuft(370, 130, 1.2, '#b3bd82'), '--t:2.1s;--dl:-.8s')
+      + move('foliage', tuft(20, 190, 1.1, '#b9c28b') + tuft(415, 290, 1.4, '#a6b47a') + tuft(130, 20, 1, '#b3bd82'), '--t:1.8s;--dl:-1.3s')
+      + '</g>'
+      + `<g class="main">${move('sway', img('leafshade.webp', 570, -60, 640, 710), '--a:5deg;--t:3.2s', '590px -40px')}</g>`,
+    over('s2a-mid')
+      + `<g class="main">${move('sway', img('s2a-plant.webp', 1522, 600, 288, 285), '--a:4deg;--t:2.6s', '1690px 728px')}</g>`,
+    over('s2a-front'),
+  ],
+  S4A: () => [
+    back('s4a')
+      + move('lamp', img('s4a-lamp.webp', 400, 0, 310, 236)
+        + '<ellipse class="pulse" style="--t:1.8s" cx="556" cy="250" rx="250" ry="120" fill="url(#glow)"/>', '', '556px 0px')
+      + `<g class="main">${calendar()}</g>`
+      + move('sway', img('s4a-plant.webp', 1490, 332, 222, 244), '--a:5deg;--t:2.8s', '1600px 572px'),
+    over('s4a-mid')
+      + move('sway', img('s4a-plant2.webp', 488, 826, 298, 224), '--a:4deg;--t:3.3s;--dl:-1s', '680px 910px')
+      + `<g class="main">${steam(1582, 0)}${steam(1616, -1.2)}${steam(1646, -2.4)}</g>`,
+    over('s4a-front'),
+  ],
+};
+
+// What each card and sheet frames: [card, sheet].
+const VIEWS = {
+  S3A: ['0 0 2000 1125', '0 0 2000 1125'],
+  S1A: ['1004 110 996 664', '1004 120 996 620'],
+  S2A: ['60 0 1688 1125', '0 60 2000 1000'],
+  S4A: ['180 0 1688 1125', '0 0 2000 1125'],
+};
+const DEPTHS = [['back', .35], ['mid', .9], ['front', 1.7]];
+const picture = (cls, id, view) =>
+  `<span class="${cls}"><svg viewBox="${view}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="bleed">`
+  + SCENES[id]().map((body, i) => `<g class="L" style="--d:${DEPTHS[i][1]}"><g class="rise-${DEPTHS[i][0]}">${body}</g></g>`).join('')
+  + '</g></svg></span>';
+
+// The banner panel ends in leafy stems growing out of it. Drawn once down its
+// side, and turned a quarter for phones, where the panel sits under the picture.
+function sprigs() {
+  const LEAF = 'M0 0C9-13 27-13 40 0C27 13 9 13 0 0Z';
+  const leaf = (x, y, turn, k) => `<path transform="translate(${x} ${y}) rotate(${turn}) scale(${k})" d="${LEAF}"/>`;
+  // A stem with leaves in pairs and one at the tip, `len` long, from (0, y).
+  const stem = (y, turn, len, shade, i) => {
+    let body = `<path d="M0 0Q${len * .5} ${-len * .08} ${len} 0" fill="none" stroke="${shade}" stroke-width="3" stroke-linecap="round"/>`;
+    for (const [at, k] of [[.22, .8], [.5, .72], [.76, .6]]) {
+      body += leaf(len * at, -len * .04, -48, k) + leaf(len * at, -len * .04, 48, k);
+    }
+    body += leaf(len * .94, 0, 0, .7);
+    return `<g transform="translate(-4 ${y}) rotate(${turn})" fill="${shade}"><g class="leaf" style="transform-origin:0 0;--a:${4 + i % 3 * 2}deg;--t:${2.3 + i % 4 * .45}s;--dl:${-i * .53}s">${body}</g></g>`;
+  };
+  const back = [[268, 18, 74], [352, -34, 66], [430, -12, 60]];
+  const front = [[46, -20, 24], [132, 24, 26], [222, -38, 44], [316, -6, 70], [398, 28, 62]];
+  const body = back.map(([y, t, l], i) => stem(y, t, l, '#3a5a7c', i)).join('')
+    + front.map(([y, t, l], i) => stem(y, t, l, '#1f3448', i + 4)).join('')
+    + '<path fill="#1f3448" d="M-2 0H5Q13 60 6 120T10 240T7 340T12 430H-2Z"/>';
+  return `<svg class="edge side" viewBox="0 0 90 430" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${body}</svg>`
+    + `<svg class="edge top" viewBox="0 0 430 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="matrix(0 -1 1 0 0 80)">${body}</g></svg>`;
+}
+
+const ARROW = '<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>';
+const lab = (s) => `<span class="lab">${s.format}</span>`;
+const time = '<span class="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>10 min</span>';
+const chips = (s) => `<span class="chips"><span class="chip">${s.skill}</span></span>`;
+
+function card(s, k) {
+  const b = document.createElement('button');
+  const big = k === 0;
+  b.type = 'button';
+  b.className = big ? 'card feature' : 'card tile';
+  b.dataset.id = s.id;
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.style.setProperty('--at', (big ? .1 : .4 + (k - 1) * .13) + 's');
+  b.innerHTML = picture('pic', s.id, VIEWS[s.id][0]) + (big
+    ? `<span class="txt">${lab(s)}<strong class="ttl">${s.title}</strong><span class="desc">${s.desc}</span>${time}${chips(s)}${sprigs()}</span>${ARROW}`
+    : `<span class="txt"><span class="row">${lab(s)}${time}</span><strong class="ttl">${s.title}</strong><span class="desc">${s.desc}</span><span class="row foot">${chips(s)}</span></span>${ARROW}`);
+  b.addEventListener('click', () => openSheet(s, b));
+  b.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || reduced()) return;
+    const r = b.getBoundingClientRect();
+    tilt(b, ((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+  });
+  b.addEventListener('pointerleave', () => { tilt(b, 0, 0); hurry(b, 1); });
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hurry(b, 2.2); });
+  b.addEventListener('focus', () => hurry(b, 2.2));
+  b.addEventListener('blur', () => hurry(b, 1));
+  return b;
+}
+// The scene's main effect runs faster under the pointer, without jumping.
+function hurry(el, rate) {
+  for (const a of el.getAnimations({ subtree: true })) {
+    if (a.effect.target.closest && a.effect.target.closest('.main')) a.updatePlaybackRate(rate);
+  }
+}
+function tilt(el, mx, my) {
+  for (const layer of el.querySelectorAll('.L')) {
+    layer.style.setProperty('--mx', mx.toFixed(3));
+    layer.style.setProperty('--my', my.toFixed(3));
+  }
+}
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const dialog = document.querySelector('dialog');
+let lastCard = null;
+
+// The card's picture grows into the sheet's with a view transition, where the
+// browser has one; otherwise the sheet just opens.
+function morph(from, change, to) {
+  if (!document.startViewTransition || reduced() || !from) { change(); return Promise.resolve(); }
+  from.style.viewTransitionName = 'tl-pic';
+  const t = document.startViewTransition(() => {
+    from.style.viewTransitionName = '';
+    change();
+    const next = to();
+    if (next) next.style.viewTransitionName = 'tl-pic';
+  });
+  return t.finished.finally(() => { const next = to(); if (next) next.style.viewTransitionName = ''; });
+}
+function openSheet(s, from) {
+  lastCard = from;
+  morph(from.querySelector('.pic'), () => {
+    dialog.innerHTML = '<button class="x" type="button" aria-label="Close">×</button>'
+      + picture('spic', s.id, VIEWS[s.id][1])
+      + `<div class="sbody">${lab(s)}<h2 id="sheet-title">${s.title}</h2><p class="sdesc">${s.desc}</p>`
+      + `<div class="meta">${time}${chips(s)}</div>`
+      + `<div class="who">${s.who.map(n => `<span><i class="av" aria-hidden="true">${n[0]}</i>${n}</span>`).join('')}</div>`
+      + `<p class="note">${s.note ? s.note + ' ' : ''}This is a practice demo with AI characters. Nothing is saved: no video, audio or transcript. Voice and AI services process the audio during the call.</p>`
+      + `<a class="begin" href="/tryout/call?scenario=${s.id}">Begin</a></div>`;
+    dialog.querySelector('.x').addEventListener('click', closeSheet);
+    dialog.showModal();
+  }, () => dialog.querySelector('.spic'));
+}
+function closeSheet() {
+  if (!dialog.open) return;
+  const card = lastCard;
+  morph(dialog.querySelector('.spic'), () => { dialog.close(); dialog.innerHTML = ''; },
+        () => card && card.querySelector('.pic'))
+    .then(() => card && card.focus({ preventScroll: true }));
+}
+dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+dialog.addEventListener('click', (e) => {
+  if (e.target !== dialog) return;
+  const r = dialog.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeSheet();
+});
+
+document.getElementById('feature').append(card(SCENARIOS[0], 0));
+document.getElementById('tiles').append(...SCENARIOS.slice(1).map((s, i) => card(s, i + 1)));
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import functools
 import json
 import mimetypes
@@ -15,6 +16,7 @@ import secrets
 import time
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlsplit
 
 import zipfile
 
@@ -35,8 +37,8 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from .build_info import build_sha
 from .engine import DEFAULT_MODEL
 from .scenarios import list_scenarios, load_scenario
-from .session import registry
-from . import entry_codes
+from .session import Session, registry
+from . import entry_codes, tryout
 from .storage import (
     create_participant, get_participant, init_storage, missing_required_env,
     participant_withdrawal, record_withdrawal,
@@ -3621,6 +3623,27 @@ async def evidence_page(key: Optional[str] = None):
     return (STATIC_DIR / "evidence.html").read_text(encoding="utf-8")
 
 
+def _tryout_on() -> None:
+    if not tryout.enabled():
+        raise HTTPException(404, "Not Found")
+
+
+@app.get("/tryout", response_class=HTMLResponse)
+async def tryout_page():
+    # Kept out of static/, which is served whether or not the tryout is on.
+    _tryout_on()
+    return (ROOT_DIR / "server" / "tryout.html").read_text(encoding="utf-8")
+
+
+@app.get("/tryout/call", response_class=HTMLResponse)
+async def tryout_call_page(scenario: str = Query(...)):
+    """The participant's own page. It reads this address as a demo call."""
+    _tryout_on()
+    if scenario not in tryout.SCENARIOS:
+        raise HTTPException(404, "Not Found")
+    return (STATIC_DIR / "v2.html").read_text(encoding="utf-8")
+
+
 @app.get("/demo", response_class=HTMLResponse)
 async def demo_page(key: Optional[str] = None):
     """The demo view: what this platform is, over a recorded wave, for showing
@@ -4330,6 +4353,25 @@ async def _report_encounter_failure(session, kind: str, detail: str, *,
 
 # --- Participant: voice path ---
 
+def _session_frame(session: Session) -> dict:
+    """What the call page is told first, on a participant call and a demo call."""
+    return {
+        "type": "session",
+        "session_id": session.id,
+        "scenario": {
+            "id": session.scenario.id,
+            "title": session.scenario.title,
+            "intro": session.scenario.intro,
+            "mode": session.scenario.mode,
+        },
+        "cast": [
+            {"id": a.id, "name": a.name, "role": a.role, "photo": a.photo}
+            for a in session.scenario.cast
+        ],
+        "audio": {"sample_rate": 16000, "channels": 1, "encoding": "pcm_s16le"},
+    }
+
+
 @app.websocket("/ws/participant/voice")
 async def ws_participant_voice(
     ws: WebSocket,
@@ -4397,21 +4439,7 @@ async def ws_participant_voice(
             await _apply_launch_config(session, launch_cfg)
 
         session.participant_ws = ws
-        await ws.send_json({
-            "type": "session",
-            "session_id": session.id,
-            "scenario": {
-                "id": session.scenario.id,
-                "title": session.scenario.title,
-                "intro": session.scenario.intro,
-                "mode": session.scenario.mode,
-            },
-            "cast": [
-                {"id": a.id, "name": a.name, "role": a.role, "photo": a.photo}
-                for a in session.scenario.cast
-            ],
-            "audio": {"sample_rate": 16000, "channels": 1, "encoding": "pcm_s16le"},
-        })
+        await ws.send_json(_session_frame(session))
 
         # Every scenario runs as consecutive 1:1 conversations on Gemini Live,
         # the cast is played one character at a time, in order.
@@ -4440,6 +4468,52 @@ async def ws_participant_voice(
             pass
     finally:
         registry.drop(session.id)
+
+
+@app.websocket("/ws/tryout")
+async def ws_tryout(ws: WebSocket, scenario: str = Query(...)):
+    """A public practice call. No participant, run or saved session: it is
+    never in the registry, so no researcher view or export can reach it."""
+    origin = urlsplit(ws.headers.get("origin", "")).netloc
+    if (not tryout.enabled() or scenario not in tryout.SCENARIOS
+            or not origin or origin != ws.headers.get("host")):
+        await ws.close(code=4403)
+        return
+    await ws.accept()
+    full = tryout.claim()
+    if full:
+        await ws.send_json({"type": "busy", "reason": full})
+        await ws.close(code=4429)
+        return
+    session = None
+    try:
+        session = Session(scenario, capture_audio=True, keep_nothing=True,
+                          run_context={"cohort": "demo", "no_minimum": True})
+        session.participant_ws = ws
+        # The id is never registered, so no route can find it.
+        await ws.send_json(_session_frame(session))
+        runner = RealtimeVoiceSessionRunner(session, ws)
+        try:
+            await asyncio.wait_for(runner.run(), timeout=tryout.MAX_SECONDS)
+        except asyncio.TimeoutError:
+            await ws.send_json({"type": "encounter_complete", "reason": "ceiling"})
+        await ws.close()
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:  # noqa: BLE001
+        # The type only: a message can carry a key, or words that were said.
+        print(f"  WARNING: a tryout call failed ({type(e).__name__})")
+        try:
+            await ws.send_json({"type": "error",
+                                "message": "The conversation could not continue."})
+            await ws.close()
+        except Exception:  # noqa: BLE001 - the visitor has already gone
+            pass
+    finally:
+        if session is not None:
+            session._closed = True
+            session.cancel_auto_steer()
+        tryout.release()
 
 
 # --- Researcher ---

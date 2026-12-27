@@ -713,6 +713,30 @@ class SessionStore:
             log.exception("could not arm the video salvage for %s", self.id)
 
 
+class NullStore:
+    """A SessionStore that keeps nothing, for public tryout calls: no
+    directory, no events, no audio, no transcript, no database row and so
+    nothing for the archive to upload."""
+
+    spec_fingerprint = None
+    dir = None
+
+    def __init__(self) -> None:
+        self.started_at = time.time()
+
+    def event(self, type_: str, **fields: Any) -> None:
+        pass
+
+    def append_user_audio(self, pcm: bytes) -> None:
+        pass
+
+    def append_assistant_audio(self, pcm: bytes, agent_id: Optional[str] = None) -> None:
+        pass
+
+    def close(self, *, n_turns: int = 0) -> None:
+        pass
+
+
 # ---------- The encounter clock ----------
 #
 # Study 1 asks for at least seven minutes per encounter (docs/study1-plan.md,
