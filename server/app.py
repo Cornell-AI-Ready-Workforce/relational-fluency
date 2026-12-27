@@ -3621,6 +3621,19 @@ async def evidence_page(key: Optional[str] = None):
     return (STATIC_DIR / "evidence.html").read_text(encoding="utf-8")
 
 
+def _tryout_enabled() -> bool:
+    """The public tryout page is off unless this deployment switches it on."""
+    return os.getenv("TRYOUT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+@app.get("/tryout", response_class=HTMLResponse)
+async def tryout_page():
+    # Kept out of static/, which is served whether or not this is on.
+    if not _tryout_enabled():
+        raise HTTPException(404, "Not Found")
+    return (ROOT_DIR / "server" / "tryout.html").read_text(encoding="utf-8")
+
+
 @app.get("/demo", response_class=HTMLResponse)
 async def demo_page(key: Optional[str] = None):
     """The demo view: what this platform is, over a recorded wave, for showing
