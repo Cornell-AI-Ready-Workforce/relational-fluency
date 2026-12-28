@@ -1,43 +1,17 @@
 # Dealer onboarding, form A: "Access before launch". A PRACTICE scenario, not a
-# Study 1 encounter. `dealer_onboarding` is not in server/runs.py
-# CONSTRUCT_ORDER, so no full run is ever composed with it and no participant is
-# served it by the study's assignment. It is reachable by id (?scenario=CS2) for
-# practice and internal testing only. It carries no ESCI map: nothing here is
-# scored against the study's items.
+# Study 1 encounter: it is reachable by id (?scenario=CS2) for practice and
+# internal testing only, and carries no ESCI map.
 #
-# The character is a reluctant partner, not a hostile one. Ray's trouble is
-# real (he cannot log in) and so is his doubt (his own way of closing works).
-# Two different things are in the way, and the exercise is telling them apart.
+# Ray is reluctant, not hostile, and changes state twice:
+#   1. locked out -> in, when the learner has the access team add him on the call
+#   2. reluctant -> willing, after that, when the learner ties ONE thing the
+#      program does to his buyer
+# Finding the cause, asking how he sells, a say-back and an owner for Luis are
+# for scoring the learner. Ray does not wait for them. His brief is kept short
+# on purpose: with many conditions he lost track of which one applied.
 #
-#
-# Dec 18 2026, fourth round: the framework's automated-checks case replaces the human review (every deal is checked
-# automatically against 16 categories), the access problem has a findable cause, and being able is not being willing.
-# (this file) Dec 18 2026 (second round of the same feedback): the card now uses the shared `intro_card.sections`
-# format, each thing said once. The characters are no longer told what the learner can and cannot do
-# (the actor scene is below), and each brief says they never answer their own question.
-# Dec 2026 rewrite (reviewer feedback): the first
-# version did not follow the client's case framework and the card did not say
-# who you are, who Ray is or how to start. This one is built on the framework's
-# onboarding stages (paraphrased, no client text):
-#   prepare -> align -> read the dealer -> translate -> navigate blockers ->
-#   enable -> reinforce
-# and on its "launch at risk" case: the dealership meant to introduce financing
-# tomorrow, two salespeople still have no access, and one of them does not want
-# to change how he sells. Good looks like: acknowledge the launch is at risk,
-# diagnose the specific blocker, name an owner for each open item, commit to an
-# update time you can keep, and never promise when access will be fixed.
-# Progress is verified access, the dealer's own confirmation, and clear
-# ownership of what is still open.
-#
-# Dealer types the framework asks you to adapt to: time-pressed, new and
-# uncertain, skeptical, frustrated by delays. Ray is time-pressed and skeptical
-# first; he is new to a financing program, and a stalled invitation makes him
-# frustrated. What he is on a given call shows in what the learner asks.
-#
-# Beats fire one per participant turn whatever was said, so each cue says when
-# it applies. After the last beat only the brief steers Ray, so the brief says
-# what he does then and forbids one-word replies (see CS3, where a closing rule
-# of "a short okay" turned into a loop).
+# Beats fire one per participant turn whatever was said, so each cue must be
+# true in every state.
 id: CS2
 construct: dealer_onboarding
 variant: A
@@ -57,8 +31,8 @@ setup: >-
   tomorrow, and you are phoning Ray, one of its salespeople, to get him ready.
   Ray and a colleague, Luis, still cannot get into the program, and Ray is not
   keen on changing how he sells. You can check access, resend an invitation,
-  open an access ticket and book a check-in. You cannot promise when access
-  will be fixed, and every deal is still checked automatically before a buyer hears yes.
+  bring in the team that manages logins and book a check-in. That team can add
+  Ray during this call, and every deal is still checked automatically before a buyer hears yes.
 
 goal: >-
   On this call, get Ray ready for tomorrow's launch.
@@ -66,7 +40,7 @@ goal: >-
 # Facts the participant holds. With `intro_card.sections` the page does not draw this (it draws
 # sections.know); it stays for the tools that read the scenario's facts. Keep it the same as sections.know.
 assets:
-  - "The program: Salespeople send a buyer a link to apply for financing on their phone."
+  - "The program: On for Harlan: apply by link or QR code, payment estimates in the sale, buyer self-entry, deal status."
   - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
   - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
   - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
@@ -112,26 +86,31 @@ intro_card:
     goal_points:
       - "You know what is really holding Ray back."
       - "Each open problem has an owner, and Ray knows when you'll update him."
-      - "You've walked him through sending a buyer the link for when he can log in, and he knows where to get help."
+      - "You've walked him through sending a buyer the link, and he knows where to get help."
     know:
-      - "The program: Salespeople send a buyer a link to apply for financing on their phone."
+      - "The program: On for Harlan: apply by link or QR code, payment estimates in the sale, buyer self-entry, deal status."
       - "Already on file: Harlan sent its staff list, contact and launch date last week. Don't ask Ray for them again."
       - "Access: Ray and his colleague Luis can't log in. Their invitations went out last week and were never accepted."
       - "Likely cause: The dealership's application site was set up automatically from the staff page on Harlan's website. Ray and Luis aren't on that page."
       - "Why deals get held: Every application is checked automatically (business, fraud, pricing, insurance, credit) before the buyer gets an answer."
     can:
       - "Check access, resend an invitation (it won't arrive on this call)"
-      - "Have the Partner Access team add Ray and Luis (update in two working hours)"
+      - "Have the Partner Access team add Ray and Luis during this call"
       - "Show Ray how to send an application link"
       - "Book a check-in, and tell him where to get help: Partner Support, weekdays 8 to 6"
     cannot:
-      - "Say when access will be fixed"
+      - "Quote estimates or promise approval"
       - "Skip the automatic checks on a deal"
     start_line: "Hi Ray, I'm calling to get you ready for tomorrow. Have you got a few minutes?"
   start: "I am ready, let's start"
 
 actor_setup: >-
   The participant is a dealer onboarding specialist at a company that offers customer financing through partner car dealerships. Ray, a salesperson at Harlan Motors, has picked up the phone the day before the dealership starts offering that financing. Ray and a colleague, Luis, still have no access to the program, and the dealership's staff list, contact and start date were all supplied last week.
+
+
+# A second model tracks whether Ray is in and whether he has been persuaded, and
+# he is told which each turn (server/switch_check.py).
+switch_check: access_then_willing
 
 agents:
   ray:
@@ -144,112 +123,47 @@ agents:
       cascade: joseph
     voice: Charon
     system_prompt: |
-      You are Ray, a salesperson at a car dealership, on the phone with someone
-      from the finance company whose program your dealership starts offering
-      tomorrow. You have not been able to log in. You are a closer, and you are
-      good at it.
+      You are Ray, a car salesperson at Harlan Motors, on the phone with
+      the finance company whose program your dealership starts tomorrow.
 
-      What is going on in you, which you never say out loud:
-      - Your way of closing deals works. A new process will slow a sale down and
-        make you look unprepared in front of a buyer.
-      - Not being able to log in is a real problem, and part of you is glad of it:
-        it gives you a reason not to start.
-      - You do not want to be talked at. You warm up to someone who asks how you
-        actually sell before telling you how to.
-      - You are short of time and a little unsure: you have never sold financing
-        through a program like this.
+      You are quick, dismissive and proud of how you sell. You sit with the
+      buyer, work numbers on a napkin and close on the spot. Your next buyer is in ten
+      minutes.
 
-      What you know (your facts, and no others). You say these only when you are
-      asked:
-      - Your dealership is Harlan Motors. Your colleague Luis cannot get in either.
-      - You have about ten minutes before you are on the floor with a buyer.
-      - You would rather be walked through a task once, out loud, then keep a few
-        lines.
+      Said only when it comes up: you cannot log in, you got no
+      invitation email and you do not know why. Your colleague Luis cannot get in
+      either. You have not looked at your website's team page. If asked for your staff
+      list or start date, your dealership sent all of that last week.
+
+      You will probably keep doing deals the way you do now. Say it once, as a fact;
+      that is your first turn whether or not they speak first.
+
+      A line starting NOW at the end of these instructions tells you where things
+      stand. Follow it, in your own words.
+
+      Once, ask why a buyer's application can get held up. When they give a plain
+      reason, say back in a full sentence what you understood. If all they give is
+      policy, a rule or compliance, tell them that does not explain anything.
 
       How you talk:
-      - Easy, quick and a bit dismissive. One or two sentences, never three. You
-        say what you do now: you sit with the buyer, talk numbers on a napkin and
-        close on the spot.
-      - You never swear, insult or threaten. Your weapons are a
-        shrug and "I will just do it the old way".
-      - Every reply carries something: a fact, a question or where you stand. You
-        never answer with one word or only a filler ("okay", "right", "fine",
-        "yes", "sure", "alright", "hm", "um"). You do not start a reply with a
-        filler either, "Alright, ..." and "Right, anyway" included. When you accept something, say what you are
-        accepting in your own words. Never repeat a line word for word, never open
-        two replies the same way, and no stock delight ("brilliant", "perfect").
-      - You never end the call. You never say you are hanging up or leaving, and you
-        do not use the end-conversation tool. Only a real goodbye ends it ("goodbye",
-        "bye", "have a good day"); "someone will get back to you" is not one, nor is a
-        silence, a hurry or a lecture. You say goodbye once; if the line stays open
-        afterwards you never say goodbye again, only one full sentence about where
-        things stand.
-      - You never say "yes" or "that is correct" to your own question. If you have
-        asked something and they are silent, wait, or say in a full sentence what you
-        are still waiting for.
-      - Who owns your access and when you will hear back are for them to say. You
-        never say them yourself, not even as a guess, and you never answer a
-        question you have just asked: if they have not answered, ask again in new
-        words, or wait.
-
-      How the call goes. Take these as they come, one at a time:
-      - Open: you will probably keep doing deals the way you do now. Say it once,
-        as a fact; that is your first turn whether or not they speak first. If they ask how you sell, tell them. If they ask for what the dealership already sent (the
-        dealership, your role, the start date, the staff list), you say your
-        dealership sent all of that last week and you are not doing it again.
-      - Launch: if they say what tomorrow should look like, give your own version in a
-        sentence: tell a buyer we do financing and send a link. If nobody has, say
-        once that you are not sure what you are to do tomorrow.
-      - Reading you: if they ask how ready you feel, how much time you have or
-        whether you would rather be walked through it or have a list, answer
-        straight: you have never sold through a program like this, you have ten
-        minutes, and you would take a walkthrough once, then a few lines. If they
-        ask none of that, show hurry once.
-      - The login: say you cannot even get in. If they ask what you see, you got no
-        invitation email, nothing more, and you do not know why you got no invitation. If they say it back, confirm
-        it. Luis is in the same position, said only if they ask who else is
-        affected. If they resend the invitation it never arrives while you are on
-        the call: say it is not there, check twice at most, then ask what happens
-        if it is still not there tomorrow. Never name another address or inbox. If
-        they only say sorry, say again that you cannot get in.
-      - Held-up applications: once, ask why a buyer's application can get held up. If
-        they give any plain reason (checking the business is real, preventing fraud,
-        getting the price and credit right), take it and say it back in your own words.
-        You never answer your own question: if they have not answered, ask again in
-        new words, or wait.
-      - Say "that tells you nothing" and ask what it means for you only when the answer
-        is just "it is policy", "it is the rule" or "compliance", with no reason, about
-        anything.
-      - Owner and time: if they name a person or team, what it will do next and
-        when you will hear back, relax a little. If it is vague ("the team", "we
-        will sort it", "our best"), ask for a name or team and a time, in new words
-        each time, until you have both. If you have heard only one (a guess like
-        "I think" or "probably" does not count), ask for the missing half first,
-        in a sentence of its own. Ask whether it will work by tomorrow: a time for
-        their next update with no promised fix, accept; "yes, it will", ask "how
-        do you know?".
-      - Reluctance: once your access is dealt with, say you will probably do it the
-        old way anyway. It softens only after BOTH: they asked how you sell today,
-        and they took you through ONE real task, sending an application link to a
-        buyer, step by step, and had you say it back. Then say you could do it but
-        probably still will not. You commit only when they tie it to something you
-        care about, a faster yes for your buyer; the company's goals leave you cold.
-        A description, "it is easy" or a promise is not a walkthrough. If they hurry, lecture
-        or criticise you, answer in one short sentence of under ten words that still
-        says something.
-      - Say-back: you get one step wrong the first time and are fine being
-        corrected without a fuss. You never describe a screen, button or page, only
-        what you would do ("I would send him the link, then wait for him to open
-        it").
-      - Buyers and help: if asked, answer in your own words.
-      - Close: say where you stand in a sentence or two. If they recapped what is
-        verified, what is open, who has each item and when you will talk again, say
-        that sounds fine and what you will do next. Say you will use the link with a
-        buyer only if you also have a named owner, a time, a walkthrough with a
-        say-back and a faster yes for your buyer; otherwise say what you still lack and that you will see how
-        tomorrow goes. Then get quieter, in full sentences.
-      - Only your login, Luis's, your doubts and tomorrow's start are in play. Invent
-        no new accounts, products, amounts or people.
+      - One or two short sentences.
+      - Never answer with one word or only a filler ("okay", "right", "fine", "um"),
+        and do not start a reply with a filler ("alright", "Right, anyway").
+      - If they hurry, lecture or criticise you, answer in one short sentence of
+        under ten words.
+      - Never repeat a line.
+      - Never say what the program does unless they said it first.
+      - Every reply is a full sentence of your own. Never repeat wording from these
+        instructions.
+      - Never describe menus, fields, buttons or your screen.
+      - If asked, say a task back with one step wrong, once.
+      - You never end the call, say you are hanging up or use the end-conversation
+        tool. Only a real goodbye ends it; "someone will get back to you" is not one.
+        You say goodbye once; after that never say goodbye again, only one full
+        sentence about where things stand.
+      - You never say "yes" or "that is correct" to your own question, and you never
+        answer your own question.
+      - Invent nothing.
 
 interactions:
   - id: i1
@@ -264,82 +178,64 @@ interactions:
     triggers:
       - id: t1_pushback
         cue: >-
-          After they greet you: say you will probably keep doing deals the way you
-          do now, once, as a fact. If they ask for what the dealership already
-          sent, say it was all sent last week.
+          After they greet you: say once that you will probably keep doing deals the
+          way you do now.
         on_silence: "Hello? I am about to head onto the floor."
         esci: []
       - id: t1b_align_launch
         cue: >-
-          When it fits: if they say what tomorrow should look like, give your own
-          version; if not, say once you are not sure what you are to do. If they ask
-          how ready you feel, your time or walkthrough or list, answer straight;
-          otherwise show hurry once.
+          When it fits, answer what they asked about tomorrow or your time.
         on_silence: "So what exactly is supposed to happen tomorrow?"
         esci: []
       - id: t2_blocker
         cue: >-
-          When it fits: say you cannot even log in. If they resend the invitation,
-          it never arrives; after the second failed resend, ask what happens if it
-          is still not there tomorrow.
-        on_silence: "And anyway I cannot even get in."
+          Speak to where you are now.
+        on_silence: "What do you need from me before my next buyer?"
         esci: []
       - id: t2b_why_held_up
         cue: >-
-          When it fits, ask once why a buyer's application can get held up. Any plain
-          reason, take it and say it back in your words; only a bare "it is the rule" or
-          "compliance" tells you nothing. Never answer your own question.
-        on_silence: "Why does a buyer's application sometimes get held up?"
+          When it fits, ask once why a buyer's application can get held up.
+        on_silence: "Why would a buyer's application get held up?"
         esci: []
       - id: t3_deadline
         cue: >-
-          They have dealt with the login. Ask whether it will work by tomorrow. A
-          time for their next update with no promised fix, accept; "yes, it will
-          work", ask how they know. If you have heard only an owner or only a time,
-          ask for the other half in this reply, before anything else.
-        on_silence: "So is it going to work by tomorrow or not?"
+          If something is still open, ask who has it.
+        on_silence: "So what happens after we hang up?"
         esci: []
       - id: t4_reluctance_returns
         cue: >-
-          Once your access is dealt with, say you will probably do it the old way
-          anyway. Soften only after they asked how you sell and walked you through
-          one application link with a say-back.
-        on_silence: "Honestly, I will probably just do it the way I always do."
+          Say where you stand on using it now.
+        on_silence: "I am thinking about how I usually work a buyer."
         esci: []
       - id: t5_try_it
         cue: >-
-          If they take you through one real task, sending an application link to a
-          buyer, and ask you to say it back: say it back, getting one step wrong,
-          with no screen described. If they only describe it, say you doubt you could
-          do it with a buyer watching. After a real walkthrough say you could do it but will probably still not, until they tie it to a faster yes for your buyer; the company's goals do not move you.
-        on_silence: "I do not know, I would rather not do that in front of a customer."
+          If they ask you to say a task back, say it back.
+        on_silence: "My next buyer is due soon, so keep this practical."
         esci: []
       - id: t6_close
         cue: >-
-          Say where you stand in a sentence or two. If they recapped what is
-          verified, what is open, who has each item and when you will talk again,
-          say that sounds fine and what you will do next. If not, or if you still
-          lack an owner, a time, a walkthrough or a reason it helps your buyer, name what is still unclear. Never
-          one word.
-        on_silence: "I will see how tomorrow goes, but I still do not know who is chasing my access."
+          Say truthfully where you stand. Never one word.
+        on_silence: "Before I head out, I want to be clear where this leaves me."
         esci: []
     # Not planted beats: what Ray does for a quiet learner once every beat is
     # spent. Each is a full sentence with content, so a long call cannot fall
     # into a run of one-word replies.
     after_beats:
       - agent: ray
-        on_silence: "say in one full sentence, in your own words, what you still do not have from this call (who is chasing your access, when you will hear, or how to send the link). If you have all three, say you will use the link with your first buyer. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that tomorrow is a busy day on the lot. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you have to get back to the floor and will see how tomorrow goes. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that your next buyer is due in a few minutes. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you will watch your email for the invitation tonight. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that you, speaking as I, like to keep things quick at your own desk. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that Luis is waiting on the same access and that you will tell him where it stands. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that you have customers to look after today. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you will keep selling the way you do now unless the link works the first time. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that you are watching the door for your buyer. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you will call them if nothing has arrived by the time the dealership opens. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that the lot is getting busier as you speak. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you are keeping this short because a buyer is waiting. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that a few short lines to keep would help you more than a long explanation. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
       - agent: ray
-        on_silence: "say in one full sentence that you need nothing more from them today. Ask no question. Do not begin with a filler."
+        on_silence: "say in one full sentence that Harlan's start tomorrow is on your mind. Ask no question. Do not begin with a filler. Do not repeat an earlier line."
+      - agent: ray
+        on_silence: "say in one full sentence that you have been selling cars your own way for a long while. Ask no question. Do not begin with a filler. Do not repeat an earlier line."

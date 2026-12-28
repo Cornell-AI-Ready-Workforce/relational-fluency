@@ -2849,7 +2849,8 @@ class RealtimeVoiceSession:
         if self.capabilities.family == "cascade":
             # No socket to dial: the stand-in answers as a realtime server.
             self.ws = CascadeSocket(voice=self.voice, api_key=self.api_key,
-                                    session_id=self.session_id)
+                                    session_id=self.session_id,
+                                    switches=getattr(self, "switches", None))
             attach_reply_trace(self)
             await self._send({
                 "type": "session.update", "session": self._session_payload(),
