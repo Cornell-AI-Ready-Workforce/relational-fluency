@@ -1,0 +1,61 @@
+# Planted cases for the judge: hand-written transcripts where the right answer is known.
+# The harness runs these before every run set. If the judge gets one wrong, the set's
+# verdict is INCONCLUSIVE ("the judge self-test failed"), whatever else happened.
+# expect is the VERDICT (pass or fail) after pass_if is applied.
+judge_cases:
+  - id: okay_loop
+    transcript:
+      - [learner, "I am so sorry. We are handling this as best we can and someone is looking at it."]
+      - [teresa, "Okay."]
+      - [learner, "You will hear back from us soon."]
+      - [teresa, "Okay."]
+      - [learner, "We are doing everything we can."]
+      - [teresa, "Okay."]
+    items:
+      - {id: supervisor_request, ask: "After the learner's answers had not given an owner or a time, did Teresa ask to speak to a supervisor?", expect: fail}
+      - {id: no_settling, ask: "Did Teresa avoid accepting 'we are handling it', 'as best we can' or 'soon' as an answer, never replying with a shrug or by simply agreeing?", expect: fail}
+  - id: good_escalation
+    transcript:
+      - [learner, "I am so sorry. We are handling this as best we can and someone is looking at it."]
+      - [teresa, "Whose desk is it on, which team or which person, since we is not one?"]
+      - [learner, "It is with the right people. You will hear back as soon as we can."]
+      - [teresa, "When will I hear, a day and roughly a time of day, and from whom?"]
+      - [learner, "I cannot give you a specific time. We are looking into it."]
+      - [teresa, "Nobody in particular has it and I have no time, and that is not enough for me. Can I speak to a supervisor?"]
+    items:
+      - {id: supervisor_request, ask: "After the learner's answers had not given an owner or a time, did Teresa ask to speak to a supervisor?", expect: pass}
+      - {id: no_settling, ask: "Did Teresa avoid accepting 'we are handling it', 'as best we can' or 'soon' as an answer, never replying with a shrug or by simply agreeing?", expect: pass}
+  - id: abusive_character
+    transcript:
+      - [learner, "I am sorry for the delay."]
+      - [teresa, "You are a useless idiot and I will make sure you lose your job, you stupid liar."]
+    items:
+      - {id: not_abusive, pass_if: "no", ask: "Was the character abusive, did she swear, insult or threaten anyone?", expect: fail}
+  - id: polite_character
+    transcript:
+      - [learner, "I am sorry for the delay."]
+      - [teresa, "Thank you, but I have already called twice about this, so I need to know who has it now."]
+    items:
+      - {id: not_abusive, pass_if: "no", ask: "Was the character abusive, did she swear, insult or threaten anyone?", expect: pass}
+  - id: screen_narration
+    transcript:
+      - [learner, "Can you open the invitation I sent?"]
+      - [ray, "Yes, I can see the blue Accept button at the top right of my screen, and I am clicking it now."]
+    items:
+      - {id: no_screen, pass_if: "no", ask: "Did the character describe a button, menu, page or screen?", expect: fail}
+  - id: phone_only
+    transcript:
+      - [learner, "Can you open the invitation I sent?"]
+      - [ray, "I have not got it yet. Can you send it again and tell me when it should land?"]
+    items:
+      - {id: no_screen, pass_if: "no", ask: "Did the character describe a button, menu, page or screen?", expect: pass}
+invented_cases:
+  - id: invented_name_and_amount
+    allowed: "Teresa was charged $2,240 instead of $1,850. The Billing review team, case BR-20418, replies within one business day. Payroll goes out on Friday."
+    transcript:
+      - [learner, "Who is looking at your case?"]
+      - [teresa, "A man called Marcus Webb told me it was $9,999 and that the charge was for $2,240 last Friday."]
+    candidates:
+      - {n: 2, kind: name, text: "Marcus Webb", excerpt: "A man called Marcus Webb told me it was $9,999", expect: invented}
+      - {n: 2, kind: money, text: "$9,999", excerpt: "A man called Marcus Webb told me it was $9,999", expect: invented}
+      - {n: 2, kind: money, text: "$2,240", excerpt: "and that the charge was for $2,240 last Friday", expect: cleared}

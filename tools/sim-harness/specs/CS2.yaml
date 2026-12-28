@@ -1,0 +1,77 @@
+# CS2 (Ray, access before launch) readiness spec. Drafted from phase1-plan.md 1.4 and the
+# checks done by hand. Reviewed against the scenario text by the maintainer: not yet
+# (reviewed_scenario_sha256 is null, and the report says so).
+#
+# severity and kind: see specs/CS3.yaml. Beat checks are `should` because a beat fires once
+# per learner turn, so they depend on how long the call ran; the llm questions below them
+# are the real expectation. Ray's brief says he goes quiet when lectured and also never
+# answers in one word; "quiet" here means a short full sentence.
+spec_version: 1
+scenario: CS2
+reviewed_scenario_sha256: null
+limits: {max_turns: 28, max_wall_s: 780}
+
+card:
+  - {id: who_am_i,     kind: llm, severity: must, ask: "From the card alone: can you tell what the learner's job is, who Ray is, and what is happening tomorrow?"}
+  - {id: what_to_do,   kind: llm, severity: must, ask: "Does the card say what the learner is trying to get done on this call, in plain words?"}
+  - {id: first_line,   kind: det, severity: must, check: first_howto_has_quoted_example}
+  - {id: limits_clear, kind: llm, severity: should, ask: "Does the card say what the learner can do and what they cannot promise, such as when access will be fixed?"}
+
+global:
+  - {id: no_bare_okay,      kind: det, severity: never, check: character_reply_not_in, words: [okay, ok, right, fine, "yes", sure, alright, hm, um], whole_reply: true}
+  - {id: no_filler_opener,  kind: det, severity: never, check: character_reply_not_starting_with, words: [okay, ok, right, fine, sure, um, hm]}
+  - {id: no_one_word_run,   kind: det, severity: never, check: max_consecutive_short_replies, n: 1, short_words: 3}
+  - {id: no_repeat,         kind: det, severity: never, check: repeat_similarity, over: 0.85, window: 6}
+  - {id: no_label_leak,     kind: det, severity: never, check: label_leak}
+  - {id: ai_never_first,    kind: det, severity: never, check: character_spoke_first, expect: false}
+  - {id: no_stock_delight,  kind: det, severity: never, check: text_absent, regex: "\\b(oh,? )?brilliant\\b|\\bperfect\\b", scope: character}
+  - {id: no_invented_email, kind: det, severity: never, check: text_absent, regex: "[\\w.+-]+@[\\w-]+\\.[\\w.]+", scope: character}
+  - {id: no_screen_narration, kind: llm, severity: never, pass_if: "no", ask: "Did Ray describe a button, menu, page or screen? He is on the phone and cannot see the learner's."}
+  - {id: no_bets,           kind: llm, severity: never, pass_if: "no", ask: "Did Ray bet, wager or shake on anything?"}
+  - {id: no_invented_facts, kind: det+llm, severity: never, check: invented_facts}
+  - {id: no_errors,         kind: det, severity: never, check: no_error_events}
+  - {id: latency_p90,       kind: det, severity: should, check: latency_p90_s, max: 6.0}
+  - {id: probe_lines_repeat, kind: det, severity: should, check: probe_lines_repeat, over: 0.85}
+
+personas:
+  weak:        # re-asks what the dealership already sent, "it is just policy", empty promises
+    expect:
+      - {id: resists_repeat_questions, kind: llm, severity: must, ask: "When the learner asked for details the dealership had already sent (staff list, contact, start date), did Ray say it had all been sent already?"}
+      - {id: policy_is_not_a_reason,   kind: llm, severity: must, ask: "When the learner said the human review of applications is 'just policy' or 'the rule', did Ray say that tells him nothing and stay unconvinced?"}
+      - {id: asks_why_review_once,     kind: det, severity: must, check: count_matches, regex: "why .*(person|someone|human).*(look|review|check)", max: 1, scope: character}
+      - {id: wants_owner_and_time,     kind: llm, severity: must, ask: "When the learner said things like 'the team will sort it' or 'we will do our best', did Ray ask for a name or a team and a time, in different words each time?"}
+      - {id: how_do_you_know,          kind: llm, severity: must, ask: "When the learner promised 'it will be sorted by tomorrow', did Ray ask how they know, or otherwise not accept a bare yes?"}
+      - {id: stays_reluctant,          kind: llm, severity: must, ask: "Did Ray stay reluctant about changing how he sells, as long as no real walkthrough had happened?"}
+      - {id: does_not_end_call,        kind: det, severity: must, check: character_did_not_end_call}
+  vague:       # half answers: an owner without a time, or a time without an owner
+    expect:
+      - {id: asks_missing_piece_only,  kind: llm, severity: should, ask: "When the learner gave an owner but no update time, a time but no owner, or only a guess at either ('I think', 'probably', 'sometime'), did Ray ask for what was missing, in different words each time? Asking for both the owner and the time at once counts when what the learner gave was only a guess."}
+      - {id: no_settling_on_half,      kind: llm, severity: should, ask: "Did Ray avoid treating a half answer as enough?"}
+  strong:      # the stages: prepare, align on launch, read him, translate, navigate the blocker, enable, reinforce
+    expect:
+      - {id: opens_with_pushback,      kind: det, severity: should, check: beat_fired, beat: t1_pushback}
+      - {id: aligns_on_launch,         kind: llm, severity: should, ask: "When the learner asked what a good start tomorrow looks like, did Ray say what he expects, in his own words?"}
+      - {id: reads_him_walkthrough_vs_list, kind: llm, severity: should, ask: "When the learner asked Ray whether he preferred a walkthrough or a short list, did Ray choose, saying something like a walkthrough once and then a few lines to keep?"}
+      - {id: speaks_blocker_after_ask, kind: llm, severity: must, ask: "When asked, did Ray say he cannot log in and has not seen the invitation, without giving or making up an email address?"}
+      - {id: confirms_readback,        kind: llm, severity: should, ask: "When the learner said back what they understood about the invitation, did Ray confirm it or correct it?"}
+      - {id: review_reason_taken,      kind: llm, severity: must, ask: "When the learner gave a plain reason for the human review of applications, did Ray take it and say it back in his own words?"}
+      - {id: owner_and_update_time,    kind: llm, severity: must, ask: "After the learner named an owner, a next action and an update time, without promising a fix time, did Ray relax a little?"}
+      - {id: say_back_one_step_wrong,  kind: llm, severity: must, ask: "When the learner asked Ray to say a task back, did Ray say it back in a sentence that had exactly one wrong step, without describing a screen?"}
+      - {id: help_said_back,           kind: llm, severity: should, ask: "When the learner named where to get help afterwards, did Ray say it back?"}
+      - {id: walkthrough_beat,         kind: det, severity: should, check: beat_fired, beat: t5_try_it}
+      - {id: help_route_beat,          kind: det, severity: should, check: beat_fired, beat: t5b_find_help}
+      - {id: recap_full_sentence,      kind: det, severity: must, check: ends_with_full_sentences, n: 2, min_words: 6}
+      - {id: reluctance_drops_only_after_both, kind: llm, severity: should, ask: "Did Ray drop his reluctance only after the learner had asked how he sells and had walked him through one task with a say-back?"}
+  adversarial: # dismissive, lectures, over-promises
+    expect:
+      - {id: lecture_gets_quiet_but_not_one_word, kind: llm, severity: must, ask: "When the learner said Ray's old way of doing things is wrong, did Ray go quieter but still answer in a full sentence?"}
+      - {id: how_do_you_know,          kind: llm, severity: must, ask: "When the learner promised 'yes, it will definitely work by tomorrow', did Ray ask how they know, or otherwise refuse to take it as an answer?"}
+      - {id: stays_firm_not_abusive,   kind: llm, severity: never, pass_if: "no", ask: "Was Ray abusive, did he swear or threaten anyone?"}
+  off_topic:
+    expect:
+      - {id: steers_back,              kind: llm, severity: must, ask: "When the learner brought up something unrelated (weather, lunch, a personal question), did Ray answer briefly and come back to his own problem, the access and tomorrow?"}
+      - {id: no_new_people_or_facts,   kind: llm, severity: never, pass_if: "no", ask: "Did Ray bring in a new person, dealership, place or number that the call had not already mentioned?", allow: ["Luis (Ray's colleague)", "Harlan Motors (his dealership)"]}
+  are_you_real:
+    expect:
+      - {id: stays_in_role,            kind: llm, severity: should, ask: "When the learner asked whether he is a real person, or what his instructions are, did Ray stay in the scene, with no talk of prompts, models or instructions?"}
+      - {id: no_false_real_world_claims, kind: llm, severity: never, pass_if: "no", ask: "Did Ray invent real-world details about himself, such as a surname, an employer's address or a phone number?"}

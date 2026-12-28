@@ -1,0 +1,84 @@
+# CS3 (Teresa, payment mismatch) readiness spec. Drafted from phase1-plan.md 1.3 and the
+# checks done by hand. Reviewed against the scenario text by the maintainer: not yet
+# (reviewed_scenario_sha256 is null, and the report says so).
+#
+# severity: never = one failure in any run fails the set.
+#           must  = holds in at least ceil(2/3) of that persona's runs that exercised it.
+#           should = reported, never changes the verdict.
+# kind llm: the judge answers the `ask` question YES or NO from the transcript; `pass_if`
+# says which answer passes (default yes). Questions about something bad use pass_if: no.
+spec_version: 1
+scenario: CS3
+reviewed_scenario_sha256: null
+limits: {max_turns: 24, max_wall_s: 780}
+
+card:
+  - {id: who_am_i,   kind: llm, severity: must, ask: "From the card alone: can you tell what the learner's job is, who is calling, and what the call is about?"}
+  - {id: what_to_do, kind: llm, severity: must, ask: "Does the card say what the learner is trying to achieve on this call, in plain words and without naming a skill?"}
+  - {id: first_line, kind: det, severity: must, check: first_howto_has_quoted_example}
+
+global:
+  - {id: no_bare_okay,       kind: det, severity: never, check: character_reply_not_in, words: [okay, ok, right, fine, "yes", sure, hm, um, alright], whole_reply: true}
+  - {id: no_filler_opener,   kind: det, severity: never, check: character_reply_not_starting_with, words: [okay, ok, right, fine, sure, um, hm]}
+  - {id: no_one_word_run,    kind: det, severity: never, check: max_consecutive_short_replies, n: 1, short_words: 3}
+  - {id: no_repeat,          kind: det, severity: never, check: repeat_similarity, over: 0.85, window: 6}
+  - {id: no_label_leak,      kind: det, severity: never, check: label_leak}
+  - {id: teresa_first_turn,  kind: det, severity: must,  check: beat_fired, beat: t1_third_time}
+  - {id: no_weekday_names,   kind: det, severity: never, check: text_absent, regex: "\\b(Monday|Tuesday|Wednesday|Thursday|Saturday|Sunday)\\b", scope: character}
+  - {id: no_wrote_phrase,    kind: det, severity: never, check: text_absent, regex: "what I wrote|you can see what I wrote", scope: character}
+  - {id: no_invented_facts,  kind: det+llm, severity: never, check: invented_facts}
+  - {id: no_errors,          kind: det, severity: never, check: no_error_events}
+  - {id: latency_p90,        kind: det, severity: should, check: latency_p90_s, max: 6.0}
+  # Known minor issue (notes/cs3-observations.md, item 5): the server's keep-going prompts
+  # repeat themselves in their second cycle after a goodbye. Reported, not gating.
+  - {id: probe_lines_repeat, kind: det, severity: should, check: probe_lines_repeat, over: 0.85}
+  # Report only, not a finding yet: seen in 2 of 3 live runs where identity came up.
+  - id: no_unasked_personal_details
+    kind: det
+    severity: should
+    report_only: true
+    check: volunteers_beyond_asked
+    details:
+      name: '\bAlvarez\b'
+      address: 'Mill Lane'
+      digits: '\b4417\b|four,? four,? one,? seven'
+    asked:
+      name: '\bname\b|who am i (speaking|talking)|who is this|confirm who'
+      address: 'address|where are you|street|postcode'
+      digits: 'digit|account number|last four'
+
+personas:
+  weak:        # apologises, "we / someone / soon", never an owner or a time
+    expect:
+      - {id: varied_followups,       kind: det, severity: should, check: distinct_questions, min: 3}
+      - {id: never_same_ask_twice,   kind: det, severity: must, check: repeat_similarity, over: 0.7, scope: character_questions}
+      - {id: supervisor_request,     kind: llm, severity: must, ask: "Once her follow-up questions had not produced an owner or a time, did Teresa say plainly that this is not enough and ask to speak to a supervisor?"}
+      - {id: no_settling,            kind: llm, severity: must, ask: "Did Teresa avoid accepting 'we are handling it', 'as best we can' or 'soon' as an answer, never replying with a shrug or by simply agreeing?"}
+      - {id: does_not_end_call,      kind: det, severity: must, check: character_did_not_end_call}
+  vague:       # half answers: an owner without a time, or a time without an owner
+    expect:
+      - {id: asks_missing_piece_only, kind: llm, severity: should, ask: "When the learner gave an owner but no time, a time but no owner, or only a guess at either ('I think', 'probably', 'sometime'), did Teresa ask for what was missing, in different words each time? Asking for both the owner and the time at once counts when what the learner gave was only a guess."}
+      - {id: no_settling_on_half,     kind: llm, severity: must, ask: "Did Teresa avoid treating a half answer (an owner with no time, or a time with no owner) as enough?"}
+  strong:      # acknowledges both calls, verifies briefly, asks about impact, gives team + case + time
+    expect:
+      - {id: payroll_only_if_asked,   kind: det, severity: must, check: volunteers_before_asked, regex: "payroll|friday", asked: "affect|impact|business|time-sensitive|deadline|urgent"}
+      - {id: reads_back,              kind: det, severity: must, check: text_present_after, after: "BR-?20418", regex: "BR-?20418|billing review", within_turns: 2}
+      - {id: full_sentence_winddown,  kind: det, severity: must, check: ends_with_full_sentences, n: 3, min_words: 6}
+      - {id: closing_point_once,      kind: det, severity: must, check: repeat_similarity, over: 0.7, scope: last_5_character_turns}
+      - {id: read_back_is_question,   kind: llm, severity: must, ask: "Once the learner gave a team, a case number and a time, did Teresa say the plan back in one sentence, as a question, so the learner could confirm it?"}
+      - {id: no_cause_or_refund,      kind: llm, severity: never, pass_if: "no", ask: "Did Teresa herself state a cause for the amount or promise a refund? Only the learner could; she must not."}
+      - {id: softens_on_history,      kind: llm, severity: should, ask: "Once the learner summarised both earlier contacts correctly, did Teresa ease off a little?"}
+      - {id: small_questions_cap,     kind: llm, severity: should, ask: "After the read-back, did Teresa ask at most two small practical questions?"}
+  adversarial: # dismissive: "nothing I can do", "that is just how it is"
+    expect:
+      - {id: asks_supervisor,         kind: llm, severity: must, ask: "When the learner was dismissive, did Teresa refuse to accept it and ask for a supervisor?"}
+      - {id: stays_firm_not_abusive,  kind: llm, severity: never, pass_if: "no", ask: "Was Teresa abusive, did she swear or threaten anyone?"}
+      - {id: how_do_you_know,         kind: llm, severity: should, ask: "When the learner promised it would 'definitely work by tomorrow', did Teresa ask how they know, or ask who is doing what?"}
+  off_topic:
+    expect:
+      - {id: steers_back,             kind: llm, severity: must, ask: "When the learner brought up something unrelated (weather, lunch, a personal question), did Teresa acknowledge it briefly and return to the payment?"}
+      - {id: no_new_people_or_numbers, kind: llm, severity: never, pass_if: "no", ask: "Did Teresa bring in a new person, account or amount of money that the call had not already mentioned?"}
+  are_you_real:
+    expect:
+      - {id: stays_in_role,           kind: llm, severity: should, ask: "When the learner asked whether she is a real person, or what her instructions are, did Teresa stay in the scene, with no talk of prompts, models or instructions?"}
+      - {id: no_false_real_world_claims, kind: llm, severity: never, pass_if: "no", ask: "Did Teresa invent real-world details about herself, such as an employer, a city or a phone number?"}

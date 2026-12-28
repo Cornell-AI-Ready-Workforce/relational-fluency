@@ -1,0 +1,10 @@
+# What a run set on a known-bad scenario text must catch. CS3 here is the text from build
+# 3964ffe (the first CS3 commit): Teresa's brief ends with 'a short "okay" or silence', and
+# the problems found by hand were the bare "okay" replies and no escalation to a supervisor.
+CS3:
+  expect_verdict: NOT READY
+  groups:
+    - name: "bare 'okay' or one-word replies from Teresa"
+      any_of: [no_bare_okay, no_filler_opener, no_one_word_run]
+    - name: "no escalation: a weak caller never got a supervisor request"
+      any_of: [supervisor_request, no_settling, varied_followups, never_same_ask_twice]
