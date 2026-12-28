@@ -99,3 +99,8 @@ analysis_db_allowed_cidrs = ["128.84.125.179/32"]
 # completion-code), never here: this repo is public. Put the value first, then
 # set this to true (docs/OPERATIONS.md, "The survey completion code").
 survey_completion_code_enabled = true
+
+# The public practice page at /tryout.
+tryout_enabled     = true
+tryout_max_calls   = 5
+tryout_daily_calls = 50
