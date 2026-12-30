@@ -1291,6 +1291,15 @@ class RealtimeVoiceSessionRunner:
         # ROOM_SPLIT_TURN_S of the first, on a reply granted after it, is the
         # participant resuming (see _split_turn_continues).
         self._participant_commit_at = 0.0
+        # The 1:1 half of #322. The session the last participant turn was
+        # committed to, while the reply to it is still in flight; whether any
+        # audio of the turn now speaking has been sent to the page; and, after
+        # an unheard reply was dropped, the session owed an answer and then
+        # the commit that answers it (see _drop_unheard_reply).
+        self._commit_reply_rt = None
+        self._turn_audio_heard = False
+        self._unheard_drop_rt = None
+        self._unheard_drop_commit_at = None
         self._floor_granted_at = 0.0
         self._turns_without_transcript = 0
         self._scribe_pump: Optional[asyncio.Task] = None
@@ -6029,6 +6038,17 @@ class RealtimeVoiceSessionRunner:
                 "reply_to_suppressed_turn", audio_ms=None, playing=False,
                 kept="handoff", **fields)
             return
+        if committed_at is not None and (
+                rt is self._unheard_drop_rt
+                or committed_at == self._unheard_drop_commit_at):
+            # The sound that dropped an unheard reply (#322) was not a turn:
+            # this reply is the one that answers the line still owed.
+            # `_unheard_drop_rt` is still set when its transcript gets here
+            # before the commit that asked for the reply has returned.
+            self.session.store.event(
+                "reply_to_suppressed_turn", audio_ms=None, playing=False,
+                kept="dropped_line", **fields)
+            return
         cancel = getattr(rt, "cancel_unheard_reply", None)
         rid = await cancel() if cancel is not None else None
         if rid is None:
@@ -6056,7 +6076,7 @@ class RealtimeVoiceSessionRunner:
             pending_trigger_id=pending.get("trigger_id"), **fields)
         self._retract_withdrawn_beat()
 
-    def _retract_withdrawn_beat(self) -> None:
+    def _retract_withdrawn_beat(self, reason: str = "reply_withdrawn") -> None:
         """Take back the planted beat a withdrawn 1:1 reply was to perform.
 
         The same discipline _probe_room applies to a grant that failed. The
@@ -6080,7 +6100,7 @@ class RealtimeVoiceSessionRunner:
         triggers = self._triggers()
         common = dict(trigger_id=tid, interaction=self._interaction_id(),
                       segment=self.segment, agent_id=self.agent_id,
-                      reason="reply_withdrawn")
+                      reason=reason)
         if (not self._brief_lock.locked() and 0 <= idx < len(triggers)
                 and triggers[idx].get("id") == tid
                 and self._fired and self._fired[-1] == tid):
@@ -6092,6 +6112,79 @@ class RealtimeVoiceSessionRunner:
         else:
             self.session.store.event("stage_direction_unperformed", **common)
         self._pending_direction = None
+
+    def _note_commit_reply(self) -> None:
+        """A 1:1 reply to what the participant just said is now in flight."""
+        self._participant_commit_at = time.time()
+        self._commit_reply_rt = self.rt
+        if self._unheard_drop_rt is self.rt:
+            self._unheard_drop_commit_at = getattr(self.rt, "last_commit_at",
+                                                   None)
+        self._unheard_drop_rt = None
+
+    def _reply_unheard(self) -> bool:
+        """1:1 (#322): the reply to the participant's last commit is still in
+        flight and none of its audio has been sent to the page. Not
+        `_speaking`: it is up from the reply's first text, and is not up at
+        all before that. `_turn_audio_heard` is read only while `_speaking`,
+        so an earlier turn's audio cannot count as this one's; a retry keeps
+        it, because the page has heard the head. False on a route whose cancel
+        is inert (Gemini)."""
+        rt = self.rt
+        if (self.room is not None or self.is_group() or rt is None
+                or rt is not self._commit_reply_rt
+                or not getattr(rt, "discards_cancelled_output", False)):
+            return False
+        if self._speaking:
+            return not self._turn_audio_heard
+        return bool(getattr(rt, "responding", False)
+                    or getattr(rt, "autofire_active", False))
+
+    async def _drop_unheard_reply(self) -> None:
+        """The participant paused, their turn was committed, and they were
+        only drawing breath: they are talking again before any of the reply
+        has played. Kept, it starts over them once it arrives (#322). Nobody
+        has heard any of it, so it is cancelled, it is not written as a turn,
+        and its planted beat is given back; what they say now is committed
+        and answered together with the first part."""
+        rt = self.rt
+        announced = self._speaking
+        response_id = getattr(rt, "_response_created_id", None)
+        self._barged_response_id = response_id
+        generated = ""
+        if announced:
+            generated = "".join(self._agent_text).strip()
+            self._agent_text = []
+            self._turn_audio_bytes = 0
+            self._speaking = False
+        elif self._settling_late_from is not None:
+            # This reply's first words, parked on the turn still settling.
+            generated = "".join(self._end_settling()).strip()
+        self._commit_reply_rt = None
+        self._unheard_drop_rt = rt
+        self._handoff_reply_in_flight = False
+        await rt.cancel_unheard_reply()
+        self.session.store.event(
+            "split_turn_dropped_unheard", agent_id=self.agent_id,
+            segment=self.segment, interaction=self._interaction_id(),
+            since_commit_s=round(
+                self._speech_started_at - self._participant_commit_at, 3),
+            response_id=response_id, generated_text=generated or None)
+        self._retract_withdrawn_beat("reply_unheard_on_resume")
+        if announced:
+            self._play_cursor = time.time()
+            RealtimeVoiceSessionRunner._cut_play_spans(self, self._play_cursor)
+            await self._send({"type": "assistant_interrupted"})
+
+    async def _answer_dropped_line(self) -> None:
+        """The sound that dropped an unheard reply (#322) was too short to be
+        a turn, so no commit will ask for another: ask for it here."""
+        rt, self._unheard_drop_rt = self._unheard_drop_rt, None
+        if rt is None or rt is not self.rt or self._closed:
+            return
+        await self._brief_next_beat(probing=False)
+        await rt.request_response()
+        self._commit_reply_rt = rt
 
     async def _switch_character(self, agent):
         """Start a fresh realtime session as `agent`, or None if the gateway refused.
@@ -6594,6 +6687,7 @@ class RealtimeVoiceSessionRunner:
         self._turn_started_at = time.time()
         if await self._discard_if_too_little_voice():
             # Not a turn: nothing committed, briefed, routed or asked for.
+            await self._answer_dropped_line()
             return
         if self.is_group() and self.room is not None:
             # Close the participant's turn on the room's
@@ -6740,6 +6834,7 @@ class RealtimeVoiceSessionRunner:
                     # this one governed the following turn.
                     direction_applies_next_turn=bool(self._pending_direction),
                 )
+                self._note_commit_reply()
             else:
                 # Only a commit that went out: commit_turn is a no-op while a
                 # reply is in flight, and a stage marked for it matched this
@@ -6747,6 +6842,7 @@ class RealtimeVoiceSessionRunner:
                 # a session that does not say; it is taken at its word.)
                 if await self.rt.commit_turn() is not False:
                     _timer(self).commit_sent()
+                    self._note_commit_reply()
 
     async def _discard_if_too_little_voice(self) -> bool:
         """THE PRE-COMMIT VOICE FLOOR (issues #21, #24; pipeline 2026-09-24a).
@@ -7138,6 +7234,9 @@ class RealtimeVoiceSessionRunner:
                         # lines queued behind it: see the no-floor branch
                         # above.
                         await self._memory_after_cuts(cut, queued)
+                    elif self._reply_unheard():
+                        # 1:1, the split turn (#322): see _drop_unheard_reply.
+                        await self._drop_unheard_reply()
                     elif self._speaking:
                         # Barge-in: stop the agent's remaining audio, but RECORD
                         # the turn as far as it got. The words already spoken
@@ -7387,6 +7486,7 @@ class RealtimeVoiceSessionRunner:
                 # watchdog can count from when this reply finishes playing
                 # (see _quiet_since). Nothing else on the 1:1 path reads it.
                 self._advance_play_cursor(self.agent_id, None, ev["pcm"])
+                self._turn_audio_heard = True
                 await self._send_bytes(ev["pcm"])
 
             elif etype == "agent_transcript_delta":
@@ -7511,6 +7611,8 @@ class RealtimeVoiceSessionRunner:
                     # a healthy reply's turn mid-stream and then had that reply
                     # judged truncated and re-spoken.
                     continue
+                if not ev.get("retry_reason") and rt is self._commit_reply_rt:
+                    self._commit_reply_rt = None
                 # Do not finalise here. The gateway can deliver transcript
                 # events AFTER response.done, so reading the buffer now yields
                 # an empty turn, audio with no text, which is unscoreable.
@@ -9068,6 +9170,7 @@ class RealtimeVoiceSessionRunner:
         # return on the PREVIOUS turn's end-of-transcript event.
         self._agent_text = []
         self._turn_audio_bytes = 0
+        self._turn_audio_heard = False
         self._agent_line_settled = False
         await self._send({
             "type": "assistant_started",
