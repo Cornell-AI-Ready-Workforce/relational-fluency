@@ -174,6 +174,44 @@ def test_a_noise_that_drops_the_reply_still_gets_it_answered(monkeypatch, heard)
     run()
 
 
+# Words over the 560 ms the noise holds: the rate gate takes them as invented.
+INVENTED = " ".join(["thank you so much for watching this video"] * 3)
+
+
+@pytest.mark.parametrize("heard", ["", "(coughs)", INVENTED])
+def test_a_noise_transcribed_before_the_commit_returns(monkeypatch, heard):
+    """The commit also asks for the reply, and that can outlast the noise's
+    transcript (CI, Python 3.11). The reply is still the one owed to the first
+    line, and is not withdrawn."""
+    @in_a_loop
+    async def run():
+        chats, shut, release = gates(monkeypatch, "model",
+                                     [Transcript(WORDS), Transcript(heard)])
+        real = R.RealtimeVoiceSession.commit_turn
+        h = await OneToOne("S1A").open()
+
+        async def slow(rt, **kw):
+            sent = await real(rt, **kw)
+            await until(lambda: h.of("user_turn_suppressed"))
+            await asyncio.sleep(0.1)
+            return sent
+
+        try:
+            shut()
+            await speak(h)
+            await until(lambda: len(chats) == 1)
+            monkeypatch.setattr(R.RealtimeVoiceSession, "commit_turn", slow)
+            await feed(h, [LOUD] * 25 + [QUIET] * 120)
+            release()
+            await h.finished(1)
+            assert not h.of("suppressed_turn_reply_cancelled")
+            assert len(h.of("assistant_turn")) == 1 and h.page.binary
+        finally:
+            release()
+            await h.close()
+    run()
+
+
 @in_a_loop
 async def test_a_noise_too_short_to_commit_still_gets_it_answered(monkeypatch):
     chats, shut, release = gates(monkeypatch, "model", [Transcript(WORDS)])

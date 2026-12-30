@@ -6038,10 +6038,13 @@ class RealtimeVoiceSessionRunner:
                 "reply_to_suppressed_turn", audio_ms=None, playing=False,
                 kept="handoff", **fields)
             return
-        if (reason == "no_speech" and committed_at is not None
-                and committed_at == self._unheard_drop_commit_at):
-            # The sound that dropped an unheard reply (#322) was no speech:
+        if committed_at is not None and (
+                rt is self._unheard_drop_rt
+                or committed_at == self._unheard_drop_commit_at):
+            # The sound that dropped an unheard reply (#322) was not a turn:
             # this reply is the one that answers the line still owed.
+            # `_unheard_drop_rt` is still set when its transcript gets here
+            # before the commit that asked for the reply has returned.
             self.session.store.event(
                 "reply_to_suppressed_turn", audio_ms=None, playing=False,
                 kept="dropped_line", **fields)
