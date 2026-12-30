@@ -443,6 +443,15 @@ above `PIPELINE_VERSION` in `server/llm.py`.
 | room 23d | A refused hold no longer swallows an empty fresh reply's done (the floor was held for 45 s); a cancelled reply's tail no longer counts as the commit-only grant's answer; Gemini rooms no longer route one utterance behind after a late transcript. | no knob (defects) |
 | 23f | Interrupted and cap-truncated `assistant_turn`s carry `generated_text`, `heard_text` and `heard_estimate`. `heard_text` is the words that fit in the audio relayed, at the character's own measured rate or `HEARD_TEXT_WPM` (170). `text` is unchanged. The record also carries `heard_text` beside `text`. | record only; `HEARD_TEXT_WPM`, `HEARD_TEXT_CALIBRATE=0` |
 
+**1:1, no new version yet (#322).** A participant who starts speaking again
+before any audio of the reply to their last turn has played drops that reply
+(`split_turn_dropped_unheard`): it is not written as a turn, its beat is given
+back (`trigger_undelivered`, `reply_unheard_on_resume`), and what they said is
+answered together. It applies at any delay after the commit, not only within
+`ROOM_SPLIT_TURN_S`, and only where a cancel is honoured (cascade and gpt;
+`CASCADE_CANCELLED_OUTPUT_DISCARD=0` / `CANCELLED_OUTPUT_DISCARD=0` turn it
+off with the discard). Split the archive on the deployed build.
+
 Caveats for analysis:
 
 - **Archived gpt and native-audio encounters heard participants at 1.5x.**
